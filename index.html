@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pingou Gestão de Pagamentos · Recebimentos com clareza</title>
 <meta name="description" content="Organize cobranças por PIX, boleto e cartão, acompanhe pagamentos e automatize mensalidades. Processamento pela Asaas, com condições apresentadas antes do envio.">
-<meta name="theme-color" content="#F3F8F5">
+<meta name="theme-color" content="#263238">
 <meta property="og:title" content="Pingou Gestão de Pagamentos · Recebimentos com clareza">
 <meta property="og:description" content="Cobranças, pagamentos e mensalidades com acompanhamento claro para o seu negócio.">
 <meta property="og:image" content="marca/perfil-1080.png">
-<link rel="icon" href="marca/simbolo.svg?v=20261209-3" type="image/svg+xml">
+<link rel="icon" href="marca/simbolo.svg?v=20261209-4" type="image/svg+xml">
 <link rel="apple-touch-icon" href="marca/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--tinta:#12332d;--noite:#0b2923;--azul:#087653;--ouro:#cce875;--lima:#e2f3a8;--creme:#f3f8f5;--cinza:#5e7069;--linha:#dce8e0;
---u:"Unbounded",system-ui,sans-serif;--t:"Bricolage Grotesque",system-ui,sans-serif;--c:"Figtree",system-ui,sans-serif}
+--u:"Inter",Arial,sans-serif;--t:"Inter",Arial,sans-serif;--c:"Inter",Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:var(--c);color:var(--tinta);background:var(--creme);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -198,6 +198,34 @@ header .topo{height:82px;gap:30px}.logo{font-size:1.58rem;gap:14px;color:#12332d
 @media(max-width:860px){.faixa-util .wrap{justify-content:center}.faixa-util .wrap>div:first-child{display:none}header .topo{height:76px}.topo-nav{display:none}.topo .btn{display:inline-flex}.hero{padding:56px 0 45px}.hero .wrap{grid-template-columns:1fr;gap:18px}.hero-copy{max-width:680px}.hero-slides{min-height:unset}.hero-media{min-height:420px}.hero-art{width:min(520px,100%)}.carousel-controls{margin-top:21px}}
 @media(max-width:560px){.faixa-util{font-size:.68rem}.faixa-util .wrap{height:29px}.faixa-util div{gap:8px}header .topo{height:70px}.topo .wrap{width:calc(100% - 28px)}.logo{font-size:1.14rem;gap:9px}.logo img{width:44px;height:44px}.logo .pg{font-size:.31em;letter-spacing:.1em}.topo .btn{font-size:.77rem;padding:10px 12px}.hero{padding:42px 0 30px}.hero h1{font-size:2.5rem;max-width:14ch}.hero p{font-size:1rem}.hero .acoes{display:grid}.hero .acoes .btn{width:100%}.hero-media{min-height:360px}.hero-media:before{width:320px;height:320px}.hero-art .cel{border-radius:15px}.art-recorrencia,.art-status{padding:20px;border-radius:16px}.art-recorrencia h3,.art-status h3{font-size:1.3rem}.agenda-row{grid-template-columns:42px 1fr auto;gap:8px}.agenda-date{width:40px;height:42px}.carousel-controls{gap:9px}.carousel-pause{font-size:.75rem!important}}
 </style>
+<style>
+/* Identidade Pingou: grafite, verde profundo e leitura de alto contraste. */
+:root{--graphite:#263238;--green-strong:#006b4f;--green-bright:#00815d;--text-muted:#465651;--line-strong:#d1dbd7}
+body{color:var(--graphite)}
+h2,.v h3,.sg h3,.pv h3,.art-recorrencia h3,.art-status h3{color:var(--graphite)}
+.sub,.v p,.sg p,.pv p{color:var(--text-muted)}
+.topo-nav a{color:#3f4e53}
+.hero{background:radial-gradient(ellipse at 92% 16%,rgba(0,129,93,.16),transparent 38%),linear-gradient(112deg,#f7f9f5 0%,#e7f1ec 100%)}
+.hero h1 em,.hero .rot,.art-kicker{color:var(--green-strong)}
+.hero p,.agenda-row small,.status-step{color:#465751}
+.btn-ouro,.hero .btn-ouro{background:#c7e66b;color:#263238}
+.btn-ouro:hover,.hero .btn-ouro:hover{background:#b6db4d}
+.hero-photo{display:block;width:100%;height:100%;min-height:420px;object-fit:cover;border-radius:22px;filter:saturate(.94)}
+.photo-art{position:relative;width:min(540px,100%);height:430px;overflow:hidden;border:1px solid #cbd7d1;border-radius:22px;background:#dfe8e3;box-shadow:0 30px 70px rgba(38,50,56,.2)}
+.photo-art:after{content:"";position:absolute;inset:42% 0 0;background:linear-gradient(180deg,transparent 0%,rgba(18,32,34,.78) 100%);pointer-events:none}
+.photo-caption{position:absolute;z-index:2;left:22px;right:22px;bottom:20px;display:grid;gap:5px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.32)}
+.photo-caption span{font-size:.68rem;font-weight:800;letter-spacing:.12em;color:#e2f3a8}
+.photo-caption strong{font:700 1.28rem/1.22 Inter,Arial,sans-serif;color:#fff}
+.photo-caption small{font-size:.75rem;color:#f3f6f4}
+.carousel-status{color:#40504b}.carousel-pause{color:#34443e}.carousel-arrow{color:#263238;border-color:#aebdb5}.carousel-arrow:hover{background:#dcebe2;border-color:#006b4f}
+.mock-top,.mock-saldo small,.mock-kpis small,.mock-linha small,.mock-fonte{color:#4b5b56}
+.mock-kpis div{background:#f0f4f2;border-color:#dbe3df}.mock-linha i{background:#dceee5;color:#006b4f}
+.confia .wrap{color:#34433f}.art-foot,.agenda-row small{color:#4d5c57}
+.robos{background:#263238}.robos h2{color:#fff}.robos .sub,.rb p{color:#e0e7e4}.rb h3{color:#d8ef91}
+footer{background:#1e292e;color:#e1e7e5}footer a{color:#fff}
+@media(max-width:860px){.photo-art{height:410px}.hero-photo{min-height:410px}}
+@media(max-width:560px){.photo-art{height:340px;border-radius:16px}.hero-photo{min-height:340px;border-radius:16px}.photo-caption{left:16px;right:16px;bottom:15px}.photo-caption strong{font-size:1.08rem}}
+</style>
 </head>
 <body>
 
@@ -205,7 +233,7 @@ header .topo{height:82px;gap:30px}.logo{font-size:1.58rem;gap:14px;color:#12332d
   <div class="faixa-util"><div class="wrap"><div><span>Para o seu negócio</span><a href="#como-funciona">Cobranças</a><a href="#precos">Recebimentos</a></div><div><span>Atendimento humano</span><a data-zap="Olá! Quero falar com a equipe da Pingou">Falar com a equipe ↗</a></div></div></div>
   <div class="wrap topo">
     <a class="logo" href="#" aria-label="Pingou Gestão de Pagamentos">
-      <img src="marca/simbolo.svg?v=20261209-3" alt="" width="60" height="60">
+      <img src="marca/simbolo.svg?v=20261209-4" alt="" width="60" height="60">
       <span class="nm">pingou<i class="pg">gestão de pagamentos</i></span>
     </a>
     <nav class="topo-nav" aria-label="Navegação principal"><a href="#como-funciona">Como funciona</a><a href="#seguranca">Segurança e transparência</a><a href="#precos">Preços</a></nav>
@@ -243,18 +271,10 @@ header .topo{height:82px;gap:30px}.logo{font-size:1.58rem;gap:14px;color:#12332d
       </div>
       <div class="garantias"><span>Condições transparentes</span><span>Suporte humano</span><span>Você no controle</span></div>
     </div>
-    <div class="hero-media" aria-label="Destaques ilustrativos da gestão Pingou">
-      <div class="hero-art" data-art="0">
-      <div class="cel" aria-label="Exemplo ilustrativo do painel Pingou">
-      <div class="tela"><div class="mock-top"><span><strong>Pingou</strong> · visão geral</span><span class="mock-demo">EXEMPLO</span></div>
-        <div class="mock-saldo"><small>Recebido neste mês</small><b>R$ 8.460,00</b><span>✓ Pagamentos confirmados</span></div>
-        <div class="mock-kpis"><div><small>A receber</small><b>R$ 2.180,00</b></div><div><small>Mensalidades ativas</small><b>24 clientes</b></div></div>
-        <div class="mock-atividade"><strong>Atividade recente</strong><div class="mock-linha"><i>✓</i><span>Mensalidade · confirmada<small>PIX · exemplo</small></span><b>R$ 320,00</b></div><div class="mock-linha"><i>↗</i><span>Serviço · link enviado<small>Cartão ou PIX · exemplo</small></span><b>R$ 480,00</b></div></div>
-        <div class="mock-fonte">Demonstração visual · Processamento de pagamentos pela Asaas</div>
-      </div>
-      </div></div>
-      <div class="hero-art" data-art="1" hidden><div class="art-recorrencia"><span class="art-kicker">Exemplo visual · mensalidades</span><h3>Próximas cobranças</h3><div class="agenda-row"><span class="agenda-date">10<br>JUN</span><span><b>Plano mensal</b><small>Cliente de exemplo · PIX ou boleto</small></span><span class="status-pill">Programada</span></div><div class="agenda-row"><span class="agenda-date">15<br>JUN</span><span><b>Serviço recorrente</b><small>Cliente de exemplo · cartão</small></span><span class="status-pill">Programada</span></div><div class="art-foot">Revise os dados antes de criar cada cobrança.</div></div></div>
-      <div class="hero-art" data-art="2" hidden><div class="art-status"><span class="art-kicker">Acompanhamento claro</span><h3>Do envio à confirmação</h3><span class="status-pill">Histórico atualizado</span><div class="status-flow"><div class="status-step"><i>1</i><span><strong>Cobrança criada</strong><br>Link enviado ao cliente</span></div><div class="status-step"><i>2</i><span><strong>Pagamento confirmado</strong><br>Informação recebida da Asaas</span></div><div class="status-step"><i>3</i><span><strong>Recibo disponível</strong><br>Pronto para imprimir ou salvar em PDF</span></div></div><div class="art-foot">Demonstração ilustrativa · recibo disponível após confirmação.</div></div></div>
+    <div class="hero-media" aria-label="Histórias ilustrativas de pequenos negócios">
+      <div class="hero-art photo-art" data-art="0"><img class="hero-photo" src="marca/foto-negocio-01.jpg" alt="Cena ilustrativa: comerciante mostra no celular a confirmação de pagamento a um cliente"><div class="photo-caption"><span>RECEBIMENTO ACOMPANHADO</span><strong>Mais tempo para atender bem.</strong><small>Imagem ilustrativa · pagamento confirmado</small></div></div>
+      <div class="hero-art photo-art" data-art="1" hidden><img class="hero-photo" src="marca/foto-negocio-02.jpg" alt="Profissional de oficina conversa com cliente enquanto conferem um pagamento no celular"><div class="photo-caption"><span>COBRANÇAS SIMPLES</span><strong>Do serviço ao recebimento, com clareza.</strong><small>PIX ou cartão · exemplo ilustrativo</small></div></div>
+      <div class="hero-art photo-art" data-art="2" hidden><img class="hero-photo" src="marca/foto-negocio-03.jpg" alt="Profissional de clínica conversa com paciente que finaliza o pagamento pelo celular"><div class="photo-caption"><span>RELAÇÕES PRESERVADAS</span><strong>Uma experiência mais humana para todos.</strong><small>Imagem ilustrativa · pessoas representadas</small></div></div>
     </div>
   </div>
 </section>
