@@ -1,10 +1,10 @@
-const CACHE = "pingou-painel-v2";
+const CACHE = "pingou-painel-v3";
 const SHELL = [
   "./",
   "./index.html",
   "./painel.css",
   "./manifest.webmanifest",
-  "../marca/simbolo.svg",
+  "../marca/simbolo.svg?v=20261209-2",
   "../marca/icone-192.png",
   "../marca/icone-512.png"
 ];
