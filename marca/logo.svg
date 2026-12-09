@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 64" role="img" aria-label="Pingou">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 64" role="img" aria-label="Pingou Pagamentos">
   <rect width="64" height="64" rx="20" fill="#1F3BFF"/>
   <path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#FFFFFF"/>
   <path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#1F3BFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="78" y="45" font-family="Unbounded, 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="800" font-size="34" letter-spacing="-1" fill="#0D1440">pingou</text>
+  <text x="78" y="38" font-family="Unbounded, 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="800" font-size="34" letter-spacing="-1" fill="#0D1440">pingou</text>
+  <text x="80" y="57" font-family="Figtree, Arial, sans-serif" font-weight="700" font-size="10.5" letter-spacing="4.2" fill="#1F3BFF">PAGAMENTOS</text>
 </svg>
