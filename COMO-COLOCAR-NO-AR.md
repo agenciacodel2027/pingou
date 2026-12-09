@@ -11,6 +11,8 @@ O GitHub Pages publica o conteúdo deste repositório em `https://agenciacodel20
 - Painel da agência: `/pingou/painel/agencia.html`
 - Manual da marca: `/pingou/marca/`
 
+O painel do cliente é instalável como aplicativo (PWA). Depois de aberto uma vez com internet, o navegador guarda o app e seus arquivos de interface. Quando o aparelho fica offline, é possível abrir o app e salvar rascunhos com somente valor e vencimento, separados por empresa — sem nome, documento, telefone ou descrição livre. O rascunho não cria cobrança e precisa ser revisado e completado quando a conexão voltar. Credenciais ficam na sessão do navegador, não no armazenamento permanente.
+
 No GitHub, mantenha **Settings → Pages → Deploy from a branch → main → /(root)**. Alterações enviadas à branch `main` são publicadas pelo Pages.
 
 ## 2. Central Supabase
@@ -63,11 +65,13 @@ No painel do cliente, a cobrança gera uma fatura Asaas com PIX, boleto ou cart�
 
 ## 4. Ligar os robôs (uma vez só)
 
-Os robôs rodam sozinhos no Supabase, sem ninguém e sem o Claude, todo dia às 7h e às 14h (Brasília):
+Os robôs são rotinas determinísticas, sem IA, agendadas no Supabase para rodar todo dia às 7h e às 14h (Brasília), sem depender de navegador aberto ou do aparelho do cliente:
 
 - **Robô da mensalidade:** gera a cobrança de cada mensalidade ativa 7 dias antes do vencimento (ajustável por empresa no campo `dias_antes`). Nunca gera o mesmo mês duas vezes.
 - **Robô da conferência:** consulta na Asaas cada cobrança em aberto e dá baixa no que foi pago, caso algum aviso (webhook) tenha se perdido.
 - **Lembretes ao cliente:** feitos pela própria Asaas (e-mail, SMS e WhatsApp, conforme o que estiver ligado na conta e as taxas da Asaas). Ficam ligados por padrão; para uma empresa sem lembretes, mude `avisos_asaas` para `false` na tabela `pingou_escritorios`.
+
+“Rodar sem internet” significa que o celular ou computador do cliente pode estar offline: a rotina continua no servidor. O Supabase precisa estar ativo e conseguir acessar a Asaas pela internet. Criar cobranças, consultar confirmações e enviar avisos não funciona se os serviços financeiros ou a conexão do servidor estiverem indisponíveis.
 
 O `npx supabase db push` já cria o agendamento. Falta só dizer aos robôs o endereço e a senha. No Supabase Dashboard → **SQL Editor**, rode uma vez, trocando os dois valores (a senha é a mesma `ROBO_SENHA` dos segredos):
 

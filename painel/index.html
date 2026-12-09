@@ -14,79 +14,122 @@
 </head>
 <body>
 <header class="topo">
-  <a class="marca" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="20" fill="#FFFFFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#1F3BFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#FFD43B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm">pingou<i class="pg">pagamentos</i></span><small>painel</small></a>
-  <div class="dir"><span id="quem"></span><button class="btn btn-claro btn-p" id="sair" hidden>Sair</button></div>
+  <a class="marca" href="../" aria-label="Pingou Pagamentos"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="20" fill="#FFFFFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#1F3BFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#FFD43B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm">pingou<i class="pg">pagamentos</i></span><small>gestão</small></a>
+  <div class="dir"><span class="estado-conexao" id="estado-conexao"><i></i><span>Conferindo conexão</span></span><span id="quem"></span><button class="btn btn-claro btn-p" id="sair" hidden>Sair</button></div>
 </header>
 
 <!-- Entrar -->
 <main id="tela-entrar">
-  <div class="entrar">
-    <h1>Entrar no painel</h1>
-    <p class="sub">Use o endereço, o código e a chave que a equipe Pingou entregou para a sua empresa.</p>
-    <form id="form-entrar" class="campos">
-      <label>Endereço da central<input name="url" placeholder="https://....supabase.co/functions/v1/cobranca" required></label>
-      <label>Código da empresa<input name="esc" placeholder="ex.: lojadaana" required autocapitalize="off"></label>
-      <label>Chave<input name="chave" type="password" required autocomplete="current-password"></label>
-      <div class="linha-b"><button class="btn btn-ouro" type="submit">Entrar</button><button class="btn btn-claro" type="button" id="demo">Ver demonstração</button></div>
-      <p class="sub" id="erro-entrar" style="color:var(--atraso);margin:0"></p>
-    </form>
+  <div class="login-layout">
+    <section class="login-mensagem">
+      <div class="selo-seguranca"><span>✓</span> Pagamentos processados pela Asaas</div>
+      <h1>Receber bem começa com <em>confiança.</em></h1>
+      <p>Acompanhe cobranças, pagamentos e mensalidades em um painel feito para o seu negócio.</p>
+      <div class="promessas"><span>Seus dados protegidos</span><span>Sem mensalidade Pingou</span><span>Você acompanha cada cobrança</span></div>
+      <div class="login-ilustra" aria-hidden="true"><div class="mini-card"><small>Exemplo · recebido neste mês</small><b>R$ 8.460,00</b><span>● Pagamento confirmado</span></div><div class="mini-card mini-card-amarela"><small>Exemplo · próximas mensalidades</small><b>10 cobranças</b><span>Regra programada</span></div></div>
+    </section>
+    <div class="entrar">
+      <div class="login-heading"><span class="login-bolinha">→</span><div><h2>Acesse sua conta</h2><p class="sub">Entre com os dados recebidos da equipe Pingou.</p></div></div>
+      <form id="form-entrar" class="campos">
+        <label>Endereço da central<input name="url" placeholder="https://....supabase.co/functions/v1/cobranca" required></label>
+        <label>Código da empresa<input name="esc" placeholder="ex.: lojadaana" required autocapitalize="off" autocomplete="username"></label>
+        <label>Chave de acesso<input name="chave" type="password" required autocomplete="current-password"></label>
+        <div class="linha-b"><button class="btn btn-ouro" type="submit">Entrar com segurança <span aria-hidden="true">→</span></button><button class="btn btn-claro" type="button" id="demo">Conhecer o painel</button></div>
+        <p class="sub erro" id="erro-entrar" role="alert"></p>
+      </form>
+      <p class="login-privacidade">🔒 A chave fica nesta sessão e é enviada somente à central Pingou configurada pela sua empresa.</p>
+    </div>
   </div>
+  <div class="offline-local" id="login-rascunhos" hidden><div><b>Sem conexão no aparelho</b><p>Os dados financeiros não podem ser consultados agora. Rascunhos ficam neste dispositivo, separados por empresa, sem nome, documento, telefone ou descrição livre.</p></div><ul id="lista-rascunhos-login"></ul></div>
 </main>
 
 <!-- Painel -->
-<main id="tela-painel" hidden>
-  <div class="aviso" id="aviso-demo" hidden>Você está na <b>demonstração</b>: clientes e valores fictícios, nada aqui é dinheiro de verdade. Use "Simular pagamento" para ouvir o pingo.</div>
-  <h1 id="ola">Olá!</h1>
-  <p class="sub">Tudo o que você cobrou, o que já pingou e o que falta receber.</p>
-  <div class="cartoes">
-    <div class="cartao destaque"><span>Recebido no mês</span><b id="n-recebido">R$ 0</b></div>
-    <div class="cartao"><span>A receber</span><b id="n-aberto">R$ 0</b></div>
-    <div class="cartao"><span>Atrasado</span><b id="n-atraso" style="color:var(--atraso)">R$ 0</b></div>
-    <div class="cartao"><span>Cobranças pagas no mês</span><b id="n-qtd">0</b></div>
-  </div>
+<div class="app-shell" id="app-shell" hidden>
+  <aside class="sidebar" aria-label="Navegação principal">
+    <div class="sidebar-label">GESTÃO DA CONTA</div>
+    <nav id="navegacao">
+      <button class="nav-item ativo" data-view="resumo"><span>⌂</span> Visão geral</button>
+      <button class="nav-item" data-view="cobrancas"><span>↗</span> Cobranças</button>
+      <button class="nav-item" data-view="clientes"><span>♙</span> Clientes</button>
+      <button class="nav-item" data-view="mensalidades"><span>↻</span> Mensalidades</button>
+      <button class="nav-item" data-view="automacoes"><span>⚙</span> Automações</button>
+    </nav>
+    <div class="sidebar-trust"><span>🔐</span><b>Pagamentos protegidos</b><p>O processamento é feito pela Asaas. A Pingou não guarda o dinheiro dos clientes.</p><a href="https://www.asaas.com/" target="_blank" rel="noopener">Conheça o processador ↗</a></div>
+    <a class="sidebar-ajuda" href="https://wa.me/5534997211050?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20com%20a%20Pingou" target="_blank" rel="noopener">Precisa de ajuda? <b>Fale com a equipe →</b></a>
+  </aside>
+  <main id="tela-painel" hidden>
+    <div class="aviso demo-aviso" id="aviso-demo" hidden><b>Modo demonstração</b><span>Os clientes e valores são fictícios. Nenhuma cobrança real será criada.</span><button class="btn btn-p btn-claro" type="button" id="sair-demo">Sair da demonstração</button></div>
+    <div class="offline-warning" id="painel-offline" hidden><b>Sem conexão no aparelho.</b> Os indicadores exibem a última consulta. Nenhum pagamento será enviado até a conexão voltar.</div>
 
-  <div class="bloco">
-    <h2>Nova cobrança</h2>
-    <form id="form-cobrar" class="campos">
-      <label class="largo">Nome do cliente<input name="nome" required></label>
-      <label>CPF ou CNPJ<input name="cpf" inputmode="numeric" required></label>
-      <label>WhatsApp<input name="tel" inputmode="tel" placeholder="(34) 9 9999-9999"></label>
-      <label>Valor (R$)<input name="valor" inputmode="decimal" required placeholder="150,00"></label>
-      <label>Vencimento<input name="venc" type="date" required></label>
-      <label class="largo">Descrição<input name="desc" placeholder="Ex.: Mensalidade de dezembro"></label>
-      <label class="largo">Repasse: walletId Asaas do parceiro (opcional)<input name="walletId" placeholder="ID da carteira Asaas do parceiro"></label>
-      <label>Valor do repasse (R$)<input name="vrep" inputmode="decimal" placeholder="0,00"></label>
-    </form>
-    <div class="linha-b"><button class="btn btn-ouro" id="cobrar">Gerar cobrança</button><span class="sub" style="margin:0">O cliente paga por PIX, boleto ou cartão. Multa de 2% e juros de 1% ao mês depois do vencimento.</span></div>
-  </div>
+    <section class="view" id="view-resumo">
+      <div class="titulo-pagina"><div><span class="sobretitulo">SUA CONTA, EM UM SÓ LUGAR</span><h1 id="ola">Olá!</h1><p class="sub">Acompanhe o que entrou, o que está previsto e o que precisa de atenção.</p></div><button class="btn btn-ouro" type="button" data-go="cobrar"><span>＋</span> Nova cobrança</button></div>
+      <div class="cartoes">
+        <div class="cartao destaque"><span>Recebido neste mês <i title="Pagamentos confirmados pela Asaas">ⓘ</i></span><b id="n-recebido">R$ 0</b><small>Pagamentos confirmados</small></div>
+        <div class="cartao"><span>A receber <i title="Cobranças abertas e ainda dentro do prazo">ⓘ</i></span><b id="n-aberto">R$ 0</b><small>Dentro do prazo</small></div>
+        <div class="cartao"><span>Em atraso <i title="Cobranças não pagas após o vencimento">ⓘ</i></span><b id="n-atraso" class="valor-atraso">R$ 0</b><small>Precisam de acompanhamento</small></div>
+        <div class="cartao"><span>Pagamentos recebidos</span><b id="n-qtd">0</b><small>Neste mês</small></div>
+      </div>
+      <div class="atalhos"><button type="button" data-go="cobrar"><span class="atalho-icone">＋</span><b>Gerar cobrança</b><small>PIX, boleto ou cartão</small></button><button type="button" data-go="mensalidades"><span class="atalho-icone">↻</span><b>Nova mensalidade</b><small>Recorrência automática</small></button><button type="button" data-go="cobrancas"><span class="atalho-icone">▤</span><b>Ver cobranças</b><small>Consulte pagamentos e prazos</small></button></div>
+      <div class="bloco bloco-tabela"><div class="bloco-cabecalho"><div><h2>Movimentações recentes</h2><p>Últimas cobranças e confirmações recebidas.</p></div><button class="link-botao" type="button" data-go="cobrancas">Ver todas →</button></div><div class="tabela-scroll"><table><thead><tr><th>Cliente</th><th>Valor</th><th>Vencimento</th><th>Situação</th></tr></thead><tbody id="lista-recentes"></tbody></table></div></div>
+      <div class="bloco bloco-tabela" id="bloco-rascunhos" hidden><div class="bloco-cabecalho"><div><h2>Rascunhos neste aparelho</h2><p>Somente valor e vencimento. Complete os dados do cliente depois que a conexão voltar.</p></div><span class="etq etapa">Não enviados</span></div><div class="tabela-scroll"><table><thead><tr><th>Rascunho</th><th>Valor</th><th>Vencimento</th><th></th></tr></thead><tbody id="lista-rascunhos"></tbody></table></div></div>
+      <div class="nota-transparencia"><span>✓</span><p><b>Transparência em cada etapa</b><br>As tarifas do meio de pagamento são definidas pela Asaas. Você vê os valores e as condições antes de confirmar cada cobrança.</p></div>
+    </section>
 
-  <div class="bloco" id="bloco-mens">
-    <h2>🤖 Mensalidades automáticas</h2>
-    <p class="sub">Cadastre uma vez e esqueça. Todo mês o robô gera a cobrança 7 dias antes do vencimento, a Asaas avisa o cliente e, quando ele paga, dá baixa sozinho.</p>
-    <form id="form-mens" class="campos">
-      <label class="largo">Nome do cliente<input name="nome" required></label>
-      <label>CPF ou CNPJ<input name="cpf" inputmode="numeric" required></label>
-      <label>WhatsApp<input name="tel" inputmode="tel" placeholder="(34) 9 9999-9999"></label>
-      <label>Valor por mês (R$)<input name="valor" inputmode="decimal" required placeholder="129,90"></label>
-      <label>Vence todo dia<input name="dia" type="number" min="1" max="28" required placeholder="10"></label>
-      <label>A partir de<input name="inicio" type="month" required></label>
-      <label>Até (opcional)<input name="fim" type="month"></label>
-      <label class="largo">Descrição<input name="desc" placeholder="Ex.: Plano mensal, aluguel Ap. 12"></label>
-      <label>Repasse: walletId do parceiro<input name="walletId" placeholder="opcional"></label>
-      <label>Valor do repasse (R$)<input name="vrep" inputmode="decimal" placeholder="0,00"></label>
-    </form>
-    <div class="linha-b"><button class="btn btn-ouro" id="mens-salvar">Ativar mensalidade</button><span class="sub" style="margin:0">Dia de 1 a 28, para funcionar em todos os meses.</span></div>
-    <table style="margin-top:18px"><thead><tr><th>Cliente</th><th>Valor</th><th>Vence</th><th>Próxima cobrança</th><th></th></tr></thead><tbody id="lista-mens"></tbody></table>
-  </div>
+    <section class="view" id="view-cobrar" hidden>
+      <div class="titulo-pagina"><div><span class="sobretitulo">RECEBA COM CLAREZA</span><h1>Nova cobrança</h1><p class="sub">Preencha os dados e revise as condições antes de enviar ao cliente.</p></div></div>
+      <div class="bloco">
+        <div class="bloco-cabecalho"><div><h2>Dados da cobrança</h2><p>O link permite pagar pelos meios habilitados na conta Asaas.</p></div><span class="etq etapa">1 · Dados do cliente</span></div>
+        <form id="form-cobrar" class="campos">
+          <label class="largo">Nome do cliente<input name="nome" autocomplete="name" required></label>
+          <label>CPF ou CNPJ<input name="cpf" inputmode="numeric" autocomplete="off" required></label>
+          <label>WhatsApp (opcional)<input name="tel" inputmode="tel" autocomplete="tel" placeholder="(34) 9 9999-9999"></label>
+          <label>Valor da cobrança (R$)<input name="valor" inputmode="decimal" required placeholder="150,00"></label>
+          <label>Vencimento<input name="venc" type="date" required></label>
+          <label class="todo">Descrição para o cliente<input name="desc" placeholder="Ex.: Mensalidade de dezembro"></label>
+          <details class="config-extra todo"><summary>Configurar repasse ao parceiro <span>Opcional · Split Asaas</span></summary><div class="campos"><label class="largo">Carteira Asaas do parceiro<input name="walletId" placeholder="ID fornecido pelo parceiro"></label><label>Valor do repasse (R$)<input name="vrep" inputmode="decimal" placeholder="0,00"></label></div></details>
+        </form>
+        <div class="condicao-clara"><span>ⓘ</span><p>A multa de 2% e os juros de 1% ao mês só se aplicam após o vencimento e são informados no link de pagamento.</p></div>
+        <div class="linha-b"><button class="btn btn-ouro" id="cobrar" type="button">Gerar cobrança e ver o link <span>→</span></button><span class="ajuda-form">Ao continuar, a cobrança é criada na conta Asaas. Confira o link gerado antes de compartilhar com o cliente.</span></div>
+      </div>
+    </section>
 
-  <div class="bloco">
-    <h2>Cobranças</h2>
-    <div class="abas" id="filtros">
-      <button data-f="todas" aria-pressed="true">Todas</button><button data-f="aberto" aria-pressed="false">A receber</button><button data-f="atraso" aria-pressed="false">Atrasadas</button><button data-f="pago" aria-pressed="false">Pagas</button>
-    </div>
-    <table><thead><tr><th>Cliente</th><th>Valor</th><th>Vencimento</th><th>Situação</th><th></th></tr></thead><tbody id="lista"></tbody></table>
-  </div>
-</main>
+    <section class="view" id="view-mensalidades" hidden>
+      <div class="titulo-pagina"><div><span class="sobretitulo">COBRANÇAS RECORRENTES</span><h1>Mensalidades</h1><p class="sub">Crie uma vez. O robô gera as próximas cobranças pela regra e pelo calendário que você definiu.</p></div></div>
+      <div class="bloco" id="bloco-mens">
+        <div class="bloco-cabecalho"><div><h2>Nova mensalidade</h2><p>Confirme nome, valor e vencimento antes de ativar.</p></div><span class="etq etapa">Automação por regras</span></div>
+        <form id="form-mens" class="campos">
+          <label class="largo">Nome do cliente<input name="nome" autocomplete="name" required></label>
+          <label>CPF ou CNPJ<input name="cpf" inputmode="numeric" required></label>
+          <label>WhatsApp (opcional)<input name="tel" inputmode="tel" placeholder="(34) 9 9999-9999"></label>
+          <label>Valor por mês (R$)<input name="valor" inputmode="decimal" required placeholder="129,90"></label>
+          <label>Vencimento mensal, dia<input name="dia" type="number" min="1" max="28" required placeholder="10"></label>
+          <label>Começar em<input name="inicio" type="month" required></label>
+          <label>Encerrar em (opcional)<input name="fim" type="month"></label>
+          <label class="todo">Descrição<input name="desc" placeholder="Ex.: Plano mensal, aluguel Ap. 12"></label>
+          <details class="config-extra todo"><summary>Configurar repasse ao parceiro <span>Opcional · Split Asaas</span></summary><div class="campos"><label class="largo">Carteira Asaas do parceiro<input name="walletId" placeholder="ID fornecido pelo parceiro"></label><label>Valor do repasse (R$)<input name="vrep" inputmode="decimal" placeholder="0,00"></label></div></details>
+        </form>
+        <div class="linha-b"><button class="btn btn-ouro" id="mens-salvar" type="button">Ativar mensalidade <span>→</span></button><span class="ajuda-form">A primeira cobrança segue a data escolhida. As próximas são criadas 7 dias antes do vencimento.</span></div>
+      </div>
+      <div class="bloco bloco-tabela"><div class="bloco-cabecalho"><div><h2>Mensalidades cadastradas</h2><p>Pause ou reative quando precisar.</p></div></div><div class="tabela-scroll"><table><thead><tr><th>Cliente</th><th>Valor mensal</th><th>Vence</th><th>Próxima cobrança</th><th></th></tr></thead><tbody id="lista-mens"></tbody></table></div></div>
+    </section>
+
+    <section class="view" id="view-cobrancas" hidden>
+      <div class="titulo-pagina"><div><span class="sobretitulo">CONTROLE DE RECEBÍVEIS</span><h1>Cobranças</h1><p class="sub">Consulte valores, vencimentos, pagamentos e links compartilhados.</p></div><button class="btn btn-ouro" type="button" data-go="cobrar">＋ Nova cobrança</button></div>
+      <div class="bloco bloco-tabela"><div class="abas" id="filtros"><button data-f="todas" aria-pressed="true">Todas</button><button data-f="aberto" aria-pressed="false">A receber</button><button data-f="atraso" aria-pressed="false">Em atraso</button><button data-f="pago" aria-pressed="false">Pagas</button></div><div class="tabela-scroll"><table><thead><tr><th>Cliente</th><th>Valor</th><th>Vencimento</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="lista"></tbody></table></div></div>
+    </section>
+
+    <section class="view" id="view-clientes" hidden>
+      <div class="titulo-pagina"><div><span class="sobretitulo">RELACIONAMENTO E COBRANÇAS</span><h1>Clientes</h1><p class="sub">Visão organizada a partir das cobranças e mensalidades cadastradas.</p></div><button class="btn btn-ouro" type="button" data-go="cobrar">＋ Cobrar cliente</button></div>
+      <div class="bloco bloco-tabela"><div class="bloco-cabecalho"><div><h2>Clientes com atividade</h2><p>Visão consolidada das cobranças e mensalidades registradas.</p></div></div><div class="tabela-scroll"><table><thead><tr><th>Cliente</th><th>WhatsApp</th><th>Cobranças</th><th>Mensalidades</th><th>Em aberto</th><th>Último vencimento</th><th></th></tr></thead><tbody id="lista-clientes"></tbody></table></div></div>
+      <div class="nota-transparencia"><span>🔒</span><p><b>Uso responsável dos dados</b><br>Solicite somente os dados necessários para a cobrança. A identificação e os meios de pagamento são processados pela Asaas.</p></div>
+    </section>
+
+    <section class="view" id="view-automacoes" hidden>
+      <div class="titulo-pagina"><div><span class="sobretitulo">REGRAS PROGRAMADAS · SEM IA</span><h1>Automações</h1><p class="sub">Rotinas previsíveis, com horários e resultados registrados. Você decide as regras e pode pausar mensalidades quando quiser.</p></div></div>
+      <div class="bloco robos-card"><div class="bloco-cabecalho"><div><h2>Robôs da Pingou</h2><p>Executam no servidor em horários programados, independentemente do navegador do cliente.</p></div><span class="etq etapa">Regras fixas · sem IA</span></div><div class="robot-grid"><article><span>01</span><h3>Gerar mensalidades</h3><p>Procura mensalidades ativas dentro da janela configurada. Cada cobrança mensal é criada uma única vez.</p><small>Todos os dias · 07h e 14h (Brasília)</small></article><article><span>02</span><h3>Conferir pagamentos</h3><p>Consulta cobranças abertas na Asaas e atualiza os pagamentos confirmados.</p><small>Todos os dias · 07h e 14h (Brasília)</small></article><article><span>03</span><h3>Avisar os clientes</h3><p>A Asaas envia avisos nos canais habilitados para a conta e de acordo com suas preferências.</p><small>Taxas e canais dependem da Asaas</small></article></div><div class="nota-internet"><b>Como funciona sem internet no seu aparelho</b><p>As rotinas do servidor podem continuar mesmo se seu celular ou computador ficar offline, desde que Supabase, Asaas e o agendamento estejam operando. Criar cobranças, consultar pagamentos e enviar mensagens exige conexão desses serviços. Este painel guarda somente o aplicativo e rascunhos sem dados pessoais; os valores da conta não são atualizados offline.</p></div><div id="estado-robos" class="estado-robos"></div></div>
+    </section>
+  </main>
+</div>
 
 <div class="modal" id="modal" hidden><div class="caixa" id="caixa"></div></div>
 <div class="toast" id="toast"></div>
@@ -94,17 +137,67 @@
 <script>
 (function () {
   const $ = s => document.querySelector(s);
-  const CONF = "pingou_painel";
+  const CONF = "pingou_painel_sessao", RASCUNHOS = "pingou_rascunhos_offline";
   const brl = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const num = t => Number(String(t || "").replace(/\./g, "").replace(",", ".").replace(/[^\d.]/g, "")) || 0;
-  const hoje = () => new Date().toISOString().slice(0, 10);
+  const hoje = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); };
   const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const dataBR = d => d ? d.slice(0, 10).split("-").reverse().join("/") : "";
   const SONS = {}; ["pagou", "toque", "lembrete", "pingou-assinatura"].forEach(n => SONS[n] = new Audio("../marca/sons/" + n + ".mp3"));
   const tocar = n => { const a = SONS[n].cloneNode(); a.volume = .75; a.play().catch(() => {}); };
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("ver"), 3800); }
 
-  let conf = null, lista = [], filtro = "todas", pagosVistos = null;
+  let conf = null, lista = [], filtro = "todas", pagosVistos = null, rascunhoAtivo = null;
+
+  function navegar(nome) {
+    document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== "view-" + nome; });
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("ativo", b.dataset.view === nome));
+    if (nome === "clientes") desenharClientes();
+    if (nome === "resumo") desenharRecentes();
+    if (nome === "automacoes") statusAutomacoes();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  $("#navegacao").onclick = e => { const b = e.target.closest("[data-view]"); if (b) navegar(b.dataset.view); };
+  document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) navegar(b.dataset.go); });
+  function mostrarConexao() {
+    const el = $("#estado-conexao"), ligado = navigator.onLine;
+    el.classList.toggle("offline", !ligado);
+    el.querySelector("span").textContent = ligado ? "Conectado" : "Offline · rascunhos locais";
+    el.title = ligado ? "O painel pode consultar os serviços online." : "Sem rede no aparelho. Pagamentos e saldos não serão atualizados.";
+    const alertaPainel = $("#painel-offline"); if (alertaPainel) alertaPainel.hidden = ligado;
+    const aviso = $("#login-rascunhos"); if (aviso) aviso.hidden = ligado;
+    if (typeof desenharRascunhosLogin === "function") desenharRascunhosLogin();
+  }
+  window.addEventListener("online", () => { mostrarConexao(); toast("Conexão restabelecida. Confira os rascunhos antes de enviar cobranças."); if (!conf) { try { const c = JSON.parse(sessionStorage.getItem(CONF) || "null"); if (c) entrar(c); } catch (_) {} } atualizar(); carregarMens(); statusAutomacoes(); });
+  window.addEventListener("offline", mostrarConexao); mostrarConexao();
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(() => {});
+
+  function chaveRascunhos() {
+    let codigo = conf?.esc;
+    if (!codigo) { try { codigo = JSON.parse(sessionStorage.getItem(CONF) || "null")?.esc; } catch (_) {} }
+    return RASCUNHOS + "_" + String(codigo || "local").toLowerCase().replace(/[^a-z0-9-]/g, "");
+  }
+  function lerRascunhos() { try { return JSON.parse(localStorage.getItem(chaveRascunhos()) || "[]"); } catch (_) { return []; } }
+  function gravarRascunho(c) {
+    const itens = lerRascunhos(); itens.unshift({ id: "rasc-" + Date.now().toString(36), valor: c.valor, vencimento: c.vencimento, criado_em: new Date().toISOString() });
+    localStorage.setItem(chaveRascunhos(), JSON.stringify(itens.slice(0, 30))); desenharRascunhos(); desenharRascunhosLogin();
+  }
+  function desenharRascunhos() {
+    const itens = lerRascunhos(), box = $("#bloco-rascunhos"); if (!box) return; box.hidden = itens.length === 0;
+    $("#lista-rascunhos").innerHTML = itens.map(x => `<tr><td><b>Cobrança em rascunho</b><br><small>Local · não enviado · sem dados do cliente</small></td><td>${brl(x.valor)}</td><td>${dataBR(x.vencimento)}</td><td><div class="acoes"><button class="btn btn-claro btn-p" data-revisar-rascunho="${esc(x.id)}">Completar e revisar</button><button class="btn btn-claro btn-p" data-apagar-rascunho="${esc(x.id)}" aria-label="Apagar rascunho">Apagar</button></div></td></tr>`).join("");
+  }
+  function desenharRascunhosLogin() {
+    const el = $("#lista-rascunhos-login"); if (!el) return;
+    const itens = lerRascunhos();
+    el.innerHTML = itens.length ? itens.map(x => `<li><span><b>${brl(x.valor)}</b><small>Vencimento ${dataBR(x.vencimento)} · não enviado</small></span><button type="button" class="btn btn-claro btn-p" data-apagar-rascunho-login="${esc(x.id)}">Apagar</button></li>`).join("") : `<li class="sem-rascunhos">Nenhum rascunho local salvo.</li>`;
+  }
+  $("#lista-rascunhos-login").onclick = e => { const b = e.target.closest("[data-apagar-rascunho-login]"); if (!b) return; localStorage.setItem(chaveRascunhos(), JSON.stringify(lerRascunhos().filter(x => x.id !== b.dataset.apagarRascunhoLogin))); desenharRascunhosLogin(); desenharRascunhos(); };
+  $("#lista-rascunhos").onclick = e => {
+    const abrir = e.target.closest("[data-revisar-rascunho]"), apagar = e.target.closest("[data-apagar-rascunho]");
+    if (apagar) { localStorage.setItem(chaveRascunhos(), JSON.stringify(lerRascunhos().filter(x => x.id !== apagar.dataset.apagarRascunho))); desenharRascunhos(); desenharRascunhosLogin(); return; }
+    if (abrir) { const x = lerRascunhos().find(y => y.id === abrir.dataset.revisarRascunho); if (!x) return; rascunhoAtivo = x.id; const f = $("#form-cobrar"); f.valor.value = String(x.valor).replace(".", ","); f.venc.value = x.vencimento; f.desc.value = ""; navegar("cobrar"); f.nome.focus(); toast("Complete os dados do cliente. Nada foi enviado."); }
+  };
+  $("#sair-demo").onclick = () => location.href = "./";
 
   // ---------- central (de verdade ou demonstração) ----------
   const DEMO = {
@@ -121,6 +214,7 @@
       if (!this.dados) this.iniciar();
       await new Promise(r => setTimeout(r, 350));
       if (rota === "situacao") return { ok: true, nome: this.nome, cobrancas: this.dados };
+      if (rota === "status_automacoes") return { ok: true, ultima_execucao: { rodou_em: new Date(Date.now() - 3 * 3600000).toISOString(), geradas: 12, conferidas: 87, corrigidas: 2 }, horarios: ["07:00", "14:00"], fuso: "America/Sao_Paulo", inteligencia_artificial: false };
       if (rota === "mensalidades") return { ok: true, mensalidades: this.mens };
       if (rota === "mensalidade_salvar") { const m = { id: "dm" + Date.now(), cliente_nome: corpo.nome, valor: corpo.valor, dia: corpo.dia, descricao: corpo.descricao, inicio: corpo.inicio, fim: corpo.fim || null, ativa: true, ultimo_mes: null, repasse_valor: corpo.repasse ? corpo.repasse.valor : 0 }; this.mens.unshift(m); return { ok: true, mensalidade: m, gerada_agora: false }; }
       if (rota === "mensalidade_pausar") { const m = this.mens.find(x => x.id === corpo.id); m.ativa = corpo.ativa; return { ok: true, mensalidade: m }; }
@@ -142,17 +236,18 @@
     conf = c;
     try {
       const j = await central("situacao", {});
-      if (!c.demo) localStorage.setItem(CONF, JSON.stringify(c));
-      $("#tela-entrar").hidden = true; $("#tela-painel").hidden = false; $("#sair").hidden = false; $("#aviso-demo").hidden = !c.demo;
+      if (!c.demo) sessionStorage.setItem(CONF, JSON.stringify(c));
+      $("#tela-entrar").hidden = true; $("#app-shell").hidden = false; $("#tela-painel").hidden = false; $("#sair").hidden = false; $("#aviso-demo").hidden = !c.demo;
       $("#ola").textContent = "Olá, " + j.nome + "!"; $("#quem").textContent = j.nome;
-      receber(j.cobrancas); carregarMens();
+      navegar("resumo"); receber(j.cobrancas); carregarMens(); desenharRascunhos(); statusAutomacoes();
     } catch (e) { conf = null; $("#erro-entrar").textContent = "Não entrou: " + e.message; }
   }
   $("#form-entrar").onsubmit = e => { e.preventDefault(); const f = e.target; entrar({ url: f.url.value.trim(), esc: f.esc.value.trim().toLowerCase(), chave: f.chave.value.trim() }); };
   $("#demo").onclick = () => { tocar("pingou-assinatura"); entrar({ demo: true }); };
   if (new URLSearchParams(location.search).has("demo")) entrar({ demo: true });
-  $("#sair").onclick = () => { localStorage.removeItem(CONF); location.reload(); };
-  try { const c = JSON.parse(localStorage.getItem(CONF) || "null"); if (c) entrar(c); } catch (e) {}
+  $("#sair").onclick = () => { sessionStorage.removeItem(CONF); location.reload(); };
+  localStorage.removeItem("pingou_painel");
+  try { const c = JSON.parse(sessionStorage.getItem(CONF) || "null"); if (c) entrar(c); } catch (e) {}
   $("#form-cobrar").venc.value = hoje();
 
   // ---------- dados ----------
@@ -163,7 +258,7 @@
     pagosVistos = pagos; lista = cobs.filter(c => c.status !== "DELETED"); desenhar();
   }
   async function atualizar() { if (!conf) return; try { const j = await central("situacao", {}); receber(j.cobrancas); } catch (e) {} }
-  setInterval(() => { atualizar(); carregarMens(); }, 60000);
+  setInterval(() => { atualizar(); carregarMens(); statusAutomacoes(); }, 60000);
 
   function desenhar() {
     const mes = hoje().slice(0, 7);
@@ -179,6 +274,43 @@
       <td><b>${brl(c.valor)}</b></td><td>${dataBR(c.vencimento)}${c.pago_em ? `<br><small>pago em ${dataBR(c.pago_em)}</small>` : ""}</td><td>${etq[s]}</td>
       <td><div class="acoes">${s !== "pago" ? `<button class="btn btn-claro btn-p" data-ver="${esc(c.id)}">Ver PIX e link</button>${c.cliente_tel ? `<button class="btn btn-zap btn-p" data-zap="${esc(c.id)}">${s === "atraso" ? "Cobrar" : "Enviar"}</button>` : ""}${conf.demo ? `<button class="btn btn-ouro btn-p" data-simular="${esc(c.id)}">Simular pagamento</button>` : ""}<button class="btn btn-claro btn-p" data-cancelar="${esc(c.id)}">Cancelar</button>` : ""}</div></td></tr>`; }).join("")
       : `<tr><td colspan="5" class="vazio">Nada por aqui ainda.</td></tr>`;
+    desenharRecentes(); desenharClientes();
+  }
+  function desenharRecentes() {
+    const el = $("#lista-recentes"); if (!el) return;
+    const items = lista.slice().sort((a,b) => String(b.pago_em || b.vencimento).localeCompare(String(a.pago_em || a.vencimento))).slice(0,5);
+    const etq = { pago: '<span class="etq pago">pago</span>', aberto: '<span class="etq aberto">a receber</span>', atraso: '<span class="etq atraso">em atraso</span>' };
+    el.innerHTML = items.length ? items.map(c => `<tr><td><b>${esc(c.cliente_nome || "Cliente")}</b><br><small>${esc(c.descricao || "Cobrança")}</small></td><td><b>${brl(c.valor)}</b></td><td>${dataBR(c.vencimento)}</td><td>${etq[situacao(c)]}</td></tr>`).join("") : `<tr><td colspan="4" class="vazio">Quando você criar cobranças, elas aparecerão aqui.</td></tr>`;
+  }
+  function desenharClientes() {
+    const el = $("#lista-clientes"); if (!el) return;
+    const mapa = new Map();
+    lista.forEach(c => {
+      const nome = String(c.cliente_nome || "Cliente"), chave = nome.trim().toLocaleLowerCase("pt-BR");
+      if (!mapa.has(chave)) mapa.set(chave, { nome, telefone: c.cliente_tel || "", quantidade: 0, recorrencias: 0, aberto: 0, ultimo: "" });
+      const item = mapa.get(chave); item.quantidade++;
+      if (["aberto","atraso"].includes(situacao(c))) item.aberto += Number(c.valor || 0);
+      const data = String(c.pago_em || c.vencimento || ""); if (data > item.ultimo) item.ultimo = data;
+    });
+    (mens || []).forEach(m => {
+      const nome = String(m.cliente_nome || "Cliente"), chave = nome.trim().toLocaleLowerCase("pt-BR");
+      if (!mapa.has(chave)) mapa.set(chave, { nome, telefone: m.cliente_tel || "", quantidade: 0, recorrencias: 0, aberto: 0, ultimo: "" });
+      const item = mapa.get(chave); item.recorrencias++; if (!item.telefone) item.telefone = m.cliente_tel || "";
+    });
+    el.innerHTML = mapa.size ? [...mapa.values()].sort((a,b) => a.nome.localeCompare(b.nome,"pt-BR")).map(c => `<tr><td><b>${esc(c.nome)}</b></td><td>${c.telefone ? esc(c.telefone) : "<span style=\"color:var(--muted)\">Não informado</span>"}</td><td>${c.quantidade}</td><td>${c.recorrencias}</td><td>${brl(c.aberto)}</td><td>${dataBR(c.ultimo)}</td><td><button class="btn btn-claro btn-p" type="button" data-go="cobrar">Nova cobrança</button></td></tr>`).join("") : `<tr><td colspan="7" class="vazio">Seus clientes aparecem aqui depois da primeira cobrança.</td></tr>`;
+  }
+  async function statusAutomacoes() {
+    const el = $("#estado-robos"); if (!el) return;
+    if (!conf) { el.innerHTML = ""; return; }
+    if (conf?.demo) { el.innerHTML = `<div class="aviso" style="background:var(--green-bg);border-color:#b9e3ca;color:#176c48">Demonstração: última execução fictícia há 3 horas. Nenhum robô real está ligado nesta demonstração.</div>`; return; }
+    if (!navigator.onLine) { el.innerHTML = `<div class="aviso">Sem conexão no aparelho. O status dos robôs será consultado quando a conexão voltar.</div>`; return; }
+    try {
+      const j = await central("status_automacoes", {}), execucao = j.ultima_execucao;
+      if (!execucao) { el.innerHTML = `<div class="aviso">Nenhuma execução registrada ainda. A equipe Pingou precisa ativar o servidor e os agendamentos para as rotinas começarem.</div>`; return; }
+      const horas = (Date.now() - new Date(execucao.rodou_em).getTime()) / 3600000;
+      const ok = horas < 26, quando = new Date(execucao.rodou_em).toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" });
+      el.innerHTML = `<div class="aviso" style="${ok ? "background:var(--green-bg);border-color:#b9e3ca;color:#176c48" : ""}">${ok ? "Rotinas em dia" : "Última execução há mais de um dia"}. Última verificação: <b>${esc(quando)}</b>.</div>`;
+    } catch (_) { el.innerHTML = `<div class="aviso">Não foi possível consultar o servidor agora. Os agendamentos precisam estar configurados no Supabase.</div>`; }
   }
   $("#filtros").onclick = e => { const b = e.target.closest("button"); if (!b) return; filtro = b.dataset.f; document.querySelectorAll("#filtros button").forEach(x => x.setAttribute("aria-pressed", x === b)); tocar("toque"); desenhar(); };
 
@@ -186,12 +318,21 @@
   $("#cobrar").onclick = async () => {
     const f = $("#form-cobrar"); if (!f.reportValidity()) return;
     const valor = num(f.valor.value); if (valor < 5) return toast("O valor mínimo é R$ 5,00.");
+    if (!conf.demo && !navigator.onLine) {
+      gravarRascunho({ valor, vencimento: f.venc.value, descricao: f.desc.value.trim() }); f.reset(); f.venc.value = hoje();
+      toast("Rascunho guardado neste aparelho. Nenhuma cobrança foi enviada."); navegar("resumo"); return;
+    }
     const b = $("#cobrar"); b.disabled = true; b.textContent = "Gerando...";
     try {
       const j = await central("cobrar", { contrato: "c" + Date.now().toString(36), mes: f.venc.value.slice(0, 7), valor, vencimento: f.venc.value, descricao: f.desc.value.trim(), multa: 2, juros: 1,
         inquilino: { nome: f.nome.value.trim(), cpf: f.cpf.value, tel: f.tel.value }, repasse: f.walletId.value.trim() && num(f.vrep.value) > 0 ? { walletId: f.walletId.value.trim(), valor: num(f.vrep.value) } : null });
-      tocar("toque"); f.reset(); f.venc.value = hoje(); await atualizar(); if (conf.demo) receber(DEMO.dados); mostrar(j.cobranca);
-    } catch (e) { toast("Não gerou: " + e.message); }
+      tocar("toque");
+      if (rascunhoAtivo) { localStorage.setItem(chaveRascunhos(), JSON.stringify(lerRascunhos().filter(x => x.id !== rascunhoAtivo))); rascunhoAtivo = null; desenharRascunhos(); desenharRascunhosLogin(); }
+      f.reset(); f.venc.value = hoje(); await atualizar(); if (conf.demo) receber(DEMO.dados); mostrar(j.cobranca);
+    } catch (e) {
+      if (!conf.demo && !navigator.onLine) { gravarRascunho({ valor, vencimento: f.venc.value, descricao: f.desc.value.trim() }); f.reset(); f.venc.value = hoje(); toast("A conexão caiu. Rascunho local salvo, sem dados do cliente e sem envio."); navegar("resumo"); }
+      else toast("Não gerou: " + e.message);
+    }
     finally { b.disabled = false; b.textContent = "Gerar cobrança"; }
   };
   function mensagem(c) {
@@ -224,7 +365,7 @@
     if (m.fim && ym > m.fim) return "encerrada";
     return String(m.dia).padStart(2, "0") + "/" + ym.slice(5) + "/" + ym.slice(0, 4);
   }
-  async function carregarMens() { if (!conf) return; try { mens = (await central("mensalidades", {})).mensalidades || []; desenharMens(); } catch (e) {} }
+  async function carregarMens() { if (!conf) return; try { mens = (await central("mensalidades", {})).mensalidades || []; desenharMens(); desenharClientes(); } catch (e) {} }
   function desenharMens() {
     $("#lista-mens").innerHTML = mens.length ? mens.map(m => `<tr${m.ativa ? "" : ' style="opacity:.55"'}>
       <td><b>${esc(m.cliente_nome)}</b><br><small>${esc(m.descricao || "")}${m.repasse_valor ? " · repasse " + brl(m.repasse_valor) : ""}</small></td>

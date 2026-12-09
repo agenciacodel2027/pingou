@@ -323,6 +323,10 @@ async function route(req: Request) {
   const account = await authorizedClient(req);
   if (!account) return json({ ok: false, erro: "Código ou chave inválidos." }, 401);
   if (routeName === "situacao") return json({ ok: true, nome: account.nome, cobrancas: await listPayments(account) });
+  if (routeName === "status_automacoes") {
+    const rows = await db("pingou_robo_execucoes?select=rodou_em&order=rodou_em.desc&limit=1");
+    return json({ ok: true, ultima_execucao: rows?.[0] || null, horarios: ["07:00", "14:00"], fuso: "America/Sao_Paulo", inteligencia_artificial: false });
+  }
   if (routeName === "cobrar") return json({ ok: true, cobranca: await createCharge(account, input) }, 201);
   if (routeName === "mensalidades") return json({ ok: true, mensalidades: await listSubscriptions(account) });
   if (routeName === "mensalidade_salvar") return json({ ok: true, ...(await saveSubscription(account, input)) }, 201);
