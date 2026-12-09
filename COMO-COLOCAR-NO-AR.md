@@ -27,7 +27,7 @@ npx supabase db push
 npx supabase functions deploy cobranca
 ```
 
-A migration em `supabase/migrations/` cria os cadastros, pagadores, cobranças e registros de webhook. As tabelas têm RLS ativado e não concedem acesso a `anon` nem `authenticated`; a central usa a chave secreta do Supabase no servidor.
+A pasta `supabase/migrations/` cria os cadastros, pagadores, cobranças e registros de webhook, além de guardar os links de faturas e boletos retornados pela Asaas. As tabelas têm RLS ativado e não concedem acesso a `anon` nem `authenticated`; a central usa a chave secreta do Supabase no servidor.
 
 Configure estes segredos no Supabase Dashboard → Edge Functions → Secrets, ou em `supabase/functions/.env` e envie com `npx supabase secrets set --env-file supabase/functions/.env`. Nunca inclua o `.env` no Git:
 

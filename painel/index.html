@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel Pingou Pagamentos</title>
-<meta name="theme-color" content="#0D1440">
+<title>Painel Pingou Gestão de Pagamentos</title>
+<meta name="theme-color" content="#12332D">
 <link rel="icon" href="../marca/simbolo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
 </head>
 <body>
 <header class="topo">
-  <a class="marca" href="../" aria-label="Pingou Pagamentos"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="20" fill="#FFFFFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#1F3BFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#FFD43B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm">pingou<i class="pg">pagamentos</i></span><small>gestão</small></a>
+  <a class="marca" href="../" aria-label="Pingou Gestão de Pagamentos"><img src="../marca/simbolo.svg" alt="" width="48" height="48"><span class="nm">pingou<i class="pg">gestão de pagamentos</i></span></a>
   <div class="dir"><span class="estado-conexao" id="estado-conexao"><i></i><span>Conferindo conexão</span></span><span id="quem"></span><button class="btn btn-claro btn-p" id="sair" hidden>Sair</button></div>
 </header>
 
@@ -50,6 +50,7 @@
     <nav id="navegacao">
       <button class="nav-item ativo" data-view="resumo"><span>⌂</span> Visão geral</button>
       <button class="nav-item" data-view="cobrancas"><span>↗</span> Cobranças</button>
+      <button class="nav-item" data-view="documentos"><span>▤</span> Faturas e recibos</button>
       <button class="nav-item" data-view="clientes"><span>♙</span> Clientes</button>
       <button class="nav-item" data-view="mensalidades"><span>↻</span> Mensalidades</button>
       <button class="nav-item" data-view="automacoes"><span>⚙</span> Automações</button>
@@ -118,6 +119,13 @@
       <div class="bloco bloco-tabela"><div class="abas" id="filtros"><button data-f="todas" aria-pressed="true">Todas</button><button data-f="aberto" aria-pressed="false">A receber</button><button data-f="atraso" aria-pressed="false">Em atraso</button><button data-f="pago" aria-pressed="false">Pagas</button></div><div class="tabela-scroll"><table><thead><tr><th>Cliente</th><th>Valor</th><th>Vencimento</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="lista"></tbody></table></div></div>
     </section>
 
+    <section class="view" id="view-documentos" hidden>
+      <div class="titulo-pagina"><div><span class="sobretitulo">COMPROVAÇÕES E SEGUNDA VIA</span><h1>Faturas e recibos</h1><p class="sub">Abra a cobrança ou o boleto disponível e gere comprovantes dos pagamentos confirmados.</p></div></div>
+      <div class="bloco bloco-tabela"><div class="bloco-cabecalho"><div><h2>Faturas e boletos</h2><p>Links de pagamento e boletos retornados pela Asaas.</p></div></div><div class="tabela-scroll"><table><thead><tr><th>Cliente</th><th>Descrição</th><th>Valor</th><th>Vencimento</th><th>Documento</th></tr></thead><tbody id="lista-faturas"></tbody></table></div></div>
+      <div class="bloco bloco-tabela"><div class="bloco-cabecalho"><div><h2>Recibos de pagamento</h2><p>Disponíveis depois que o pagamento for confirmado pela Asaas. Use imprimir para salvar em PDF.</p></div></div><div class="tabela-scroll"><table><thead><tr><th>Cliente</th><th>Descrição</th><th>Valor recebido</th><th>Data do pagamento</th><th></th></tr></thead><tbody id="lista-recibos"></tbody></table></div></div>
+      <div class="nota-transparencia"><span>✓</span><p><b>Comprovante de pagamento</b><br>O recibo confirma o recebimento informado pela Asaas; não substitui nota fiscal ou documento fiscal.</p></div>
+    </section>
+
     <section class="view" id="view-clientes" hidden>
       <div class="titulo-pagina"><div><span class="sobretitulo">RELACIONAMENTO E COBRANÇAS</span><h1>Clientes</h1><p class="sub">Visão organizada a partir das cobranças e mensalidades cadastradas.</p></div><button class="btn btn-ouro" type="button" data-go="cobrar">＋ Cobrar cliente</button></div>
       <div class="bloco bloco-tabela"><div class="bloco-cabecalho"><div><h2>Clientes com atividade</h2><p>Visão consolidada das cobranças e mensalidades registradas.</p></div></div><div class="tabela-scroll"><table><thead><tr><th>Cliente</th><th>WhatsApp</th><th>Cobranças</th><th>Mensalidades</th><th>Em aberto</th><th>Último vencimento</th><th></th></tr></thead><tbody id="lista-clientes"></tbody></table></div></div>
@@ -155,6 +163,7 @@
     if (nome === "clientes") desenharClientes();
     if (nome === "resumo") desenharRecentes();
     if (nome === "automacoes") statusAutomacoes();
+    if (nome === "documentos") desenharDocumentos();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   $("#navegacao").onclick = e => { const b = e.target.closest("[data-view]"); if (b) navegar(b.dataset.view); };
@@ -274,7 +283,22 @@
       <td><b>${brl(c.valor)}</b></td><td>${dataBR(c.vencimento)}${c.pago_em ? `<br><small>pago em ${dataBR(c.pago_em)}</small>` : ""}</td><td>${etq[s]}</td>
       <td><div class="acoes">${s !== "pago" ? `<button class="btn btn-claro btn-p" data-ver="${esc(c.id)}">Ver PIX e link</button>${c.cliente_tel ? `<button class="btn btn-zap btn-p" data-zap="${esc(c.id)}">${s === "atraso" ? "Cobrar" : "Enviar"}</button>` : ""}${conf.demo ? `<button class="btn btn-ouro btn-p" data-simular="${esc(c.id)}">Simular pagamento</button>` : ""}<button class="btn btn-claro btn-p" data-cancelar="${esc(c.id)}">Cancelar</button>` : ""}</div></td></tr>`; }).join("")
       : `<tr><td colspan="5" class="vazio">Nada por aqui ainda.</td></tr>`;
-    desenharRecentes(); desenharClientes();
+    desenharRecentes(); desenharClientes(); desenharDocumentos();
+  }
+  function desenharDocumentos() {
+    const faturas = $("#lista-faturas"), recibos = $("#lista-recibos"); if (!faturas || !recibos) return;
+    const docs = lista.filter(c => c.status !== "DELETED" && (c.invoice_url || c.bank_slip_url || c.link));
+    faturas.innerHTML = docs.length ? docs.map(c => `<tr><td><b>${esc(c.cliente_nome || "Cliente")}</b></td><td>${esc(c.descricao || "Cobrança")}</td><td>${brl(c.valor)}</td><td>${dataBR(c.vencimento)}</td><td><div class="acoes">${c.bank_slip_url ? `<a class="btn btn-claro btn-p" href="${esc(c.bank_slip_url)}" target="_blank" rel="noopener">Abrir boleto</a>` : ""}${c.invoice_url || c.link ? `<a class="btn btn-claro btn-p" href="${esc(c.invoice_url || c.link)}" target="_blank" rel="noopener">Abrir fatura</a>` : `<span class="vazio">Ainda não disponível</span>`}</div></td></tr>`).join("") : `<tr><td colspan="5" class="vazio">As cobranças e faturas aparecerão aqui.</td></tr>`;
+    const pagos = docs.filter(c => c.pago_em);
+    recibos.innerHTML = pagos.length ? pagos.map(c => `<tr><td><b>${esc(c.cliente_nome || "Cliente")}</b></td><td>${esc(c.descricao || "Pagamento")}</td><td><b>${brl(c.valor_pago || c.valor)}</b></td><td>${dataBR(c.pago_em)}</td><td><button class="btn btn-claro btn-p" type="button" data-recibo="${esc(c.id)}">Emitir recibo</button></td></tr>`).join("") : `<tr><td colspan="5" class="vazio">Nenhum pagamento confirmado ainda.</td></tr>`;
+  }
+  function emitirRecibo(c) {
+    if (!c || !c.pago_em) return toast("O recibo fica disponível após a confirmação do pagamento.");
+    const w = window.open("", "_blank"); if (!w) return toast("Permita a janela de impressão para gerar o recibo.");
+    const empresa = esc($("#quem").textContent || "Empresa"), nome = esc(c.cliente_nome || "Cliente"), detalhe = esc(c.descricao || "Pagamento"), codigo = esc(c.id || ""), statusDoc = conf?.demo ? "Demonstração · pagamento fictício" : "Recebimento confirmado pela Asaas";
+    w.opener = null;
+    w.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Recibo Pingou</title><style>body{font:16px Arial,sans-serif;color:#18352d;max-width:760px;margin:55px auto;padding:0 30px}header{border-bottom:3px solid #087653;padding-bottom:18px}h1{font-size:28px;margin:8px 0}small,.muted{color:#586b64}.linha{padding:14px 0;border-bottom:1px solid #dce8e0}.valor{font-size:28px;font-weight:bold;color:#087653}.rodape{margin-top:32px;font-size:12px;color:#586b64}@media print{body{margin:0 auto}}</style><header><small>Pingou · Gestão de Pagamentos</small><h1>Recibo de pagamento</h1><span class="muted">${statusDoc}</span></header><p>Recebemos de <b>${nome}</b>, para <b>${empresa}</b>, o valor abaixo:</p><div class="linha valor">${brl(c.valor_pago || c.valor)}</div><div class="linha"><b>Referente a:</b> ${detalhe}</div><div class="linha"><b>Data do pagamento:</b> ${dataBR(c.pago_em)}</div><div class="linha"><b>Código da cobrança:</b> ${codigo}</div><p class="rodape">Este comprovante registra o recebimento informado pela Asaas. Não substitui nota fiscal ou outro documento fiscal. Gerado em ${new Date().toLocaleDateString("pt-BR")} pela Pingou.</p><script>window.onload=()=>window.print()<\/script></html>`);
+    w.document.close();
   }
   function desenharRecentes() {
     const el = $("#lista-recentes"); if (!el) return;
@@ -408,6 +432,7 @@
       try { await central("cancelar", { id: c.id }); toast("Cobrança cancelada."); await atualizar(); if (conf.demo) receber(DEMO.dados); } catch (err) { toast("Não cancelou: " + err.message); }
     }
   };
+  $("#view-documentos").onclick = e => { const b = e.target.closest("[data-recibo]"); if (!b) return; emitirRecibo(lista.find(c => c.id === b.dataset.recibo)); };
 })();
 </script>
 </body>

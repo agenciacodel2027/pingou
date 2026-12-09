@@ -88,6 +88,8 @@ function cleanPayment(row: any) {
     cliente_tel: row.cliente_tel || "",
     descricao: row.descricao || "",
     link: row.link,
+    invoice_url: row.invoice_url || null,
+    bank_slip_url: row.bank_slip_url || null,
     pix_copia: row.pix_copia || null,
     pix_qr: row.pix_qr || null,
     pago_em: row.pago_em,
@@ -158,9 +160,9 @@ async function createCharge(account: any, input: any) {
     const pix = await asaas(`/payments/${encodeURIComponent(payment.id)}/pixQrCode`, apiKey).catch(() => null);
     const updated = await db(`pingou_cobrancas?id=eq.${draft.id}`, {
       method: "PATCH", headers: { Prefer: "return=representation" },
-      body: JSON.stringify({ asaas_payment_id: payment.id, status: payment.status, link: payment.invoiceUrl || payment.bankSlipUrl || "", pix_copia: pix?.payload || null, pix_qr: pix?.encodedImage || null }),
+      body: JSON.stringify({ asaas_payment_id: payment.id, status: payment.status, link: payment.invoiceUrl || payment.bankSlipUrl || "", invoice_url: payment.invoiceUrl || null, bank_slip_url: payment.bankSlipUrl || null, pix_copia: pix?.payload || null, pix_qr: pix?.encodedImage || null }),
     });
-    return cleanPayment(updated?.[0] || { ...draft, asaas_payment_id: payment.id, status: payment.status, link: payment.invoiceUrl || payment.bankSlipUrl || "", pix_copia: pix?.payload, pix_qr: pix?.encodedImage });
+    return cleanPayment(updated?.[0] || { ...draft, asaas_payment_id: payment.id, status: payment.status, link: payment.invoiceUrl || payment.bankSlipUrl || "", invoice_url: payment.invoiceUrl || null, bank_slip_url: payment.bankSlipUrl || null, pix_copia: pix?.payload, pix_qr: pix?.encodedImage });
   } catch (error) {
     await db(`pingou_cobrancas?id=eq.${draft.id}`, { method: "PATCH", body: JSON.stringify({ status: "ERROR" }) }).catch(() => {});
     throw error;
@@ -187,7 +189,7 @@ async function webhook(req: Request) {
     const paid = ["PAYMENT_CONFIRMED", "PAYMENT_RECEIVED", "PAYMENT_RECEIVED_IN_CASH"].includes(String(event.event));
     const next = event.event === "PAYMENT_DELETED" ? "DELETED" : event.event === "PAYMENT_OVERDUE" ? "OVERDUE" : event.event === "PAYMENT_REFUNDED" ? "REFUNDED" : event.event === "PAYMENT_PARTIALLY_REFUNDED" ? "PARTIALLY_REFUNDED" : (paid ? status || "RECEIVED" : status || undefined);
     await db(`pingou_cobrancas?id=eq.${paymentRows[0].id}`, {
-      method: "PATCH", body: JSON.stringify({ ...(next ? { status: next } : {}), ...(paid ? { pago_em: String(payment.paymentDate || payment.confirmedDate || new Date().toISOString()).slice(0, 10), valor_pago: Number(payment.value || 0) } : {}), ...(["PAYMENT_REFUNDED", "PAYMENT_PARTIALLY_REFUNDED"].includes(String(event.event)) ? { pago_em: null, valor_pago: 0 } : {}) }),
+      method: "PATCH", body: JSON.stringify({ ...(next ? { status: next } : {}), ...(payment.invoiceUrl ? { invoice_url: payment.invoiceUrl, link: payment.invoiceUrl } : {}), ...(payment.bankSlipUrl ? { bank_slip_url: payment.bankSlipUrl } : {}), ...(paid ? { pago_em: String(payment.paymentDate || payment.confirmedDate || new Date().toISOString()).slice(0, 10), valor_pago: Number(payment.value || 0) } : {}), ...(["PAYMENT_REFUNDED", "PAYMENT_PARTIALLY_REFUNDED"].includes(String(event.event)) ? { pago_em: null, valor_pago: 0 } : {}) }),
     });
   }
   return json({ ok: true });
