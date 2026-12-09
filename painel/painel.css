@@ -27,7 +27,7 @@ h2{font:800 1.3rem "Bricolage Grotesque",system-ui;letter-spacing:-.02em;margin-
 .cartao.destaque span{color:var(--ouro-claro)}
 @media(max-width:860px){.cartoes{grid-template-columns:1fr 1fr}}
 .bloco{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio);padding:22px;margin-bottom:22px}
-.campos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.campos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .campos label{display:flex;flex-direction:column;gap:6px;font-size:.84rem;font-weight:600;color:var(--cinza)}
 .campos .largo{grid-column:span 2}.campos .todo{grid-column:1/-1}
 @media(max-width:760px){.campos{grid-template-columns:1fr}.campos .largo,.campos .todo{grid-column:auto}}
