@@ -3,455 +3,337 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pingou Pagamentos · sistema de pagamentos · PIX, boleto e cartão</title>
-<meta name="description" content="Pingou: cobrança automática para o seu negócio. PIX, boleto e cartão num link só, baixa sozinha, cobrança no WhatsApp e divisão automática do dinheiro. Sem mensalidade.">
+<title>Pingou Pagamentos · Receba sem correr atrás</title>
+<meta name="description" content="Cobre por PIX, boleto e cartão num link no WhatsApp. Sem mensalidade, sem maquininha. O pagamento dá baixa sozinho e o dinheiro cai na conta no seu nome.">
 <meta name="theme-color" content="#0D1440">
+<meta property="og:title" content="Pingou Pagamentos · Receba sem correr atrás">
+<meta property="og:description" content="PIX, boleto e cartão num link. Sem mensalidade. Só paga quando recebe.">
+<meta property="og:image" content="marca/perfil-1080.png">
 <link rel="icon" href="marca/simbolo.svg" type="image/svg+xml">
-<meta property="og:title" content="Pingou · é melhor pingar do que secar">
-<meta property="og:description" content="Cobrança automática por PIX, boleto e cartão, com baixa sozinha e cobrança no WhatsApp.">
+<link rel="apple-touch-icon" href="marca/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --tinta:#0D1440; --tinta-2:#18237A; --verde:#FFD43B; --verde-esc:#1F3BFF; --lima:#FFE066;
-  --creme:#F4F6FF; --papel:#FFFFFF; --cinza:#5E6480; --linha:#DDE2F5; --u:"Unbounded",system-ui,sans-serif; --raio:22px;
-  --t:"Bricolage Grotesque",system-ui,sans-serif; --c:"Figtree",system-ui,sans-serif;
-}
-*{box-sizing:border-box;margin:0}
+:root{--tinta:#0D1440;--noite:#080D2E;--azul:#1F3BFF;--ouro:#FFD43B;--lima:#FFE066;--creme:#F4F6FF;--cinza:#5E6480;--linha:#DDE2F5;
+--u:"Unbounded",system-ui,sans-serif;--t:"Bricolage Grotesque",system-ui,sans-serif;--c:"Figtree",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:var(--c);color:var(--tinta);background:var(--creme);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-img,svg{display:block}
-.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
-h1,h2,h3{font-family:var(--t);letter-spacing:-.025em;line-height:1.02}
-h2{font-size:clamp(2.1rem,4.6vw,3.6rem);font-weight:800}
-h3{font-size:1.35rem;font-weight:700;letter-spacing:-.01em;line-height:1.15}
-.rot{display:inline-flex;align-items:center;gap:8px;font:700 .78rem/1 var(--c);letter-spacing:.12em;text-transform:uppercase;color:var(--verde-esc)}
-.rot::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:999px;font:700 1rem var(--c);text-decoration:none;border:0;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
+body{font-family:var(--c);color:var(--tinta);background:var(--creme);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{width:min(1100px,100% - 40px);margin-inline:auto}
+section{padding:90px 0}
+h2{font-family:var(--t);font-size:clamp(2rem,4.4vw,3.2rem);font-weight:800;letter-spacing:-.03em;line-height:1.05;text-align:center;margin-bottom:14px}
+.sub{text-align:center;color:var(--cinza);font-size:1.15rem;max-width:620px;margin:0 auto 50px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:18px 30px;border-radius:999px;font:700 1.08rem var(--c);text-decoration:none;border:0;cursor:pointer;transition:transform .2s,background .2s}
 .btn:hover{transform:translateY(-2px)}
-.btn-lima{background:var(--lima);color:var(--tinta);box-shadow:0 10px 30px -10px rgba(255,224,102,.7)}
-.btn-linha{color:#fff;border:1.5px solid rgba(255,255,255,.3)}
-.btn-linha:hover{border-color:#fff}
-.btn-tinta{background:var(--tinta);color:#fff}
+.btn-ouro{background:var(--ouro);color:var(--tinta);box-shadow:0 14px 34px -10px rgba(255,212,59,.75)}
+.btn-ouro:hover{background:var(--lima)}
+.btn-grande{padding:22px 40px;font-size:1.2rem}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:3px}
 
-/* topo */
-header{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,box-shadow .3s}
-header.rolou{background:rgba(13,20,64,.92);backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(255,255,255,.08)}
-.topo{display:flex;align-items:center;justify-content:space-between;height:76px}
-.logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:#fff;font:800 1.35rem var(--u);letter-spacing:-.03em}
+header{position:absolute;top:0;left:0;right:0;z-index:10}
+.topo{display:flex;align-items:center;justify-content:space-between;height:84px}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:#fff;font:800 1.3rem var(--u);letter-spacing:-.03em}
 .logo svg{width:40px;height:40px}
-nav{display:flex;gap:30px;align-items:center}
-nav a{color:rgba(255,255,255,.78);text-decoration:none;font-weight:600;font-size:.95rem}
-nav a:hover{color:#fff}
-nav .btn{padding:11px 20px;font-size:.92rem}
-@media(max-width:860px){nav a:not(.btn){display:none}}
+.nm{display:inline-block;line-height:1}.pg{display:block;font-family:var(--c);font-style:normal;font-weight:700;font-size:.3em;letter-spacing:.34em;text-transform:uppercase;opacity:.78;margin-top:.3em;line-height:1}
+.topo .btn{padding:12px 22px;font-size:.95rem}
 
 /* hero */
-.hero{background:#1F3BFF;color:#fff;padding:150px 0 110px;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;width:900px;height:900px;right:-260px;top:-320px;background:radial-gradient(closest-side,rgba(255,212,59,.28),transparent);pointer-events:none}
-.hero .wrap{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center;position:relative}
-.hero .rot{color:var(--lima)}
-.hero h1{font-family:var(--u);font-size:clamp(2.6rem,6vw,5.2rem);font-weight:800;letter-spacing:-.04em;margin:20px 0 24px}
-.hero h1 em{font-style:normal;color:var(--lima)}
-.hero p.lead{font-size:1.25rem;color:rgba(255,255,255,.78);max-width:34ch;margin-bottom:36px}
-.hero .acoes{display:flex;gap:14px;flex-wrap:wrap}
-.som{margin-top:26px;background:none;border:0;color:var(--lima);font:700 .95rem var(--c);cursor:pointer;padding:0}
-.som[aria-pressed=true]{color:#fff}
-.selos{display:flex;gap:22px;flex-wrap:wrap;margin-top:40px;color:rgba(255,255,255,.62);font-size:.92rem;font-weight:600}
-.selos span{display:flex;align-items:center;gap:8px}
-.selos span::before{content:"✓";color:var(--lima);font-weight:800}
-@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero{padding:120px 0 80px}}
-
-/* celular */
-.cel{justify-self:center;width:min(340px,100%);aspect-ratio:9/18.5;border-radius:46px;background:#080D2E;padding:14px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.08);position:relative;transform:rotate(3deg)}
-.tela{height:100%;border-radius:34px;background:linear-gradient(170deg,#2A47FF,#0D1440 60%);overflow:hidden;position:relative;padding:58px 14px 14px}
-.tela .hora{position:absolute;top:18px;left:0;right:0;text-align:center;font:600 .82rem var(--c);color:rgba(255,255,255,.7)}
-.tela .grande{text-align:center;font:800 3.4rem var(--t);letter-spacing:-.04em;color:#fff;margin:10px 0 2px}
-.tela .dia{text-align:center;color:rgba(255,255,255,.55);font-size:.85rem;margin-bottom:22px}
-.notif{background:rgba(255,253,248,.96);color:var(--tinta);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:34px 1fr;gap:11px;align-items:center;margin-bottom:9px;box-shadow:0 8px 20px -10px rgba(0,0,0,.5);animation:cai .7s cubic-bezier(.2,.9,.3,1.2) both}
-.notif svg{width:34px;height:34px}
+.hero{background:radial-gradient(1000px 600px at 90% 0,rgba(31,59,255,.6),transparent 60%),var(--tinta);color:#fff;padding:150px 0 100px}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:50px;align-items:center}
+.hero h1{font-family:var(--u);font-size:clamp(2.4rem,5.4vw,4.3rem);letter-spacing:-.045em;line-height:1.03;margin-bottom:24px}
+.hero h1 em{font-style:normal;color:var(--ouro)}
+.hero p{font-size:1.3rem;color:rgba(255,255,255,.82);max-width:30ch;margin-bottom:34px}
+.garantias{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:28px;color:rgba(255,255,255,.75);font-weight:600;font-size:.98rem}
+.garantias span::before{content:"✓ ";color:var(--lima);font-weight:800}
+.cel{width:min(310px,100%);margin-left:auto;background:#0A0F35;border-radius:42px;padding:12px;box-shadow:0 50px 90px -30px rgba(0,0,0,.7),inset 0 0 0 1.5px rgba(255,255,255,.1)}
+.tela{border-radius:32px;background:linear-gradient(170deg,#25309A,#0D1440 70%);padding:50px 14px 24px;min-height:440px}
+.tela .hora{font:800 3.3rem var(--t);letter-spacing:-.04em;text-align:center}
+.tela .dia{text-align:center;color:rgba(255,255,255,.6);font-size:.85rem;margin-bottom:22px}
+.notif{background:rgba(255,255,255,.96);color:var(--tinta);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:36px 1fr;gap:10px;margin-bottom:10px;animation:entra .5s cubic-bezier(.2,.9,.3,1.3) both}
+.notif i{width:36px;height:36px;border-radius:10px;background:var(--azul);display:grid;place-items:center;font-style:normal;color:var(--ouro);font-weight:800}
 .notif b{display:flex;justify-content:space-between;font-size:.86rem}
 .notif b small{font-weight:500;color:var(--cinza);font-size:.72rem}
 .notif span{font-size:.8rem;color:var(--cinza);line-height:1.3;display:block}
-.notif strong{color:var(--verde-esc)}
-@keyframes cai{from{opacity:0;transform:translateY(-28px) scale(.96)}to{opacity:1;transform:none}}
-.moeda{position:absolute;width:54px;height:54px;border-radius:50%;background:var(--lima);display:grid;place-items:center;font:800 1.4rem var(--t);color:var(--tinta);box-shadow:0 12px 30px -8px rgba(255,224,102,.6)}
-.m1{left:-26px;top:24%;animation:flutua 5s ease-in-out infinite}
-.m2{right:-20px;bottom:18%;width:40px;height:40px;font-size:1rem;animation:flutua 6s ease-in-out -2s infinite}
-@keyframes flutua{50%{transform:translateY(-14px) rotate(8deg)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@keyframes entra{from{opacity:0;transform:translateY(-14px) scale(.96)}}
+@media(max-width:860px){.hero{padding-top:120px}.hero .wrap{grid-template-columns:1fr}.cel{margin:10px auto 0}.topo .btn{display:none}}
 
-/* faixa números */
-.faixa{background:var(--lima);padding:30px 0}
-.faixa .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-.faixa div b{display:block;font:800 2.2rem var(--t);letter-spacing:-.03em}
-.faixa div span{font-weight:600;font-size:.95rem}
-@media(max-width:760px){.faixa .wrap{grid-template-columns:repeat(2,1fr)}}
+/* vantagens */
+.vant{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.v{background:#fff;border-radius:26px;padding:34px 30px;border:1.5px solid var(--linha)}
+.v .ic{font-size:2.2rem;width:68px;height:68px;border-radius:20px;background:var(--creme);display:grid;place-items:center;margin-bottom:20px}
+.v h3{font:800 1.45rem var(--t);letter-spacing:-.02em;line-height:1.15;margin-bottom:10px}
+.v p{color:var(--cinza)}
+@media(max-width:860px){.vant{grid-template-columns:1fr}}
 
-section{padding:110px 0}
-.cab{max-width:760px;margin-bottom:56px}
-.cab h2{margin:16px 0 18px}
-.cab p{font-size:1.15rem;color:var(--cinza)}
-
-/* como funciona */
-.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:p}
-.passo{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio);padding:34px 30px;position:relative}
-.passo::before{counter-increment:p;content:"0" counter(p);font:800 3.6rem var(--t);color:var(--verde);opacity:.9;display:block;margin-bottom:14px;letter-spacing:-.04em}
-.passo p{color:var(--cinza);margin-top:10px}
-@media(max-width:860px){.passos{grid-template-columns:1fr}}
-
-/* para quem */
-.quem{background:var(--tinta);color:#fff}
-.quem .cab p{color:rgba(255,255,255,.7)}
-.quem .rot{color:var(--lima)}
-.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
-.card{grid-column:span 2;background:var(--tinta-2);border-radius:var(--raio);padding:30px;border:1px solid rgba(255,255,255,.07);transition:transform .25s,border-color .25s}
-.card:hover{transform:translateY(-4px);border-color:rgba(255,224,102,.45)}
-.card.largo{grid-column:span 3}
-.card .ic{width:50px;height:50px;border-radius:14px;background:rgba(255,224,102,.12);display:grid;place-items:center;margin-bottom:20px;font-size:1.5rem}
-.card p{color:rgba(255,255,255,.68);margin-top:10px;font-size:.98rem}
-.card .ex{margin-top:16px;font-size:.86rem;color:var(--lima);font-weight:600}
-@media(max-width:900px){.cards{grid-template-columns:1fr}.card,.card.largo{grid-column:auto}}
-
-/* recursos */
-.recursos{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--linha);border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden}
-.recurso{background:var(--papel);padding:30px 26px}
-.recurso h3{font-size:1.1rem;margin:14px 0 8px}
-.recurso p{font-size:.94rem;color:var(--cinza)}
-.recurso .ic{font-size:1.6rem}
-@media(max-width:900px){.recursos{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.recursos{grid-template-columns:1fr}}
-
-/* taxas */
-.taxas-grade{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}
-.tabela{background:var(--papel);border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden}
-.linha-t{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:24px 30px;border-bottom:1px solid var(--linha)}
-.linha-t:last-child{border-bottom:0}
-.linha-t h3{font-size:1.2rem}
-.linha-t p{font-size:.9rem;color:var(--cinza);margin-top:3px}
-.linha-t .preco{font:800 2rem var(--t);letter-spacing:-.03em;text-align:right;white-space:nowrap}
-.linha-t .preco small{display:block;font:600 .78rem var(--c);color:var(--cinza);letter-spacing:0}
-.linha-t.zero .preco{color:var(--verde-esc)}
-.simul{background:var(--tinta);color:#fff;border-radius:var(--raio);padding:34px 30px;position:sticky;top:100px}
-.simul h3{font-size:1.5rem;margin-bottom:6px}
-.simul p.s{color:rgba(255,255,255,.65);font-size:.92rem;margin-bottom:22px}
-.simul label{display:block;font-weight:600;font-size:.86rem;color:rgba(255,255,255,.75);margin-bottom:8px}
-.simul input{width:100%;font:800 2rem var(--t);background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.2);color:#fff;padding:6px 0;outline:0}
-.simul input:focus{border-color:var(--lima)}
-.metodos{display:flex;gap:8px;margin:20px 0 26px;flex-wrap:wrap}
-.metodos button{flex:1;min-width:80px;padding:11px 8px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:transparent;color:#fff;font:700 .9rem var(--c);cursor:pointer}
-.metodos button[aria-pressed=true]{background:var(--lima);border-color:var(--lima);color:var(--tinta)}
-.res{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid rgba(255,255,255,.1);font-size:.95rem;color:rgba(255,255,255,.75)}
-.res.total{font:800 1.6rem var(--t);color:var(--lima);border-top:2px solid rgba(255,255,255,.2);padding-top:16px;margin-top:6px}
-.nota{font-size:.8rem;color:var(--cinza);margin-top:16px}
-@media(max-width:900px){.taxas-grade{grid-template-columns:1fr}.simul{position:static}}
-
-/* implantação */
-.impl{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.plano{border-radius:var(--raio);padding:38px 34px;border:1px solid var(--linha);background:var(--papel)}
-.plano.destaque{background:var(--verde);border-color:var(--verde);color:var(--tinta)}
-.plano .tag{display:inline-block;font:700 .75rem var(--c);letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:99px;background:var(--creme);margin-bottom:18px}
-.plano.destaque .tag{background:var(--lima)}
-.plano h3{font-size:1.8rem}
-.plano p{margin:12px 0 20px;color:var(--cinza)}
-.plano.destaque p{color:rgba(13,20,64,.8)}
-.plano ul{list-style:none;padding:0;display:grid;gap:10px}
-.plano li{display:flex;gap:10px;font-weight:500}
-.plano li::before{content:"✓";font-weight:800;color:var(--verde-esc)}
-.plano.destaque li::before{color:var(--tinta)}
-@media(max-width:860px){.impl{grid-template-columns:1fr}}
+/* conta */
+.conta{background:#fff}
+.calc{max-width:760px;margin:0 auto;background:var(--tinta);color:#fff;border-radius:30px;padding:40px;box-shadow:0 40px 80px -40px rgba(13,20,64,.6)}
+.calc-linha{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:26px}
+.calc label{display:block;font-weight:600;font-size:.9rem;color:rgba(255,255,255,.7);margin-bottom:6px}
+.calc input{width:100%;font:800 2rem var(--t);background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.22);color:#fff;padding:4px 0;outline:0}
+.calc input:focus{border-color:var(--ouro)}
+.metodos{display:flex;gap:8px;margin-bottom:26px;flex-wrap:wrap}
+.metodos button{flex:1;min-width:90px;padding:13px 8px;border-radius:14px;border:1.5px solid rgba(255,255,255,.22);background:transparent;color:#fff;font:700 .98rem var(--c);cursor:pointer}
+.metodos button[aria-pressed=true]{background:var(--ouro);color:var(--tinta);border-color:var(--ouro)}
+.res{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.8)}
+.res.total{font:800 1.8rem var(--t);color:var(--lima);border-top:2px solid rgba(255,255,255,.22);padding-top:18px;margin-top:6px}
+.zero{margin-top:22px;background:rgba(255,212,59,.12);border-radius:16px;padding:16px 18px;font-weight:600;color:var(--lima);text-align:center}
+.taxas-txt{text-align:center;color:var(--cinza);font-size:.92rem;margin-top:22px}
+@media(max-width:560px){.calc{padding:28px 22px}.calc-linha{grid-template-columns:1fr}}
 
 /* confiança */
-.conf{background:var(--papel);border-block:1px solid var(--linha)}
-.conf .wrap{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center}
-.escudo{width:120px;height:120px;border-radius:32px;background:var(--tinta);display:grid;place-items:center;font-size:3.2rem}
-.conf h2{font-size:clamp(1.8rem,3.4vw,2.6rem);margin-bottom:14px}
-.conf p{color:var(--cinza);max-width:70ch}
-@media(max-width:700px){.conf .wrap{grid-template-columns:1fr}}
-
-/* perguntas */
-.faq{max-width:820px}
-details{border-bottom:1px solid var(--linha);padding:22px 0}
-summary{font:700 1.15rem var(--c);cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px}
-summary::after{content:"+";font:500 1.6rem/1 var(--t);color:var(--verde-esc);transition:transform .2s}
-details[open] summary::after{transform:rotate(45deg)}
-details p{color:var(--cinza);margin-top:12px;max-width:70ch}
+.conf{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center;max-width:860px;margin:0 auto;background:#fff;border-radius:26px;padding:34px;border:1.5px solid var(--linha)}
+.conf .esc{width:90px;height:90px;border-radius:26px;background:var(--tinta);display:grid;place-items:center;font-size:2.6rem}
+.conf h3{font:800 1.5rem var(--t);letter-spacing:-.02em;margin-bottom:8px}
+.conf p{color:var(--cinza)}
+@media(max-width:600px){.conf{grid-template-columns:1fr;text-align:center}.conf .esc{margin:auto}}
 
 /* final */
-.final{background:#1F3BFF;color:#fff;text-align:center;padding:120px 0;position:relative;overflow:hidden}
-.final::before{content:"";position:absolute;inset:auto -10% -60% -10%;height:120%;background:radial-gradient(closest-side,rgba(255,212,59,.3),transparent)}
-.final .wrap{position:relative}
-.final h2{font-family:var(--u);font-size:clamp(2.2rem,5.4vw,4.4rem);letter-spacing:-.04em;margin-bottom:20px}
-.final h2 em{font-style:normal;color:var(--lima)}
-.final p{color:rgba(255,255,255,.72);font-size:1.2rem;margin-bottom:36px}
-footer{background:#080D2E;color:rgba(255,255,255,.55);padding:44px 0;font-size:.88rem}
-footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
-footer b{color:#fff}
-.zap{position:fixed;right:20px;bottom:20px;z-index:60;width:60px;height:60px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(0,0,0,.4)}
+.final{background:radial-gradient(900px 500px at 50% 0,rgba(31,59,255,.55),transparent 65%),var(--tinta);color:#fff;text-align:center}
+.final h2{font-family:var(--u);font-size:clamp(2.2rem,5vw,3.9rem);letter-spacing:-.045em}
+.final h2 em{font-style:normal;color:var(--ouro)}
+.final .sub{color:rgba(255,255,255,.75)}
+.form{max-width:520px;margin:0 auto;display:grid;gap:12px}
+.form input{width:100%;padding:18px 20px;border-radius:16px;border:0;font:500 1.05rem var(--c);color:var(--tinta)}
+.form .btn{width:100%}
+.form small{color:rgba(255,255,255,.55);font-size:.82rem}
+.ou{margin-top:22px;color:rgba(255,255,255,.7);font-size:.95rem}
+.ou a{color:var(--lima);font-weight:700}
+
+.rot{display:inline-block;font:700 .78rem var(--c);letter-spacing:.14em;text-transform:uppercase;color:var(--lima);margin-bottom:18px}
+.btn-linha{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
+.acoes{display:flex;gap:12px;flex-wrap:wrap}
+.confia{background:#fff;border-bottom:1px solid var(--linha)}
+.confia .wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 34px;padding:22px 0;font-weight:600;font-size:.95rem;color:var(--tinta)}
+.segs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.sg{background:#fff;border:1.5px solid var(--linha);border-radius:22px;padding:24px;transition:transform .2s,box-shadow .2s}
+.sg:hover{transform:translateY(-4px);box-shadow:0 30px 60px -30px rgba(13,20,64,.35)}
+.sg i{font-style:normal;font-size:1.9rem}
+.sg h3{font:800 1.15rem var(--t);margin:10px 0 6px}
+.sg p{color:var(--cinza);font-size:.93rem}
+@media(max-width:960px){.segs{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.segs{grid-template-columns:1fr}}
+.robos{background:var(--tinta);color:#fff}
+.robos h2{color:#fff}.robos .sub{color:rgba(255,255,255,.72)}
+.rb{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.rb div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:30px}
+.rb i{font-style:normal;font-size:2rem}
+.rb h3{font:800 1.3rem var(--t);margin:14px 0 8px;color:var(--lima)}
+.rb p{color:rgba(255,255,255,.75)}
+@media(max-width:860px){.rb{grid-template-columns:1fr}}
+.provas{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.pv{background:var(--creme);border-radius:22px;padding:24px}
+.pv i{font-style:normal;font-size:1.8rem}
+.pv h3{font:800 1.08rem var(--t);margin:10px 0 6px}
+.pv p{color:var(--cinza);font-size:.92rem}
+@media(max-width:960px){.provas{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.provas{grid-template-columns:1fr}}
+.caminho{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;background:var(--tinta);color:#fff;border-radius:20px;padding:22px}
+.caminho span{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 16px;font-weight:600;font-size:.93rem}
+.caminho span.ouro{background:var(--ouro);color:var(--tinta)}
+.caminho b{color:var(--lima)}
+.fixo{display:none}
+@media(max-width:760px){.fixo{display:flex;position:fixed;left:12px;right:84px;bottom:20px;z-index:55;justify-content:center;padding:17px;border-radius:99px;background:var(--ouro);color:var(--tinta);font-weight:800;text-decoration:none;box-shadow:0 14px 30px -8px rgba(0,0,0,.4)}}
+footer{background:var(--noite);color:rgba(255,255,255,.55);padding:34px 0;font-size:.84rem;text-align:center;line-height:1.8}
+footer a{color:rgba(255,255,255,.75)}
+.zap{position:fixed;right:20px;bottom:20px;z-index:60;width:60px;height:60px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 14px 30px -8px rgba(37,211,102,.7)}
 .zap svg{width:30px;height:30px;fill:#fff}
-.sobe{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
-.sobe.vis{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<style>.nm{display:inline-block;line-height:1}.pg{display:block;font-family:Figtree,system-ui,sans-serif;font-style:normal;font-weight:700;font-size:.3em;letter-spacing:.34em;text-transform:uppercase;opacity:.78;margin-top:.3em;line-height:1}</style>
 </head>
 <body>
 
-<header id="topo">
+<header>
   <div class="wrap topo">
-    <a class="logo" href="#" aria-label="Pingou, início">
+    <a class="logo" href="#" aria-label="Pingou Pagamentos">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="20" fill="#FFFFFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#1F3BFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#FFD43B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="nm">pingou<i class="pg">pagamentos</i></span>
     </a>
-    <nav>
-      <a href="#como">Como funciona</a>
-      <a href="#quem">Para quem</a>
-      <a href="#taxas">Taxas</a>
-      <a href="#perguntas">Dúvidas</a>
-      <a class="btn btn-lima" data-zap="Quero conhecer a Pingou">Quero a Pingou</a>
-    </nav>
+    <a class="btn btn-ouro" href="#quero">Eu quero</a>
   </div>
 </header>
 
 <section class="hero">
   <div class="wrap">
     <div>
-      <span class="rot">É melhor pingar do que secar</span>
-      <h1>Pingou!<br><em>O dinheiro chegou.</em></h1>
-      <p class="lead">PIX, boleto e cartão num link só. O pagamento dá baixa sozinho, a cobrança vai pelo WhatsApp e o dinheiro já sai dividido entre quem tem que receber.</p>
-      <div class="acoes">
-        <a class="btn btn-lima" data-zap="Quero começar a cobrar com a Pingou">Começar a cobrar →</a>
-        <a class="btn btn-linha" href="#taxas">Ver as taxas</a>
-      </div>
-      <button class="som" id="som" type="button" aria-pressed="false">💧 Ouvir o pingo</button>
-      <div class="selos"><span>Sem mensalidade</span><span>Sem maquininha</span><span>Dinheiro em conta no seu nome</span></div>
+      <span class="rot">Para quem cansou de cobrar cliente</span>
+      <h1>Pare de correr atrás de cliente.<br><em>Receba sozinho.</em></h1>
+      <p>A cobrança vai pelo WhatsApp, o cliente paga por PIX, boleto ou cartão, e robôs cuidam do resto. Você só recebe o aviso: <b style="color:var(--lima)">pingou!</b></p>
+      <div class="acoes"><a class="btn btn-ouro btn-grande" href="#quero">Eu quero a Pingou →</a><a class="btn btn-linha btn-grande" href="painel/?demo">Testar agora</a></div>
+      <div class="garantias"><span>Sem mensalidade</span><span>Sem maquininha</span><span>Sem fidelidade</span></div>
     </div>
     <div class="cel" aria-hidden="true">
-      <div class="moeda m1">R$</div><div class="moeda m2">✓</div>
       <div class="tela">
-        <div class="hora">9:41</div>
-        <div class="grande">9:41</div>
-        <div class="dia">terça-feira, 15 de dezembro</div>
+        <div class="hora" id="relogio">9:41</div>
+        <div class="dia" id="hoje"></div>
+        <div class="dia" style="margin-top:-14px;font-size:.72rem;opacity:.8">exemplo de aviso</div>
         <div id="notifs"></div>
       </div>
     </div>
   </div>
 </section>
 
-<div class="faixa">
-  <div class="wrap">
-    <div><b>3 em 1</b><span>PIX, boleto e cartão num link</span></div>
-    <div><b>0</b><span>comprovante para conferir</span></div>
-    <div><b>24 h</b><span>cobrando por você, todo dia</span></div>
-    <div><b>R$ 0</b><span>de mensalidade</span></div>
-  </div>
-</div>
-
-<section id="como">
-  <div class="wrap">
-    <div class="cab sobe">
-      <span class="rot">Como funciona</span>
-      <h2>Você vende. A Pingou cobra, confere e avisa.</h2>
-      <p>Chega de "manda o comprovante" e de conferir extrato no fim do dia. Quando o dinheiro cai, o celular avisa: pingou!</p>
-    </div>
-    <div class="passos">
-      <div class="passo sobe"><h3>Gere a cobrança</h3><p>Pelo painel, no seu sistema ou de forma automática todo mês. Valor, vencimento, multa e juros já certos.</p></div>
-      <div class="passo sobe"><h3>O cliente paga como quiser</h3><p>Ele recebe o link no WhatsApp e escolhe: PIX na hora, boleto ou cartão parcelado.</p></div>
-      <div class="passo sobe"><h3>Caiu, deu baixa</h3><p>O pagamento aparece como pago sozinho. Se tem repasse, a parte de cada um já sai dividida.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="quem" id="quem">
-  <div class="wrap">
-    <div class="cab sobe">
-      <span class="rot">Para quem</span>
-      <h2>Feita para quem cobra todo mês, ou todo dia.</h2>
-      <p>Do comércio da praça à imobiliária, a gente instala no jeito que o seu negócio já trabalha, aqui no Alto Paranaíba, no Triângulo, no Noroeste de Minas e no Goiás vizinho.</p>
-    </div>
-    <div class="cards">
-      <div class="card largo sobe"><div class="ic">🏠</div><h3>Imobiliárias</h3><p>O aluguel sai no dia certo, o inquilino paga pelo link e o repasse vai sozinho para a chave PIX do proprietário, já com a taxa de administração descontada.</p><div class="ex">Aluguel · repasse · recibo</div></div>
-      <div class="card largo sobe"><div class="ic">🛍️</div><h3>Lojas e vendas pela internet</h3><p>Link de pagamento para mandar no WhatsApp e no Instagram, ou o pagamento direto no seu site, com cartão em até 12 vezes.</p><div class="ex">Link · loja virtual · parcelado</div></div>
-      <div class="card sobe"><div class="ic">🎓</div><h3>Escolas, cursos e academias</h3><p>Mensalidade que se cobra sozinha, com lembrete antes de vencer.</p><div class="ex">Mensalidade · recorrência</div></div>
-      <div class="card sobe"><div class="ic">🚗</div><h3>Aplicativos e plataformas</h3><p>O dinheiro de cada venda se divide entre o parceiro e a plataforma, na hora.</p><div class="ex">Divisão automática</div></div>
-      <div class="card sobe"><div class="ic">🧰</div><h3>Prestadores de serviço</h3><p>Clínicas, contadores, oficinas, técnicos: cobre o serviço e esqueça.</p><div class="ex">Cobrança avulsa · agenda</div></div>
-    </div>
-  </div>
-</section>
+<div class="confia"><div class="wrap">
+  <span>🏦 Instituição autorizada pelo Banco Central</span><span>🪪 Dinheiro na conta no seu nome</span><span>✋ Sem fidelidade: sai quando quiser</span><span>📍 Equipe de verdade em Coromandel - MG</span>
+</div></div>
 
 <section>
   <div class="wrap">
-    <div class="cab sobe">
-      <span class="rot">Tudo incluído</span>
-      <h2>O que vem com a Pingou</h2>
-    </div>
-    <div class="recursos sobe">
-      <div class="recurso"><div class="ic">🔗</div><h3>Link de pagamento</h3><p>PIX, boleto e cartão no mesmo link, com a sua marca.</p></div>
-      <div class="recurso"><div class="ic">✅</div><h3>Baixa automática</h3><p>Pagou, aparece como pago. Sem conferir extrato.</p></div>
-      <div class="recurso"><div class="ic">💬</div><h3>Cobrança no WhatsApp</h3><p>Lembrete antes, no dia e depois do vencimento, com a mensagem pronta.</p></div>
-      <div class="recurso"><div class="ic">🔁</div><h3>Cobrança todo mês</h3><p>Mensalidades e aluguéis que se geram sozinhos.</p></div>
-      <div class="recurso"><div class="ic">➗</div><h3>Divisão automática</h3><p>O dinheiro já cai dividido entre você e seus parceiros.</p></div>
-      <div class="recurso"><div class="ic">📈</div><h3>Multa e juros</h3><p>Calculados sozinhos depois do vencimento.</p></div>
-      <div class="recurso"><div class="ic">📊</div><h3>Relatórios</h3><p>O que entrou, o que vai entrar e quem está devendo.</p></div>
-      <div class="recurso"><div class="ic">🧾</div><h3>Recibo e nota</h3><p>Recibo na hora e, se quiser, a nota fiscal ligada ao pagamento.</p></div>
+    <h2>Quanto dinheiro você deixa na mesa todo mês?</h2>
+    <p class="sub">Cliente esquece, atrasa e você fica sem graça de cobrar. Cada dia de atraso é dinheiro parado. A Pingou acaba com isso.</p>
+    <div class="vant">
+      <div class="v"><div class="ic">💬</div><h3>Chega de "me manda o comprovante"</h3><p>O pagamento dá baixa sozinho. Você não confere extrato nem comprovante.</p></div>
+      <div class="v"><div class="ic">⏰</div><h3>A Pingou cobra quem atrasou, não você</h3><p>Lembrete automático no WhatsApp, com multa e juros já calculados.</p></div>
+      <div class="v"><div class="ic">💰</div><h3>Só paga quando o dinheiro entra</h3><p>Sem mensalidade e sem aluguel de maquininha. Cobrança não paga não custa nada.</p></div>
     </div>
   </div>
 </section>
 
-<section id="taxas" style="padding-top:20px">
+<section style="padding-top:0">
   <div class="wrap">
-    <div class="cab sobe">
-      <span class="rot">Taxas</span>
-      <h2>Simples assim: só paga quando recebe.</h2>
-      <p>Sem mensalidade, sem taxa de adesão e sem fidelidade. A taxa só sai quando o dinheiro cai.</p>
+    <h2>Serve para o seu negócio</h2>
+    <p class="sub">Se você cobra alguém, uma vez ou todo mês, a Pingou cobra por você.</p>
+    <div class="segs">
+      <div class="sg"><i>🏋️</i><h3>Academias</h3><p>Mensalidade de cada aluno cobrada sozinha, com lembrete antes de vencer.</p></div>
+      <div class="sg"><i>🎓</i><h3>Escolas e cursos</h3><p>Fim do carnê e do constrangimento de cobrar pai e mãe na porta.</p></div>
+      <div class="sg"><i>🏠</i><h3>Imobiliárias</h3><p>Aluguel cobrado e a parte do proprietário repassada automaticamente.</p></div>
+      <div class="sg"><i>🩺</i><h3>Clínicas e consultórios</h3><p>Consulta e tratamento em parcelas, com link pago antes ou depois.</p></div>
+      <div class="sg"><i>🛍️</i><h3>Lojas e vendas no WhatsApp</h3><p>Manda o link na conversa e despacha quando o aviso chega.</p></div>
+      <div class="sg"><i>🔧</i><h3>Prestadores de serviço</h3><p>Terminou o serviço, mandou o link. Funciona até no CPF.</p></div>
+      <div class="sg"><i>🌾</i><h3>Agro e revendas</h3><p>Venda a prazo com boleto, juros e multa calculados sozinhos.</p></div>
+      <div class="sg"><i>🤝</i><h3>Associações e condomínios</h3><p>Taxa mensal de cada associado, sem planilha e sem cobrança na mão.</p></div>
     </div>
-    <div class="taxas-grade">
-      <div class="tabela sobe" id="tabela-taxas"></div>
-      <div class="simul sobe">
-        <h3>Quanto cai na sua conta?</h3>
-        <p class="s">Digite o valor da venda e escolha como o cliente pagou.</p>
-        <label for="valor">Valor da cobrança</label>
-        <input id="valor" inputmode="decimal" value="1.350,00" aria-label="Valor da cobrança em reais">
-        <div class="metodos" role="group" aria-label="Forma de pagamento">
-          <button type="button" data-m="pix" aria-pressed="true">PIX</button>
-          <button type="button" data-m="boleto" aria-pressed="false">Boleto</button>
-          <button type="button" data-m="cartao" aria-pressed="false">Cartão</button>
-        </div>
-        <div class="res"><span>Valor cobrado</span><span id="r-valor"></span></div>
-        <div class="res"><span>Taxa Pingou</span><span id="r-taxa"></span></div>
-        <div class="res total"><span>Você recebe</span><span id="r-liq"></span></div>
+  </div>
+</section>
+
+<section class="robos">
+  <div class="wrap">
+    <h2>Robôs trabalhando por você, todo dia</h2>
+    <p class="sub">Você cadastra o cliente uma vez. Daí para a frente, quem trabalha são eles.</p>
+    <div class="rb">
+      <div><i>🔁</i><h3>Robô da mensalidade</h3><p>Todo mês gera a cobrança sozinho, 7 dias antes do vencimento, e não gera o mesmo mês duas vezes.</p></div>
+      <div><i>📣</i><h3>Robô do lembrete</h3><p>A Asaas avisa o seu cliente antes de vencer, no dia e depois do vencimento, pelos canais ativos na conta: e-mail, SMS ou WhatsApp.</p></div>
+      <div><i>✅</i><h3>Robô da conferência</h3><p>Confere cada pagamento e dá baixa sozinho. Você abre o painel e sabe quem pagou e quem deve.</p></div>
+    </div>
+    <div class="acoes" style="justify-content:center;margin-top:36px"><a class="btn btn-ouro btn-grande" href="painel/?demo">Ver os robôs no painel →</a></div>
+  </div>
+</section>
+
+<section class="conta">
+  <div class="wrap">
+    <h2>Faça a conta do seu negócio</h2>
+    <p class="sub">Coloque quanto você cobra por mês e veja o que cai na sua conta.</p>
+    <div class="calc">
+      <div class="calc-linha">
+        <div><label for="qtd">Cobranças por mês</label><input id="qtd" inputmode="numeric" value="50"></div>
+        <div><label for="ticket">Valor de cada uma (R$)</label><input id="ticket" inputmode="decimal" value="150,00"></div>
       </div>
-    </div>
-    <p class="nota">Cartão em uma parcela; parcelado tem taxa por faixa, fale com a gente. O dinheiro do PIX e do boleto fica disponível em até 1 dia útil, e o do cartão, em 32 dias. Taxas válidas para novos clientes e sujeitas a mudança com aviso prévio.</p>
-  </div>
-</section>
-
-<section style="padding-top:20px">
-  <div class="wrap">
-    <div class="cab sobe">
-      <span class="rot">Implantação</span>
-      <h2>A gente coloca para funcionar.</h2>
-      <p>Você não precisa entender de sistema. A equipe da Agência Coro vai até você, instala e treina.</p>
-    </div>
-    <div class="impl">
-      <div class="plano sobe">
-        <span class="tag">Painel Pingou</span>
-        <h3>Para começar já</h3>
-        <p>Para quem ainda controla tudo no caderno ou na planilha.</p>
-        <ul><li>Conta aberta em até 2 dias úteis</li><li>Painel de cobranças com a sua marca</li><li>Cobrança no WhatsApp configurada</li><li>Treinamento com a sua equipe</li></ul>
+      <div class="metodos" role="group" aria-label="Como o cliente paga">
+        <button type="button" data-m="pix" aria-pressed="true">PIX</button>
+        <button type="button" data-m="boleto" aria-pressed="false">Boleto</button>
+        <button type="button" data-m="cartao" aria-pressed="false">Cartão</button>
       </div>
-      <div class="plano destaque sobe">
-        <span class="tag">Pingou no seu sistema</span>
-        <h3>Dentro do que você já usa</h3>
-        <p>Para quem já tem site, aplicativo ou sistema de gestão, feito por nós ou por outra empresa.</p>
-        <ul><li>A cobrança ligada ao seu site, app ou sistema</li><li>Divisão automática entre parceiros</li><li>Repasse automático (aluguel, comissão, corrida)</li><li>Suporte de gente de verdade, perto de você</li></ul>
-      </div>
+      <div class="res"><span>Você cobra no mês</span><span id="r-bruto"></span></div>
+      <div class="res"><span>Taxa Pingou (<span id="r-unit"></span>)</span><span id="r-taxa"></span></div>
+      <div class="res total"><span>Cai na sua conta</span><span id="r-liq"></span></div>
+      <div class="zero">Mensalidade: R$ 0 · Adesão: R$ 0 · Maquininha: R$ 0</div>
     </div>
+    <p class="taxas-txt" id="taxas-txt"></p>
   </div>
 </section>
 
-<section class="conf">
+<section style="padding-top:0;background:#fff">
   <div class="wrap">
-    <div class="escudo" aria-hidden="true">🛡️</div>
-    <div class="sobe">
-      <h2>O seu dinheiro fica no seu nome, em instituição autorizada.</h2>
-      <p>Cada empresa tem a própria conta de pagamento, no próprio CNPJ ou CPF, numa instituição de pagamento autorizada pelo Banco Central: a Asaas Gestão Financeira IP S.A. A Pingou é a tecnologia que cobra, confere e avisa. A gente nunca segura o seu dinheiro.</p>
+    <h2>Pode confiar. O dinheiro é seu.</h2>
+    <p class="sub">A Pingou é a tecnologia que cobra, confere e avisa. O dinheiro nunca fica com a gente.</p>
+    <div class="provas">
+      <div class="pv"><i>🏦</i><h3>Instituição autorizada</h3><p>Pagamentos processados pela Asaas Gestão Financeira IP S.A., autorizada pelo Banco Central.</p></div>
+      <div class="pv"><i>🪪</i><h3>Conta no seu nome</h3><p>Cada empresa tem a própria conta, no CPF ou CNPJ dela. Transfere para o seu banco quando quiser.</p></div>
+      <div class="pv"><i>📄</i><h3>Empresa com CNPJ</h3><p>Pingou Pagamentos é uma solução da Agência Coro, CNPJ 34.636.073/0001-96, de Coromandel - MG.</p></div>
+      <div class="pv"><i>🤝</i><h3>Gente perto de você</h3><p>A gente abre sua conta, configura e treina sua equipe. Dúvida? É só chamar no WhatsApp.</p></div>
     </div>
+    <div class="caminho" aria-label="Caminho do dinheiro"><span>Seu cliente paga</span><b>→</b><span>Asaas, autorizada pelo BC</span><b>→</b><span class="ouro">Sua conta, no seu nome</span></div>
   </div>
 </section>
 
-<section id="perguntas">
+<section class="final" id="quero">
   <div class="wrap">
-    <div class="cab sobe"><span class="rot">Dúvidas</span><h2>Perguntas frequentes</h2></div>
-    <div class="faq">
-      <details><summary>Preciso trocar de banco?</summary><p>Não. Sua conta de pagamento é aberta junto com a Pingou, e você transfere para o seu banco quando quiser.</p></details>
-      <details><summary>Tem mensalidade ou fidelidade?</summary><p>Não. Você só paga a taxa quando uma cobrança é paga. Pode parar quando quiser.</p></details>
-      <details><summary>Pessoa física pode usar?</summary><p>Pode. Autônomos e quem vende sem CNPJ abrem a conta no próprio CPF.</p></details>
-      <details><summary>Como o cliente recebe a cobrança?</summary><p>Por um link no WhatsApp ou por e-mail. Ele abre e escolhe PIX, boleto ou cartão.</p></details>
-      <details><summary>E se o cliente atrasar?</summary><p>A Pingou manda o lembrete, calcula a multa e os juros e mostra para você quem está devendo.</p></details>
-      <details><summary>Funciona com o sistema que eu já tenho?</summary><p>Na maioria dos casos, sim. A gente olha o seu sistema e diz como ligar, sem custo para avaliar.</p></details>
-    </div>
-  </div>
-</section>
-
-<section class="final">
-  <div class="wrap">
-    <h2>É melhor pingar<br><em>do que secar.</em></h2>
-    <p>Cada venda que pinga na conta faz diferença. Fale com a gente no WhatsApp e veja a Pingou funcionando no seu negócio.</p>
-    <a class="btn btn-lima" data-zap="Quero ver a Pingou funcionando no meu negócio">Chamar no WhatsApp →</a>
+    <h2>Cada mês sem a Pingou<br><em>é dinheiro que atrasa.</em></h2>
+    <p class="sub">Deixe seu nome. A gente chama no WhatsApp, abre a sua conta e coloca tudo para funcionar. A conta é liberada assim que a Asaas aprova os seus documentos.</p>
+    <form class="form" id="form">
+      <input id="f-nome" placeholder="Seu nome" required autocomplete="name" aria-label="Seu nome">
+      <input id="f-neg" placeholder="Nome do seu negócio" required autocomplete="organization" aria-label="Nome do seu negócio">
+      <button class="btn btn-ouro btn-grande" type="submit">Eu quero a Pingou →</button>
+      <small>Abre o WhatsApp com a sua mensagem pronta. Não guardamos nada neste site.</small>
+    </form>
+    <p class="ou">Quer ver antes? <a href="painel/?demo">Teste o painel agora</a>, sem cadastro.</p>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <div><b>Pingou Pagamentos</b> · uma solução da Agência Coro · CNPJ 34.636.073/0001-96 · Coromandel - MG</div>
-    <div>Pagamentos processados por Asaas Gestão Financeira IP S.A., instituição de pagamento autorizada pelo Banco Central.</div>
+    <b style="color:#fff">Pingou Pagamentos</b> · uma solução da Agência Coro · CNPJ 34.636.073/0001-96 · Coromandel - MG<br>
+    Pagamentos processados por Asaas Gestão Financeira IP S.A., instituição de pagamento autorizada pelo Banco Central.<br>
+    <a href="painel/">Entrar no painel</a> · <a data-zap="Olá! Quero saber mais sobre a Pingou Pagamentos">WhatsApp (34) 99721-1050</a>
   </div>
 </footer>
 
-<a class="zap" data-zap="Olá! Quero saber mais sobre a Pingou" aria-label="Falar no WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>
+<a class="fixo" href="#quero">Eu quero a Pingou →</a>
+<a class="zap" data-zap="Olá! Quero saber mais sobre a Pingou Pagamentos" aria-label="Falar no WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>
 
 <script>
 // ===== Taxas da Pingou (mude aqui) =====
 const TAXAS = {
-  pix:    { nome: "PIX",    fixo: 1.99, pct: 0,    desc: "Cai na hora, a qualquer hora" },
-  boleto: { nome: "Boleto", fixo: 2.49, pct: 0,    desc: "Compensa em até 1 dia útil" },
-  cartao: { nome: "Cartão de crédito", fixo: 0.49, pct: 3.49, desc: "À vista · parcelado em até 12x" }
+  pix:    { nome: "PIX",    fixo: 1.99, pct: 0 },
+  boleto: { nome: "Boleto", fixo: 2.49, pct: 0 },
+  cartao: { nome: "Cartão", fixo: 0.49, pct: 3.49 }
 };
 const ZAP = "5534997211050";
 // ======================================
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-document.querySelectorAll("[data-zap]").forEach(a => { a.href = "https://wa.me/" + ZAP + "?text=" + encodeURIComponent(a.dataset.zap); a.target = "_blank"; a.rel = "noopener"; });
+const num = s => Number(String(s).replace(/\./g, "").replace(",", ".").replace(/[^\d.]/g, "")) || 0;
+const zapLink = t => "https://wa.me/" + ZAP + "?text=" + encodeURIComponent(t);
+$$("[data-zap]").forEach(a => { a.href = zapLink(a.dataset.zap); a.target = "_blank"; a.rel = "noopener"; });
 
-document.getElementById("tabela-taxas").innerHTML = Object.values(TAXAS).map(t => `
-  <div class="linha-t"><div><h3>${t.nome}</h3><p>${t.desc}</p></div>
-  <div class="preco">${t.pct ? t.pct.toLocaleString("pt-BR") + "%" : brl(t.fixo)}<small>${t.pct ? "+ " + brl(t.fixo) + " por venda" : "por cobrança paga"}</small></div></div>`).join("") + `
-  <div class="linha-t zero"><div><h3>Mensalidade, adesão e cobrança não paga</h3><p>Gerou e o cliente não pagou? Não paga nada.</p></div><div class="preco">R$ 0</div></div>`;
-
-let metodo = "pix";
-const inp = document.getElementById("valor");
-function calc() {
-  const v = Number(inp.value.replace(/\./g, "").replace(",", ".").replace(/[^\d.]/g, "")) || 0, t = TAXAS[metodo];
-  const taxa = v ? t.fixo + v * t.pct / 100 : 0;
-  document.getElementById("r-valor").textContent = brl(v);
-  document.getElementById("r-taxa").textContent = "− " + brl(taxa);
-  document.getElementById("r-liq").textContent = brl(Math.max(0, v - taxa));
+// celular
+$("#hoje").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+const relogio = () => $("#relogio").textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+relogio(); setInterval(relogio, 20000);
+const NOTIFS = [
+  ["Pingou!", "Pagamento de R$ 129,90 recebido por PIX. Já deu baixa."],
+  ["Mensalidade gerada", "O robô gerou a cobrança de janeiro."],
+  ["Pingou!", "Pagamento de R$ 480,00 recebido no cartão."]
+];
+let ni = 0;
+function notif() {
+  const box = $("#notifs"), [t, s] = NOTIFS[ni++ % NOTIFS.length], d = document.createElement("div");
+  d.className = "notif"; d.innerHTML = `<i>✓</i><div><b>${t}<small>agora</small></b><span>${s}</span></div>`;
+  box.prepend(d); while (box.children.length > 3) box.lastChild.remove();
 }
-inp.addEventListener("input", calc);
-document.querySelectorAll(".metodos button").forEach(b => b.onclick = () => {
-  metodo = b.dataset.m; document.querySelectorAll(".metodos button").forEach(x => x.setAttribute("aria-pressed", x === b)); calc();
-});
+notif(); setTimeout(notif, 1400); setInterval(notif, 4200);
+
+// conta
+const fmtTaxa = t => t.pct ? t.pct.toLocaleString("pt-BR") + "% + " + brl(t.fixo) : brl(t.fixo) + " por cobrança";
+$("#taxas-txt").textContent = "Taxas: " + Object.values(TAXAS).map(t => t.nome + " " + fmtTaxa(t)).join(" · ") + ". O PIX cai na hora; o boleto, em até 1 dia útil; o cartão, em até 32 dias.";
+let metodo = "pix";
+function calc() {
+  const t = TAXAS[metodo], q = Math.round(num($("#qtd").value)), tk = num($("#ticket").value);
+  const bruto = q * tk, taxa = tk ? q * (t.fixo + tk * t.pct / 100) : 0;
+  $("#r-bruto").textContent = brl(bruto);
+  $("#r-unit").textContent = fmtTaxa(t);
+  $("#r-taxa").textContent = "− " + brl(taxa);
+  $("#r-liq").textContent = brl(Math.max(0, bruto - taxa));
+}
+["#qtd", "#ticket"].forEach(s => $(s).addEventListener("input", calc));
+$$(".metodos button").forEach(b => b.onclick = () => { metodo = b.dataset.m; $$(".metodos button").forEach(x => x.setAttribute("aria-pressed", x === b)); calc(); });
 calc();
 
-// notificações caindo no celular
-const NOTIFS = [
-  ["Aluguel · dezembro", "Pago por PIX", "R$ 1.350,00", "agora"],
-  ["Repasse ao proprietário", "Enviado por PIX", "R$ 1.215,00", "agora"],
-  ["Mensalidade · Academia", "Pago no cartão", "R$ 129,90", "2 min"],
-  ["Pedido #2041 · Loja", "Pago por PIX", "R$ 89,00", "5 min"],
-  ["Lembrete enviado", "Vence amanhã · WhatsApp", "R$ 450,00", "8 min"]
-];
-const box = document.getElementById("notifs");
-const SIM = '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="20" fill="#1F3BFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#FFFFFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#1F3BFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-let i = 0;
-function cair() {
-  const [t, s, v, q] = NOTIFS[i++ % NOTIFS.length];
-  const d = document.createElement("div"); d.className = "notif";
-  d.innerHTML = `${SIM}<div><b>${t}<small>${q}</small></b><span>${s} · <strong>${v}</strong></span></div>`;
-  box.prepend(d); tocar(/Repasse/.test(t) ? "repasse" : /Lembrete/.test(t) ? "lembrete" : "pagou"); while (box.children.length > 4) box.lastChild.remove();
-}
-let somLigado = false;
-const SONS = { pagou: new Audio("marca/sons/pagou.mp3"), repasse: new Audio("marca/sons/repasse.mp3"), lembrete: new Audio("marca/sons/lembrete.mp3"), marca: new Audio("marca/sons/pingou-assinatura.mp3") };
-function tocar(n) { if (!somLigado || !SONS[n]) return; const a = SONS[n].cloneNode(); a.volume = .7; a.play().catch(() => {}); }
-document.getElementById("som").onclick = e => { somLigado = !somLigado; e.currentTarget.setAttribute("aria-pressed", somLigado); e.currentTarget.textContent = somLigado ? "💧 Som ligado: cada pagamento faz pingo" : "💧 Ouvir o pingo"; if (somLigado) tocar("marca"); };
-cair(); cair(); cair();
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(cair, 2600);
-
-// topo e entrada ao rolar
-const topo = document.getElementById("topo");
-addEventListener("scroll", () => topo.classList.toggle("rolou", scrollY > 30), { passive: true });
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("vis"); io.unobserve(e.target); } }), { threshold: .12 });
-document.querySelectorAll(".sobe").forEach(el => io.observe(el));
+// formulário → WhatsApp
+$("#form").onsubmit = e => {
+  e.preventDefault();
+  window.open(zapLink(`Olá! Eu quero a Pingou Pagamentos.\n\nNome: ${$("#f-nome").value.trim()}\nNegócio: ${$("#f-neg").value.trim()}`), "_blank", "noopener");
+};
 </script>
 </body>
 </html>
