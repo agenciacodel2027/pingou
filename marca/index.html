@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual da marca Pingou</title>
+<link rel="icon" href="simbolo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--tinta:#0D1440;--tinta-2:#18237A;--ouro:#FFD43B;--ouro-claro:#FFE58A;--ouro-esc:#1F3BFF;--creme:#F4F6FF;--papel:#FFFFFF;--pago:#1FA463;--cinza:#5E6480;--linha:#DDE2F5}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;background:var(--creme);color:var(--tinta);line-height:1.55}
+.wrap{width:min(1120px,100% - 40px);margin:0 auto}
+h1,h2,h3{font-family:"Bricolage Grotesque";letter-spacing:-.03em;line-height:1.04}
+.u{font-family:Unbounded;letter-spacing:-.04em}
+.capa{background:var(--tinta);color:#fff;padding:90px 0 80px;position:relative;overflow:hidden}
+.capa::after{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,212,59,.35),transparent);right:-120px;top:-160px}
+.capa .rot{color:var(--ouro)}
+.capa h1{font:800 clamp(3rem,9vw,7rem)/1 Unbounded;letter-spacing:-.05em;margin:18px 0 10px}
+.capa .slogan{font:700 clamp(1.3rem,2.6vw,2rem) "Bricolage Grotesque";color:var(--ouro);margin-bottom:18px}
+.capa p{font-size:1.15rem;color:rgba(255,255,255,.75);max-width:56ch}
+.rot{font:700 .78rem Figtree;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro-esc)}
+section{padding:80px 0;border-bottom:1px solid var(--linha)}
+section h2{font-size:clamp(2rem,4vw,3rem);font-weight:800;margin:10px 0 14px}
+section > .wrap > p{color:var(--cinza);font-size:1.08rem;max-width:70ch;margin-bottom:34px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:860px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.quadro{border-radius:22px;padding:44px;display:grid;place-items:center;min-height:230px;border:1px solid var(--linha);position:relative}
+.quadro small{position:absolute;left:18px;bottom:14px;font-weight:600;font-size:.78rem;opacity:.65}
+.lg{display:flex;align-items:center;gap:14px;font:800 2.6rem Unbounded;letter-spacing:-.04em}
+.lg svg{width:66px;height:66px}
+.cor{border-radius:20px;overflow:hidden;border:1px solid var(--linha);background:var(--papel)}
+.cor .am{height:120px}
+.cor div.t{padding:14px 16px;font-size:.88rem}
+.cor b{display:block;font-size:1rem}
+.cor code{color:var(--cinza)}
+.tipo{background:var(--papel);border:1px solid var(--linha);border-radius:22px;padding:34px}
+.tipo .gde{font-size:3.6rem;line-height:1;margin:12px 0}
+.regra{background:var(--papel);border:1px solid var(--linha);border-radius:20px;padding:26px}
+.regra h3{font-size:1.15rem;margin-bottom:8px;letter-spacing:-.01em}
+.regra p{color:var(--cinza);font-size:.95rem}
+.voz{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--linha);border-radius:20px;overflow:hidden;background:var(--papel)}
+.voz div{padding:16px 22px;border-bottom:1px solid var(--linha)}
+.voz div:nth-child(odd){border-right:1px solid var(--linha)}
+.voz .cab{font:700 .78rem Figtree;letter-spacing:.12em;text-transform:uppercase;background:var(--creme)}
+.sim{color:var(--pago)}.nao{color:#C2410C}
+/* sons */
+.sons{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:860px){.sons{grid-template-columns:1fr}}
+.som{background:var(--papel);border:1px solid var(--linha);border-radius:20px;padding:22px;display:grid;grid-template-columns:58px 1fr;gap:16px;align-items:center;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .2s,border-color .2s}
+.som:hover{transform:translateY(-3px);border-color:var(--ouro)}
+.som .play{width:58px;height:58px;border-radius:50%;background:var(--tinta);display:grid;place-items:center;color:var(--ouro);font-size:1.3rem}
+.som.tocando .play{background:var(--ouro);color:var(--tinta);animation:pulsa .5s ease-in-out infinite alternate}
+@keyframes pulsa{to{transform:scale(1.08)}}
+.som b{display:block;font-size:1.05rem}
+.som span{font-size:.88rem;color:var(--cinza)}
+.partitura{margin-top:24px;background:var(--tinta);color:#fff;border-radius:22px;padding:28px 30px;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.notas{display:flex;align-items:flex-end;gap:12px;height:90px}
+.notas i{display:block;width:38px;border-radius:19px;background:var(--ouro);font:700 .78rem Figtree;font-style:normal;color:var(--tinta);display:grid;place-items:end center;padding-bottom:8px}
+.partitura p{color:rgba(255,255,255,.78)}
+@media(max-width:700px){.partitura{grid-template-columns:1fr}}
+/* aplicações */
+.app{border-radius:22px;overflow:hidden;border:1px solid var(--linha)}
+.cartao{aspect-ratio:1.75;background:var(--tinta);color:#fff;padding:26px;display:flex;flex-direction:column;justify-content:space-between}
+.cartao .lg{font-size:1.4rem;color:#fff}.cartao .lg svg{width:38px;height:38px}
+.cartao p{font-size:.85rem;color:rgba(255,255,255,.75)}
+.cartao b{color:#fff;font-size:1rem;display:block}
+.post{aspect-ratio:4/5;background:var(--ouro);padding:28px;display:flex;flex-direction:column;justify-content:space-between}
+.post h3{font:800 1.8rem/1.05 Unbounded;letter-spacing:-.04em}
+.post .lg{font-size:1.1rem}.post .lg svg{width:32px;height:32px}
+.avatar{aspect-ratio:1;background:var(--creme);display:grid;place-items:center}
+.avatar svg{width:56%;height:56%;border-radius:50%}
+.fachada{aspect-ratio:1.75;background:#fff;display:grid;place-items:center;padding:20px}
+.adesivo{background:var(--tinta);color:#fff;border-radius:18px;padding:18px 22px;display:flex;gap:14px;align-items:center}
+.adesivo svg{width:44px;height:44px}
+.adesivo b{font:800 1.05rem Unbounded;display:block;letter-spacing:-.03em}
+.adesivo span{font-size:.8rem;color:var(--ouro-claro)}
+.app-leg{padding:12px 16px;font-weight:600;font-size:.88rem;background:var(--papel)}
+.baixar{display:flex;gap:12px;flex-wrap:wrap}
+.baixar a{padding:12px 18px;border-radius:99px;background:var(--tinta);color:#fff;text-decoration:none;font-weight:700;font-size:.92rem}
+footer{padding:40px 0;color:var(--cinza);font-size:.9rem}
+</style>
+</head>
+<body>
+<header class="capa">
+  <div class="wrap" style="position:relative;z-index:1">
+    <span class="rot">Manual da marca · versão 1 · dezembro de 2026</span>
+    <h1>pingou</h1>
+    <div class="slogan">É melhor pingar do que secar.</div>
+    <p>Cobrança automática para os negócios do interior. Este manual diz como a marca aparece e soa em todo lugar: site, redes, rádio, carro de som, cartão, adesivo e WhatsApp.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <span class="rot">01 · Ideia</span>
+    <h2>O barulhinho que todo comerciante gosta de ouvir.</h2>
+    <p>"Pingou!" é o que o comerciante fala quando o dinheiro cai na conta. O ditado "é melhor pingar do que secar" diz o resto. Toda venda conta, até a pequena, e a Pingou garante que nenhuma escapa. A marca fala com o comércio da praça, a imobiliária, a escola, a academia e o produtor rural do Alto Paranaíba, do Triângulo, do Noroeste de Minas e do Goiás vizinho.</p>
+    <div class="g3">
+      <div class="regra"><h3>De casa</h3><p>Fala como gente do interior: simples, com bom humor e sem palavra difícil.</p></div>
+      <div class="regra"><h3>De confiança</h3><p>Dinheiro é coisa séria. A marca é leve, mas nunca brinca com a segurança.</p></div>
+      <div class="regra"><h3>Esperta</h3><p>Faz sozinha o trabalho chato: cobra, confere, avisa e divide.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="rot">02 · Logo</span>
+    <h2>Logo e símbolo</h2>
+    <p>O símbolo é uma gota com o visto dentro: o pagamento que pingou e já está conferido. O nome vai sempre em letras minúsculas: "pingou". No texto corrido, escreva Pingou, com T maiúsculo.</p>
+    <div class="g2">
+      <div class="quadro" style="background:var(--papel)"><div class="lg"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="20" fill="#1F3BFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#FFFFFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#1F3BFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>pingou</div><small>Principal · fundo claro</small></div>
+      <div class="quadro" style="background:#1F3BFF;color:#fff;border-color:#1F3BFF"><div class="lg"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="20" fill="#FFFFFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#1F3BFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#FFD43B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>pingou</div><small>Negativa · fundo azul</small></div>
+      <div class="quadro" style="background:var(--ouro);border-color:var(--ouro)"><div class="lg"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="20" fill="#1F3BFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#FFFFFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#1F3BFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>pingou</div><small>Sobre o amarelo · campanhas</small></div>
+      <div class="quadro" style="background:#fff"><div class="lg" style="color:#000"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="20" fill="#000"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#fff"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>pingou</div><small>Uma cor · carimbo, nota, jornal</small></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="rot">03 · Cores</span>
+    <h2>Azul Pingou e amarelo</h2>
+    <p>O azul forte é a cor da marca e passa a confiança de banco. O amarelo é o destaque: botão, número importante. O azul-noite fica com os textos. O verde aparece só para dizer "pago". Nunca use o amarelo em texto pequeno sobre fundo claro.</p>
+    <div class="g4">
+      <div class="cor"><div class="am" style="background:#1F3BFF"></div><div class="t"><b>Azul Pingou</b><code>#1F3BFF</code><br>a cor da marca</div></div><div class="cor"><div class="am" style="background:#0D1440"></div><div class="t"><b>Azul-noite</b><code>#0D1440</code><br>textos e fundos escuros</div></div>
+      <div class="cor"><div class="am" style="background:#FFD43B"></div><div class="t"><b>Amarelo</b><code>#FFD43B</code><br>botões e destaque</div></div>
+      <div class="cor"><div class="am" style="background:#FFE58A"></div><div class="t"><b>Amarelo claro</b><code>#FFE58A</code><br>detalhes</div></div>
+      <div class="cor"><div class="am" style="background:#F4F6FF"></div><div class="t"><b>Creme</b><code>#F4F6FF</code><br>fundo das páginas</div></div>
+      <div class="cor"><div class="am" style="background:#1FA463"></div><div class="t"><b>Verde pago</b><code>#1FA463</code><br>só para "pago"</div></div>
+      <div class="cor"><div class="am" style="background:#E5484D"></div><div class="t"><b>Vermelho atraso</b><code>#E5484D</code><br>só para "atrasado"</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="rot">04 · Letras</span>
+    <h2>Letras</h2>
+    <p>As três são gratuitas, do Google Fonts.</p>
+    <div class="g3">
+      <div class="tipo"><span class="rot">Marca e chamadas · Unbounded</span><div class="gde u" style="font-weight:800">Pingou!</div><p style="color:var(--cinza)">Só no nome e em frases bem curtas.</p></div>
+      <div class="tipo"><span class="rot">Títulos · Bricolage Grotesque</span><div class="gde" style="font-family:'Bricolage Grotesque';font-weight:800;font-size:2.6rem">O dinheiro chegou.</div><p style="color:var(--cinza)">Grossa (800), frases curtas.</p></div>
+      <div class="tipo"><span class="rot">Texto · Figtree</span><p style="font-size:1.2rem;margin:14px 0">PIX, boleto e cartão num link só. Pagou, deu baixa.</p><p style="color:var(--cinza)">Normal (400) e seminegrito (600).</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="rot">05 · Identidade sonora</span>
+    <h2>A marca também tem som.</h2>
+    <p>Todo som da marca começa com o pingo da gota (o "plic" que sobe) e segue no motivo de três notas, pin-gou! (Sol, Ré e Sol, uma oitava acima). O pingo é o azul da gota, o brilho agudo é o amarelo do visto e o grave macio por baixo é o azul-noite. Os sons foram feitos do zero para a Pingou, sem música de ninguém. Toque para ouvir:</p>
+    <div class="sons">
+      <button class="som" data-som="pingou-assinatura"><div class="play">▶</div><div><b>Assinatura</b><span>Fim de vídeo, spot de rádio, abertura do app</span></div></button>
+      <button class="som" data-som="pagou"><div class="play">▶</div><div><b>Pagou</b><span>O dinheiro caiu na conta</span></div></button>
+      <button class="som" data-som="repasse"><div class="play">▶</div><div><b>Repasse</b><span>A parte do parceiro saiu (o motivo descendo)</span></div></button>
+      <button class="som" data-som="lembrete"><div class="play">▶</div><div><b>Lembrete</b><span>Vence logo: macio, sem susto</span></div></button>
+      <button class="som" data-som="atrasou"><div class="play">▶</div><div><b>Atrasou</b><span>Sério, mas educado</span></div></button>
+      <button class="som" data-som="toque"><div class="play">▶</div><div><b>Toque</b><span>Clique dos botões do painel</span></div></button>
+    </div>
+    <div class="partitura">
+      <div class="notas" aria-hidden="true"><i style="height:42px">Sol</i><i style="height:62px">Ré</i><i style="height:90px">Sol</i></div>
+      <p><b style="color:#fff">Regra de ouro do som:</b> a assinatura fecha todo vídeo e todo spot. O "pagou" é o único som alegre do painel; lembrete e atraso nunca usam o pingo. No rádio e no carro de som, a locução diz o slogan e a assinatura toca logo depois: "Pingou. É melhor pingar do que secar." Os arquivos podem ser refeitos com <code>sons/gerar_sons.py</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="rot">06 · Jeito de falar</span>
+    <h2>Como a Pingou fala</h2>
+    <p>Frases curtas, palavras do dia a dia e o bom humor do interior. Nada de "termo de banco" sem explicação.</p>
+    <div class="voz">
+      <div class="cab sim">Assim</div><div class="cab nao">Não assim</div>
+      <div>"Pingou! O dinheiro chegou."</div><div>"Conciliação automática de recebíveis."</div>
+      <div>"Pagou, aparece como pago."</div><div>"Baixa automatizada via webhook."</div>
+      <div>"O dinheiro já cai dividido."</div><div>"Split de pagamento parametrizável."</div>
+      <div>"É melhor pingar do que secar."</div><div>"Maximize sua receita recorrente."</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="rot">07 · Aplicações</span>
+    <h2>A marca no dia a dia</h2>
+    <p>Do cartão de visita ao adesivo no balcão da loja.</p>
+    <div class="g2">
+      <div class="app"><div class="cartao"><div class="lg"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="20" fill="#FFFFFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#1F3BFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#FFD43B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>pingou</div><p><b>Marcos Antônio</b>Implantação e atendimento<br>(34) 99721-1050 · Coromandel - MG</p></div><div class="app-leg">Cartão de visita</div></div>
+      <div class="app"><div class="fachada"><div class="adesivo"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="20" fill="#FFFFFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#1F3BFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#FFD43B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Pagou aqui, pingou!</b><span>PIX, boleto e cartão pela Pingou</span></div></div></div><div class="app-leg">Adesivo de balcão e vitrine</div></div>
+      <div class="app"><div class="post"><span class="rot" style="color:var(--tinta)">Ditado do dia</span><h3>É melhor pingar do que secar.</h3><div class="lg"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="20" fill="#1F3BFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#FFFFFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#1F3BFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>pingou</div></div><div class="app-leg">Post no Instagram (4:5)</div></div>
+      <div class="app"><div class="avatar"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="20" fill="#1F3BFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#FFFFFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#1F3BFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="app-leg">Foto de perfil e ícone do app</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="rot">08 · Arquivos</span>
+    <h2>Baixar a marca</h2>
+    <p>Arquivos em vetor (não perdem qualidade), em imagem para redes e WhatsApp, e os sons.</p>
+    <div class="baixar">
+      <a href="logo.svg" download>Logo (SVG)</a><a href="simbolo.svg" download>Símbolo (SVG)</a>
+      <a href="perfil-1080.png" download>Foto de perfil (PNG)</a><a href="icone-512.png" download>Ícone do app (PNG)</a>
+      <a href="sons/pingou-assinatura.mp3" download>Som da marca (MP3)</a><a href="sons/pagou.mp3" download>Som "pagou" (MP3)</a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">Pingou é uma marca da Agência Coro · Coromandel - MG · 2026</div></footer>
+<script>
+let atual = null;
+document.querySelectorAll(".som").forEach(b => b.onclick = () => {
+  if (atual) { atual.pause(); document.querySelectorAll(".som").forEach(x => x.classList.remove("tocando")); }
+  const a = new Audio("sons/" + b.dataset.som + ".mp3"); atual = a; b.classList.add("tocando");
+  a.onended = () => b.classList.remove("tocando"); a.play();
+});
+</script>
+</body>
+</html>

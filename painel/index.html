@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Pingou</title>
+<meta name="theme-color" content="#0D1440">
+<link rel="icon" href="../marca/simbolo.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="painel.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="20" fill="#FFFFFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#1F3BFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#FFD43B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>pingou<small>painel</small></a>
+  <div class="dir"><span id="quem"></span><button class="btn btn-claro btn-p" id="sair" hidden>Sair</button></div>
+</header>
+
+<!-- Entrar -->
+<main id="tela-entrar">
+  <div class="entrar">
+    <h1>Entrar no painel</h1>
+    <p class="sub">Use o endereço, o código e a chave que a equipe Pingou entregou para a sua empresa.</p>
+    <form id="form-entrar" class="campos">
+      <label>Endereço da central<input name="url" placeholder="https://....supabase.co/functions/v1/cobranca" required></label>
+      <label>Código da empresa<input name="esc" placeholder="ex.: lojadaana" required autocapitalize="off"></label>
+      <label>Chave<input name="chave" type="password" required autocomplete="current-password"></label>
+      <div class="linha-b"><button class="btn btn-ouro" type="submit">Entrar</button><button class="btn btn-claro" type="button" id="demo">Ver demonstração</button></div>
+      <p class="sub" id="erro-entrar" style="color:var(--atraso);margin:0"></p>
+    </form>
+  </div>
+</main>
+
+<!-- Painel -->
+<main id="tela-painel" hidden>
+  <div class="aviso" id="aviso-demo" hidden>Você está na <b>demonstração</b>: nada aqui é dinheiro de verdade. Use "Simular pagamento" para ouvir o pingo.</div>
+  <h1 id="ola">Olá!</h1>
+  <p class="sub">Tudo o que você cobrou, o que já pingou e o que falta receber.</p>
+  <div class="cartoes">
+    <div class="cartao destaque"><span>Recebido no mês</span><b id="n-recebido">R$ 0</b></div>
+    <div class="cartao"><span>A receber</span><b id="n-aberto">R$ 0</b></div>
+    <div class="cartao"><span>Atrasado</span><b id="n-atraso" style="color:var(--atraso)">R$ 0</b></div>
+    <div class="cartao"><span>Cobranças pagas no mês</span><b id="n-qtd">0</b></div>
+  </div>
+
+  <div class="bloco">
+    <h2>Nova cobrança</h2>
+    <form id="form-cobrar" class="campos">
+      <label class="largo">Nome do cliente<input name="nome" required></label>
+      <label>CPF ou CNPJ<input name="cpf" inputmode="numeric" required></label>
+      <label>WhatsApp<input name="tel" inputmode="tel" placeholder="(34) 9 9999-9999"></label>
+      <label>Valor (R$)<input name="valor" inputmode="decimal" required placeholder="150,00"></label>
+      <label>Vencimento<input name="venc" type="date" required></label>
+      <label class="largo">Descrição<input name="desc" placeholder="Ex.: Mensalidade de dezembro"></label>
+      <label class="largo">Repasse: chave PIX do parceiro (opcional)<input name="pix" placeholder="quem também recebe parte"></label>
+      <label>Valor do repasse (R$)<input name="vrep" inputmode="decimal" placeholder="0,00"></label>
+    </form>
+    <div class="linha-b"><button class="btn btn-ouro" id="cobrar">Gerar cobrança</button><span class="sub" style="margin:0">O cliente paga por PIX, boleto ou cartão. Multa de 2% e juros de 1% ao mês depois do vencimento.</span></div>
+  </div>
+
+  <div class="bloco">
+    <h2>Cobranças</h2>
+    <div class="abas" id="filtros">
+      <button data-f="todas" aria-pressed="true">Todas</button><button data-f="aberto" aria-pressed="false">A receber</button><button data-f="atraso" aria-pressed="false">Atrasadas</button><button data-f="pago" aria-pressed="false">Pagas</button>
+    </div>
+    <table><thead><tr><th>Cliente</th><th>Valor</th><th>Vencimento</th><th>Situação</th><th></th></tr></thead><tbody id="lista"></tbody></table>
+  </div>
+</main>
+
+<div class="modal" id="modal" hidden><div class="caixa" id="caixa"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const CONF = "pingou_painel";
+  const brl = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const num = t => Number(String(t || "").replace(/\./g, "").replace(",", ".").replace(/[^\d.]/g, "")) || 0;
+  const hoje = () => new Date().toISOString().slice(0, 10);
+  const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const dataBR = d => d ? d.slice(0, 10).split("-").reverse().join("/") : "";
+  const SONS = {}; ["pagou", "toque", "lembrete", "pingou-assinatura"].forEach(n => SONS[n] = new Audio("../marca/sons/" + n + ".mp3"));
+  const tocar = n => { const a = SONS[n].cloneNode(); a.volume = .75; a.play().catch(() => {}); };
+  function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("ver"), 3800); }
+
+  let conf = null, lista = [], filtro = "todas", pagosVistos = null;
+
+  // ---------- central (de verdade ou demonstração) ----------
+  const DEMO = {
+    nome: "Loja da Praça (demonstração)", dados: null,
+    iniciar() {
+      const d = new Date(), iso = n => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+      const c = (n, nome, valor, venc, status, desc, pago) => ({ id: "demo" + n, contrato: "d" + n, mes: venc.slice(0, 7), valor, vencimento: venc, status, cliente_nome: nome, cliente_tel: "", descricao: desc, link: "#demo", pix_copia: "00020126DEMONSTRACAO", pago_em: pago ? iso(pago) : null, valor_pago: pago ? valor : null });
+      this.dados = [c(1, "Maria Aparecida", 189.9, iso(3), "PENDING", "Pedido 1042"), c(2, "José Carlos", 450, iso(-4), "OVERDUE", "Mensalidade novembro"),
+        c(3, "Ana Paula", 89, iso(-1), "RECEIVED", "Pedido 1039", -1), c(4, "Sítio Boa Vista", 1350, iso(-6), "RECEIVED", "Ração e sal mineral", -5), c(5, "Pedro Henrique", 120, iso(9), "PENDING", "Aula particular")];
+    },
+    async chamar(rota, corpo) {
+      if (!this.dados) this.iniciar();
+      await new Promise(r => setTimeout(r, 350));
+      if (rota === "situacao") return { ok: true, nome: this.nome, cobrancas: this.dados };
+      if (rota === "cancelar") { this.dados = this.dados.filter(x => x.id !== corpo.id); return { ok: true }; }
+      if (rota === "cobrar") { const c = { id: "demo" + Date.now(), contrato: corpo.contrato, mes: corpo.mes, valor: corpo.valor, vencimento: corpo.vencimento, status: "PENDING", cliente_nome: corpo.inquilino.nome, cliente_tel: corpo.inquilino.tel, descricao: corpo.descricao, link: "#demo", pix_copia: "00020126DEMONSTRACAO" + Date.now(), pago_em: null }; this.dados.unshift(c); return { ok: true, cobranca: c }; }
+    },
+    pagar(id) { const c = this.dados.find(x => x.id === id); if (c) { c.status = "RECEIVED"; c.pago_em = hoje(); c.valor_pago = c.valor; } }
+  };
+  async function central(rota, corpo) {
+    if (conf.demo) return DEMO.chamar(rota, corpo);
+    const r = await fetch(conf.url.replace(/\/+$/, "") + "/" + rota, { method: "POST", headers: { "Content-Type": "application/json", "x-escritorio": conf.esc, "x-chave": conf.chave }, body: JSON.stringify(corpo || {}) });
+    const j = await r.json().catch(() => ({ ok: false, erro: "a central respondeu " + r.status }));
+    if (!j.ok) throw new Error(j.erro || "a central recusou");
+    return j;
+  }
+
+  // ---------- entrar ----------
+  async function entrar(c) {
+    conf = c;
+    try {
+      const j = await central("situacao", {});
+      if (!c.demo) localStorage.setItem(CONF, JSON.stringify(c));
+      $("#tela-entrar").hidden = true; $("#tela-painel").hidden = false; $("#sair").hidden = false; $("#aviso-demo").hidden = !c.demo;
+      $("#ola").textContent = "Olá, " + j.nome + "!"; $("#quem").textContent = j.nome;
+      receber(j.cobrancas);
+    } catch (e) { conf = null; $("#erro-entrar").textContent = "Não entrou: " + e.message; }
+  }
+  $("#form-entrar").onsubmit = e => { e.preventDefault(); const f = e.target; entrar({ url: f.url.value.trim(), esc: f.esc.value.trim().toLowerCase(), chave: f.chave.value.trim() }); };
+  $("#demo").onclick = () => { tocar("pingou-assinatura"); entrar({ demo: true }); };
+  $("#sair").onclick = () => { localStorage.removeItem(CONF); location.reload(); };
+  try { const c = JSON.parse(localStorage.getItem(CONF) || "null"); if (c) entrar(c); } catch (e) {}
+  $("#form-cobrar").venc.value = hoje();
+
+  // ---------- dados ----------
+  const situacao = c => c.pago_em ? "pago" : (c.status === "OVERDUE" || (c.vencimento < hoje())) ? "atraso" : "aberto";
+  function receber(cobs) {
+    const pagos = new Set(cobs.filter(c => c.pago_em).map(c => c.id));
+    if (pagosVistos) { const novos = cobs.filter(c => c.pago_em && !pagosVistos.has(c.id)); novos.forEach(c => { tocar("pagou"); toast("Pingou! " + (c.cliente_nome || "Cliente") + " pagou " + brl(c.valor_pago || c.valor) + "."); }); }
+    pagosVistos = pagos; lista = cobs.filter(c => c.status !== "DELETED"); desenhar();
+  }
+  async function atualizar() { if (!conf) return; try { const j = await central("situacao", {}); receber(j.cobrancas); } catch (e) {} }
+  setInterval(atualizar, 60000);
+
+  function desenhar() {
+    const mes = hoje().slice(0, 7);
+    const pagosMes = lista.filter(c => c.pago_em && String(c.pago_em).slice(0, 7) === mes);
+    $("#n-recebido").textContent = brl(pagosMes.reduce((s, c) => s + Number(c.valor_pago || c.valor), 0));
+    $("#n-aberto").textContent = brl(lista.filter(c => situacao(c) === "aberto").reduce((s, c) => s + Number(c.valor), 0));
+    $("#n-atraso").textContent = brl(lista.filter(c => situacao(c) === "atraso").reduce((s, c) => s + Number(c.valor), 0));
+    $("#n-qtd").textContent = pagosMes.length;
+    const L = lista.filter(c => filtro === "todas" || situacao(c) === filtro);
+    const etq = { pago: '<span class="etq pago">pago</span>', aberto: '<span class="etq aberto">a receber</span>', atraso: '<span class="etq atraso">atrasado</span>' };
+    $("#lista").innerHTML = L.length ? L.map(c => { const s = situacao(c); return `<tr>
+      <td><b>${esc(c.cliente_nome || "Cliente")}</b><br><small>${esc(c.descricao || "")}</small></td>
+      <td><b>${brl(c.valor)}</b></td><td>${dataBR(c.vencimento)}${c.pago_em ? `<br><small>pago em ${dataBR(c.pago_em)}</small>` : ""}</td><td>${etq[s]}</td>
+      <td><div class="acoes">${s !== "pago" ? `<button class="btn btn-claro btn-p" data-ver="${esc(c.id)}">Ver PIX e link</button>${c.cliente_tel ? `<button class="btn btn-zap btn-p" data-zap="${esc(c.id)}">${s === "atraso" ? "Cobrar" : "Enviar"}</button>` : ""}${conf.demo ? `<button class="btn btn-ouro btn-p" data-simular="${esc(c.id)}">Simular pagamento</button>` : ""}<button class="btn btn-claro btn-p" data-cancelar="${esc(c.id)}">Cancelar</button>` : ""}</div></td></tr>`; }).join("")
+      : `<tr><td colspan="5" class="vazio">Nada por aqui ainda.</td></tr>`;
+  }
+  $("#filtros").onclick = e => { const b = e.target.closest("button"); if (!b) return; filtro = b.dataset.f; document.querySelectorAll("#filtros button").forEach(x => x.setAttribute("aria-pressed", x === b)); tocar("toque"); desenhar(); };
+
+  // ---------- cobrar ----------
+  $("#cobrar").onclick = async () => {
+    const f = $("#form-cobrar"); if (!f.reportValidity()) return;
+    const valor = num(f.valor.value); if (valor < 5) return toast("O valor mínimo é R$ 5,00.");
+    const b = $("#cobrar"); b.disabled = true; b.textContent = "Gerando...";
+    try {
+      const j = await central("cobrar", { contrato: "c" + Date.now().toString(36), mes: f.venc.value.slice(0, 7), valor, vencimento: f.venc.value, descricao: f.desc.value.trim(), multa: 2, juros: 1,
+        inquilino: { nome: f.nome.value.trim(), cpf: f.cpf.value, tel: f.tel.value }, repasse: f.pix.value.trim() && num(f.vrep.value) > 0 ? { pix: f.pix.value.trim(), valor: num(f.vrep.value) } : null });
+      tocar("toque"); f.reset(); f.venc.value = hoje(); await atualizar(); if (conf.demo) receber(DEMO.dados); mostrar(j.cobranca);
+    } catch (e) { toast("Não gerou: " + e.message); }
+    finally { b.disabled = false; b.textContent = "Gerar cobrança"; }
+  };
+  function mensagem(c) {
+    const atras = situacao(c) === "atraso";
+    return `Olá, ${(c.cliente_nome || "").split(" ")[0]}! ${atras ? "Não localizamos o pagamento de" : "Segue a cobrança de"} ${brl(c.valor)}${c.descricao ? " (" + c.descricao + ")" : ""}, ${atras ? "que venceu em" : "com vencimento em"} ${dataBR(c.vencimento)}.\n\nPague por PIX, boleto ou cartão neste link:\n${c.link}\n\nO pagamento é confirmado sozinho. Obrigado!`;
+  }
+  function zap(c) { const t = String(c.cliente_tel || "").replace(/\D/g, ""); window.open("https://wa.me/" + (t.length <= 11 ? "55" + t : t) + "?text=" + encodeURIComponent(mensagem(c)), "_blank", "noopener"); }
+  function mostrar(c) {
+    $("#caixa").innerHTML = `<h2>Cobrança pronta</h2><p class="sub" style="margin:0">${esc(c.cliente_nome || "")} · <b>${brl(c.valor)}</b> · vence ${dataBR(c.vencimento)}</p>
+      ${c.pix_qr ? `<img src="data:image/png;base64,${c.pix_qr}" alt="QR Code do PIX">` : ""}
+      ${c.pix_copia ? `<div class="copia"><b>PIX copia e cola:</b><br>${esc(c.pix_copia)}</div>` : ""}
+      <div class="linha-b" style="justify-content:center">${c.pix_copia ? '<button class="btn btn-claro btn-p" id="m-pix">Copiar PIX</button>' : ""}<button class="btn btn-claro btn-p" id="m-link">Copiar link</button>${c.cliente_tel ? '<button class="btn btn-zap btn-p" id="m-zap">Mandar no WhatsApp</button>' : ""}<button class="btn btn-tinta btn-p" id="m-fechar">Fechar</button></div>`;
+    $("#modal").hidden = false;
+    const cp = (t, m) => navigator.clipboard.writeText(t).then(() => toast(m));
+    $("#m-link").onclick = () => cp(c.link, "Link copiado.");
+    if ($("#m-pix")) $("#m-pix").onclick = () => cp(c.pix_copia, "PIX copia e cola copiado.");
+    if ($("#m-zap")) $("#m-zap").onclick = () => zap(c);
+    $("#m-fechar").onclick = () => $("#modal").hidden = true;
+  }
+  $("#modal").onclick = e => { if (e.target.id === "modal") $("#modal").hidden = true; };
+  $("#lista").onclick = async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const c = lista.find(x => x.id === (b.dataset.ver || b.dataset.zap || b.dataset.cancelar || b.dataset.simular));
+    if (b.dataset.ver) mostrar(c);
+    if (b.dataset.zap) zap(c);
+    if (b.dataset.simular) { DEMO.pagar(c.id); receber(DEMO.dados); }
+    if (b.dataset.cancelar && confirm("Cancelar a cobrança de " + brl(c.valor) + " para " + (c.cliente_nome || "o cliente") + "?")) {
+      try { await central("cancelar", { id: c.id }); toast("Cobrança cancelada."); await atualizar(); if (conf.demo) receber(DEMO.dados); } catch (err) { toast("Não cancelou: " + err.message); }
+    }
+  };
+})();
+</script>
+</body>
+</html>

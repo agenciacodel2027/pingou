@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pingou · painel da agência</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D1440">
+<link rel="icon" href="../marca/simbolo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="painel.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="20" fill="#FFFFFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#1F3BFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#FFD43B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>pingou<small>agência</small></a>
+  <div class="dir"><button class="btn btn-claro btn-p" id="sair" hidden>Sair</button></div>
+</header>
+
+<main id="tela-entrar">
+  <div class="entrar">
+    <h1>Painel da agência</h1>
+    <p class="sub">Clientes da Pingou, quanto cada um movimenta e quanto a agência ganha. Só para a equipe.</p>
+    <form id="form-entrar" class="campos">
+      <label>Endereço da central<input name="url" placeholder="https://....supabase.co/functions/v1/cobranca" required></label>
+      <label>Senha da agência<input name="senha" type="password" required autocomplete="current-password"></label>
+      <div class="linha-b"><button class="btn btn-ouro" type="submit">Entrar</button><button class="btn btn-claro" type="button" id="demo">Ver demonstração</button></div>
+      <p class="sub" id="erro" style="color:var(--atraso);margin:0"></p>
+    </form>
+  </div>
+</main>
+
+<main id="tela" hidden>
+  <div class="aviso" id="aviso-demo" hidden>Demonstração: clientes e números de exemplo.</div>
+  <h1>Pingou · visão da agência</h1>
+  <p class="sub" id="mes-ref"></p>
+  <div class="cartoes">
+    <div class="cartao destaque"><span>Ganho da agência no mês</span><b id="g-mes">R$ 0</b></div>
+    <div class="cartao"><span>Movimentado pelos clientes</span><b id="g-mov">R$ 0</b></div>
+    <div class="cartao"><span>Cobranças pagas</span><b id="g-pagas">0</b></div>
+    <div class="cartao"><span>Clientes ativos</span><b id="g-cli">0</b></div>
+  </div>
+  <div class="bloco">
+    <h2>Clientes</h2>
+    <table><thead><tr><th>Cliente</th><th>Tarifa</th><th>Movimentado no mês</th><th>Ganho no mês</th><th>Ganho total</th></tr></thead><tbody id="clientes"></tbody></table>
+  </div>
+  <div class="bloco">
+    <h2>Abrir conta de um cliente novo</h2>
+    <p class="sub">Abre a subconta do cliente no Asaas, dentro da conta da agência, no CNPJ ou CPF dele. Preencha com o cliente do lado: os dados são dele e ele precisa concordar. Ele recebe um e-mail do Asaas para criar a senha e mandar os documentos.</p>
+    <form id="form-novo" class="campos">
+      <label>Código (sem espaço)<input name="id" required placeholder="lojadaana" pattern="[a-z0-9-]+"></label>
+      <label class="largo">Nome ou razão social<input name="nome" required></label>
+      <label>CPF ou CNPJ<input name="cpfCnpj" required inputmode="numeric"></label>
+      <label>Tipo<select name="tipoEmpresa"><option value="">Pessoa física (CPF)</option><option value="MEI">MEI</option><option value="LIMITED">Limitada (LTDA)</option><option value="INDIVIDUAL">Empresário individual</option><option value="ASSOCIATION">Associação</option></select></label>
+      <label>Nascimento (se for CPF)<input name="nascimento" type="date"></label>
+      <label class="largo">E-mail (sem conta no Asaas)<input name="email" type="email" required></label>
+      <label>Celular<input name="telefone" inputmode="tel" required></label>
+      <label>Faturamento ou renda mensal (R$)<input name="faturamento" inputmode="numeric" required></label>
+      <label>CEP<input name="cep" inputmode="numeric" required></label>
+      <label class="largo">Rua<input name="endereco" required></label>
+      <label>Número<input name="numero" required></label>
+      <label>Bairro<input name="bairro" required></label>
+      <label>Tarifa da agência por cobrança paga (R$)<input name="tarifa" inputmode="decimal" value="1,20"></label>
+      <label style="flex-direction:row;align-items:center;gap:8px"><input name="repasse_auto" type="checkbox" style="width:auto"> Repasse automático</label>
+    </form>
+    <div class="linha-b"><button class="btn btn-ouro" id="abrir">Abrir a conta do cliente</button></div>
+    <div id="resultado"></div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const brl = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const mes = new Date().toISOString().slice(0, 7);
+  function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("ver"), 4000); }
+  let conf = null;
+  const DEMO = { ok: true, escritorios: [
+      { id: "novakasa", nome: "Nova Kasa Imobiliária", tarifa: 1.2, ativo: true }, { id: "lojadaana", nome: "Loja da Ana", tarifa: 1.2, ativo: true },
+      { id: "academiaforma", nome: "Academia Forma", tarifa: 1.0, ativo: true }, { id: "vazei", nome: "VAZEI", tarifa: 0.5, ativo: true }],
+    ganhos: [{ escritorio: "novakasa", mes, pagas: 38, ganho: 45.6, movimentado: 51300 }, { escritorio: "lojadaana", mes, pagas: 212, ganho: 254.4, movimentado: 19080 },
+      { escritorio: "academiaforma", mes, pagas: 140, ganho: 140, movimentado: 15400 }, { escritorio: "vazei", mes, pagas: 960, ganho: 480, movimentado: 21120 }] };
+  async function central(rota, corpo) {
+    if (conf.demo) { if (rota === "resumo") return DEMO; throw new Error("na demonstração não abre conta de verdade"); }
+    const r = await fetch(conf.url.replace(/\/+$/, "") + "/" + rota, { method: "POST", headers: { "Content-Type": "application/json", "x-admin": conf.senha }, body: JSON.stringify(corpo || {}) });
+    const j = await r.json().catch(() => ({ ok: false, erro: "a central respondeu " + r.status }));
+    if (!j.ok) throw new Error(j.erro || "a central recusou"); return j;
+  }
+  async function entrar(c) {
+    conf = c;
+    try { const j = await central("resumo"); $("#tela-entrar").hidden = true; $("#tela").hidden = false; $("#sair").hidden = false; $("#aviso-demo").hidden = !c.demo; desenhar(j); }
+    catch (e) { conf = null; $("#erro").textContent = "Não entrou: " + e.message; }
+  }
+  // a senha da agência fica só na memória desta aba (não é guardada no aparelho)
+  $("#form-entrar").onsubmit = e => { e.preventDefault(); entrar({ url: e.target.url.value.trim(), senha: e.target.senha.value }); };
+  $("#demo").onclick = () => entrar({ demo: true });
+  $("#sair").onclick = () => location.reload();
+  function desenhar(j) {
+    $("#mes-ref").textContent = "Mês de referência: " + new Date(mes + "-15").toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    const doMes = j.ganhos.filter(g => g.mes === mes);
+    $("#g-mes").textContent = brl(doMes.reduce((s, g) => s + Number(g.ganho || 0), 0));
+    $("#g-mov").textContent = brl(doMes.reduce((s, g) => s + Number(g.movimentado || 0), 0));
+    $("#g-pagas").textContent = doMes.reduce((s, g) => s + Number(g.pagas || 0), 0);
+    $("#g-cli").textContent = j.escritorios.filter(e => e.ativo).length;
+    $("#clientes").innerHTML = j.escritorios.length ? j.escritorios.map(e => {
+      const m = doMes.find(g => g.escritorio === e.id) || {}, tot = j.ganhos.filter(g => g.escritorio === e.id).reduce((s, g) => s + Number(g.ganho || 0), 0);
+      return `<tr><td><b>${esc(e.nome)}</b><br><small>${esc(e.id)}</small></td><td>${brl(e.tarifa)}</td><td>${brl(m.movimentado)}</td><td><b>${brl(m.ganho)}</b><br><small>${m.pagas || 0} pagas</small></td><td>${brl(tot)}</td></tr>`;
+    }).join("") : `<tr><td colspan="5" class="vazio">Nenhum cliente ainda.</td></tr>`;
+  }
+  $("#abrir").onclick = async () => {
+    const f = $("#form-novo"); if (!f.reportValidity()) return;
+    const d = Object.fromEntries(new FormData(f).entries());
+    d.repasse_auto = f.repasse_auto.checked; d.tarifa = Number(String(d.tarifa).replace(",", ".")) || 0; d.faturamento = Number(String(d.faturamento).replace(/\D/g, ""));
+    if (!d.tipoEmpresa) delete d.tipoEmpresa;
+    if (!confirm("Abrir a conta de " + d.nome + " no Asaas agora? Ela é real, no nome do cliente.")) return;
+    const b = $("#abrir"); b.disabled = true; b.textContent = "Abrindo...";
+    try {
+      const j = await central("escritorio", d);
+      $("#resultado").innerHTML = `<div class="aviso" style="margin-top:16px"><b>Conta aberta!</b> Passe ao cliente, por um canal seguro:<br>Endereço da central: <code>${esc(conf.url)}</code><br>Código: <b>${esc(j.escritorio)}</b><br>Chave: <b>${esc(j.chave_do_painel)}</b><br><small>A chave aparece só agora. Guarde antes de fechar esta tela.</small></div>`;
+      f.reset(); entrar(conf);
+    } catch (e) { toast("Não abriu: " + e.message); }
+    finally { b.disabled = false; b.textContent = "Abrir a conta do cliente"; }
+  };
+})();
+</script>
+</body>
+</html>
