@@ -8,6 +8,6 @@
   "theme_color": "#12332D",
   "description": "Acompanhe cobranças, pagamentos e mensalidades da sua empresa.",
   "icons": [
-    { "src": "../marca/simbolo.svg?v=20261209-2", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "../marca/simbolo.svg?v=20261209-3", "sizes": "any", "type": "image/svg+xml" }
   ]
 }

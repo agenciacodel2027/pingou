@@ -7,7 +7,7 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 .topo{background:var(--paper);height:72px;padding:0 30px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line)}
 .marca{display:flex;align-items:center;gap:10px;font:800 1.32rem "Bricolage Grotesque",system-ui;letter-spacing:-.04em;color:var(--ink);text-decoration:none}
-.marca img{width:48px;height:48px;flex:0 0 auto}
+.marca img{width:54px;height:54px;flex:0 0 auto}
 .marca .pg{font-size:.32em;letter-spacing:.12em;color:var(--green);opacity:1}
 .marca small{font:700 .7rem Figtree;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-left:7px}
 .nm{display:inline-block;line-height:1}.pg{display:block;font-family:Figtree,system-ui,sans-serif;font-style:normal;font-weight:700;font-size:.3em;letter-spacing:.34em;text-transform:uppercase;opacity:.78;margin-top:.3em;line-height:1}
