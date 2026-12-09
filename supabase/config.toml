@@ -1,0 +1,4 @@
+project_id = "pingou"
+
+[functions.cobranca]
+verify_jwt = false

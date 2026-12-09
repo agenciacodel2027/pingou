@@ -32,7 +32,7 @@
 </main>
 
 <main id="tela" hidden>
-  <div class="aviso" id="aviso-demo" hidden>Demonstração: clientes e números de exemplo.</div>
+  <div class="aviso" id="aviso-demo" hidden>Demonstração: clientes e números fictícios, só para mostrar como a tela funciona.</div>
   <h1>Pingou · visão da agência</h1>
   <p class="sub" id="mes-ref"></p>
   <div class="cartoes">
@@ -42,8 +42,14 @@
     <div class="cartao"><span>Clientes ativos</span><b id="g-cli">0</b></div>
   </div>
   <div class="bloco">
+    <h2>🤖 Robôs</h2>
+    <p class="sub">Rodam sozinhos todo dia às 7h e às 14h: geram as mensalidades e conferem na Asaas cada cobrança em aberto.</p>
+    <div id="robos"></div>
+    <div class="linha-b"><button class="btn btn-claro" id="robo-agora">Rodar os robôs agora</button></div>
+  </div>
+  <div class="bloco">
     <h2>Clientes</h2>
-    <table><thead><tr><th>Cliente</th><th>Tarifa</th><th>Movimentado no mês</th><th>Ganho no mês</th><th>Ganho total</th></tr></thead><tbody id="clientes"></tbody></table>
+    <table><thead><tr><th>Cliente</th><th>Tarifa</th><th>Mensalidades</th><th>Movimentado no mês</th><th>Ganho no mês</th><th>Ganho total</th></tr></thead><tbody id="clientes"></tbody></table>
   </div>
   <div class="bloco">
     <h2>Abrir conta de um cliente novo</h2>
@@ -79,12 +85,13 @@
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("ver"), 4000); }
   let conf = null;
   const DEMO = { ok: true, escritorios: [
-      { id: "novakasa", nome: "Nova Kasa Imobiliária", tarifa: 1.2, ativo: true }, { id: "lojadaana", nome: "Loja da Ana", tarifa: 1.2, ativo: true },
-      { id: "academiaforma", nome: "Academia Forma", tarifa: 1.0, ativo: true }, { id: "vazei", nome: "VAZEI", tarifa: 0.5, ativo: true }],
+      { id: "novakasa", nome: "Cliente exemplo A", tarifa: 1.2, ativo: true, mensalidades: 38 }, { id: "lojadaana", nome: "Cliente exemplo B", tarifa: 1.2, ativo: true },
+      { id: "academiaforma", nome: "Cliente exemplo C", tarifa: 1.0, ativo: true, mensalidades: 140 }, { id: "vazei", nome: "Cliente exemplo D", tarifa: 0.5, ativo: true }],
     ganhos: [{ escritorio: "novakasa", mes, pagas: 38, ganho: 45.6, movimentado: 51300 }, { escritorio: "lojadaana", mes, pagas: 212, ganho: 254.4, movimentado: 19080 },
-      { escritorio: "academiaforma", mes, pagas: 140, ganho: 140, movimentado: 15400 }, { escritorio: "vazei", mes, pagas: 960, ganho: 480, movimentado: 21120 }] };
+      { escritorio: "academiaforma", mes, pagas: 140, ganho: 140, movimentado: 15400 }, { escritorio: "vazei", mes, pagas: 960, ganho: 480, movimentado: 21120 }],
+    robos: [{ rodou_em: new Date(Date.now() - 3 * 3600000).toISOString(), geradas: 12, conferidas: 87, corrigidas: 2, erros: 0 }, { rodou_em: new Date(Date.now() - 10 * 3600000).toISOString(), geradas: 31, conferidas: 74, corrigidas: 0, erros: 0 }] };
   async function central(rota, corpo) {
-    if (conf.demo) { if (rota === "resumo") return DEMO; throw new Error("na demonstração não abre conta de verdade"); }
+    if (conf.demo) { if (rota === "resumo") return DEMO; if (rota === "robo_agora") return { ok: true, geradas: 0, conferidas: 87, corrigidas: 0, erros: [] }; throw new Error("na demonstração não abre conta de verdade"); }
     const r = await fetch(conf.url.replace(/\/+$/, "") + "/" + rota, { method: "POST", headers: { "Content-Type": "application/json", "x-admin": conf.senha }, body: JSON.stringify(corpo || {}) });
     const j = await r.json().catch(() => ({ ok: false, erro: "a central respondeu " + r.status }));
     if (!j.ok) throw new Error(j.erro || "a central recusou"); return j;
@@ -107,9 +114,20 @@
     $("#g-cli").textContent = j.escritorios.filter(e => e.ativo).length;
     $("#clientes").innerHTML = j.escritorios.length ? j.escritorios.map(e => {
       const m = doMes.find(g => g.escritorio === e.id) || {}, tot = j.ganhos.filter(g => g.escritorio === e.id).reduce((s, g) => s + Number(g.ganho || 0), 0);
-      return `<tr><td><b>${esc(e.nome)}</b><br><small>${esc(e.id)}</small></td><td>${brl(e.tarifa)}</td><td>${brl(m.movimentado)}</td><td><b>${brl(m.ganho)}</b><br><small>${m.pagas || 0} pagas</small></td><td>${brl(tot)}</td></tr>`;
-    }).join("") : `<tr><td colspan="5" class="vazio">Nenhum cliente ainda.</td></tr>`;
+      return `<tr><td><b>${esc(e.nome)}</b><br><small>${esc(e.id)}</small></td><td>${brl(e.tarifa)}</td><td>${Number(e.mensalidades || 0)}</td><td>${brl(m.movimentado)}</td><td><b>${brl(m.ganho)}</b><br><small>${m.pagas || 0} pagas</small></td><td>${brl(tot)}</td></tr>`;
+    }).join("") : `<tr><td colspan="6" class="vazio">Nenhum cliente ainda.</td></tr>`;
+    const r = j.robos || [];
+    const quando = t => new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const atraso = r.length ? (Date.now() - new Date(r[0].rodou_em)) / 3600000 : Infinity;
+    $("#robos").innerHTML = (r.length ? `<div class="aviso" style="${atraso > 26 ? "" : "background:#E2F5EA;border-color:#A6DDBC"}">${atraso > 26 ? "⚠️ Os robôs não rodam há mais de um dia. Confira o agendamento no Supabase." : "✅ Robôs funcionando."} Última vez: <b>${quando(r[0].rodou_em)}</b></div>` : `<div class="aviso">Os robôs ainda não rodaram. Depois de ligar o agendamento, a primeira rodada aparece aqui.</div>`)
+      + (r.length ? `<table><thead><tr><th>Quando</th><th>Mensalidades geradas</th><th>Cobranças conferidas</th><th>Corrigidas</th><th>Erros</th></tr></thead><tbody>${r.map(x => `<tr><td>${quando(x.rodou_em)}</td><td>${x.geradas}</td><td>${x.conferidas}</td><td>${x.corrigidas}</td><td${x.erros ? ' style="color:var(--atraso);font-weight:700"' : ""}>${x.erros}</td></tr>`).join("")}</tbody></table>` : "");
   }
+  $("#robo-agora").onclick = async () => {
+    const b = $("#robo-agora"); b.disabled = true; b.textContent = "Rodando...";
+    try { const j = await central("robo_agora"); toast(`Pronto: ${j.geradas} geradas, ${j.conferidas} conferidas, ${j.corrigidas} corrigidas${j.erros.length ? ", " + j.erros.length + " erro(s): " + j.erros[0].empresa + " · " + j.erros[0].erro : ""}.`); entrar(conf); }
+    catch (e) { toast("Não rodou: " + e.message); }
+    finally { b.disabled = false; b.textContent = "Rodar os robôs agora"; }
+  };
   $("#abrir").onclick = async () => {
     const f = $("#form-novo"); if (!f.reportValidity()) return;
     const d = Object.fromEntries(new FormData(f).entries());

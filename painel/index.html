@@ -35,7 +35,7 @@
 
 <!-- Painel -->
 <main id="tela-painel" hidden>
-  <div class="aviso" id="aviso-demo" hidden>Você está na <b>demonstração</b>: nada aqui é dinheiro de verdade. Use "Simular pagamento" para ouvir o pingo.</div>
+  <div class="aviso" id="aviso-demo" hidden>Você está na <b>demonstração</b>: clientes e valores fictícios, nada aqui é dinheiro de verdade. Use "Simular pagamento" para ouvir o pingo.</div>
   <h1 id="ola">Olá!</h1>
   <p class="sub">Tudo o que você cobrou, o que já pingou e o que falta receber.</p>
   <div class="cartoes">
@@ -54,10 +54,29 @@
       <label>Valor (R$)<input name="valor" inputmode="decimal" required placeholder="150,00"></label>
       <label>Vencimento<input name="venc" type="date" required></label>
       <label class="largo">Descrição<input name="desc" placeholder="Ex.: Mensalidade de dezembro"></label>
-      <label class="largo">Repasse: chave PIX do parceiro (opcional)<input name="pix" placeholder="quem também recebe parte"></label>
+      <label class="largo">Repasse: walletId Asaas do parceiro (opcional)<input name="walletId" placeholder="ID da carteira Asaas do parceiro"></label>
       <label>Valor do repasse (R$)<input name="vrep" inputmode="decimal" placeholder="0,00"></label>
     </form>
     <div class="linha-b"><button class="btn btn-ouro" id="cobrar">Gerar cobrança</button><span class="sub" style="margin:0">O cliente paga por PIX, boleto ou cartão. Multa de 2% e juros de 1% ao mês depois do vencimento.</span></div>
+  </div>
+
+  <div class="bloco" id="bloco-mens">
+    <h2>🤖 Mensalidades automáticas</h2>
+    <p class="sub">Cadastre uma vez e esqueça. Todo mês o robô gera a cobrança 7 dias antes do vencimento, a Asaas avisa o cliente e, quando ele paga, dá baixa sozinho.</p>
+    <form id="form-mens" class="campos">
+      <label class="largo">Nome do cliente<input name="nome" required></label>
+      <label>CPF ou CNPJ<input name="cpf" inputmode="numeric" required></label>
+      <label>WhatsApp<input name="tel" inputmode="tel" placeholder="(34) 9 9999-9999"></label>
+      <label>Valor por mês (R$)<input name="valor" inputmode="decimal" required placeholder="129,90"></label>
+      <label>Vence todo dia<input name="dia" type="number" min="1" max="28" required placeholder="10"></label>
+      <label>A partir de<input name="inicio" type="month" required></label>
+      <label>Até (opcional)<input name="fim" type="month"></label>
+      <label class="largo">Descrição<input name="desc" placeholder="Ex.: Plano mensal, aluguel Ap. 12"></label>
+      <label>Repasse: walletId do parceiro<input name="walletId" placeholder="opcional"></label>
+      <label>Valor do repasse (R$)<input name="vrep" inputmode="decimal" placeholder="0,00"></label>
+    </form>
+    <div class="linha-b"><button class="btn btn-ouro" id="mens-salvar">Ativar mensalidade</button><span class="sub" style="margin:0">Dia de 1 a 28, para funcionar em todos os meses.</span></div>
+    <table style="margin-top:18px"><thead><tr><th>Cliente</th><th>Valor</th><th>Vence</th><th>Próxima cobrança</th><th></th></tr></thead><tbody id="lista-mens"></tbody></table>
   </div>
 
   <div class="bloco">
@@ -93,13 +112,18 @@
     iniciar() {
       const d = new Date(), iso = n => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
       const c = (n, nome, valor, venc, status, desc, pago) => ({ id: "demo" + n, contrato: "d" + n, mes: venc.slice(0, 7), valor, vencimento: venc, status, cliente_nome: nome, cliente_tel: "", descricao: desc, link: "#demo", pix_copia: "00020126DEMONSTRACAO", pago_em: pago ? iso(pago) : null, valor_pago: pago ? valor : null });
-      this.dados = [c(1, "Maria Aparecida", 189.9, iso(3), "PENDING", "Pedido 1042"), c(2, "José Carlos", 450, iso(-4), "OVERDUE", "Mensalidade novembro"),
-        c(3, "Ana Paula", 89, iso(-1), "RECEIVED", "Pedido 1039", -1), c(4, "Sítio Boa Vista", 1350, iso(-6), "RECEIVED", "Ração e sal mineral", -5), c(5, "Pedro Henrique", 120, iso(9), "PENDING", "Aula particular")];
+      this.mens = [{ id: "dm1", cliente_nome: "Cliente exemplo 1", valor: 129.9, dia: 10, descricao: "Plano mensal", inicio: hoje().slice(0, 7), fim: null, ativa: true, ultimo_mes: null, repasse_valor: 0 },
+        { id: "dm2", cliente_nome: "Cliente exemplo 2", valor: 1350, dia: 5, descricao: "Aluguel", inicio: hoje().slice(0, 7), fim: null, ativa: true, ultimo_mes: hoje().slice(0, 7), repasse_valor: 1215 }];
+      this.dados = [c(1, "Cliente exemplo 3", 189.9, iso(3), "PENDING", "Pedido 1042"), c(2, "Cliente exemplo 4", 450, iso(-4), "OVERDUE", "Mensalidade novembro"),
+        c(3, "Cliente exemplo 5", 89, iso(-1), "RECEIVED", "Pedido 1039", -1), c(4, "Cliente exemplo 6", 1350, iso(-6), "RECEIVED", "Ração e sal mineral", -5), c(5, "Cliente exemplo 7", 120, iso(9), "PENDING", "Aula particular")];
     },
     async chamar(rota, corpo) {
       if (!this.dados) this.iniciar();
       await new Promise(r => setTimeout(r, 350));
       if (rota === "situacao") return { ok: true, nome: this.nome, cobrancas: this.dados };
+      if (rota === "mensalidades") return { ok: true, mensalidades: this.mens };
+      if (rota === "mensalidade_salvar") { const m = { id: "dm" + Date.now(), cliente_nome: corpo.nome, valor: corpo.valor, dia: corpo.dia, descricao: corpo.descricao, inicio: corpo.inicio, fim: corpo.fim || null, ativa: true, ultimo_mes: null, repasse_valor: corpo.repasse ? corpo.repasse.valor : 0 }; this.mens.unshift(m); return { ok: true, mensalidade: m, gerada_agora: false }; }
+      if (rota === "mensalidade_pausar") { const m = this.mens.find(x => x.id === corpo.id); m.ativa = corpo.ativa; return { ok: true, mensalidade: m }; }
       if (rota === "cancelar") { this.dados = this.dados.filter(x => x.id !== corpo.id); return { ok: true }; }
       if (rota === "cobrar") { const c = { id: "demo" + Date.now(), contrato: corpo.contrato, mes: corpo.mes, valor: corpo.valor, vencimento: corpo.vencimento, status: "PENDING", cliente_nome: corpo.inquilino.nome, cliente_tel: corpo.inquilino.tel, descricao: corpo.descricao, link: "#demo", pix_copia: "00020126DEMONSTRACAO" + Date.now(), pago_em: null }; this.dados.unshift(c); return { ok: true, cobranca: c }; }
     },
@@ -121,11 +145,12 @@
       if (!c.demo) localStorage.setItem(CONF, JSON.stringify(c));
       $("#tela-entrar").hidden = true; $("#tela-painel").hidden = false; $("#sair").hidden = false; $("#aviso-demo").hidden = !c.demo;
       $("#ola").textContent = "Olá, " + j.nome + "!"; $("#quem").textContent = j.nome;
-      receber(j.cobrancas);
+      receber(j.cobrancas); carregarMens();
     } catch (e) { conf = null; $("#erro-entrar").textContent = "Não entrou: " + e.message; }
   }
   $("#form-entrar").onsubmit = e => { e.preventDefault(); const f = e.target; entrar({ url: f.url.value.trim(), esc: f.esc.value.trim().toLowerCase(), chave: f.chave.value.trim() }); };
   $("#demo").onclick = () => { tocar("pingou-assinatura"); entrar({ demo: true }); };
+  if (new URLSearchParams(location.search).has("demo")) entrar({ demo: true });
   $("#sair").onclick = () => { localStorage.removeItem(CONF); location.reload(); };
   try { const c = JSON.parse(localStorage.getItem(CONF) || "null"); if (c) entrar(c); } catch (e) {}
   $("#form-cobrar").venc.value = hoje();
@@ -138,7 +163,7 @@
     pagosVistos = pagos; lista = cobs.filter(c => c.status !== "DELETED"); desenhar();
   }
   async function atualizar() { if (!conf) return; try { const j = await central("situacao", {}); receber(j.cobrancas); } catch (e) {} }
-  setInterval(atualizar, 60000);
+  setInterval(() => { atualizar(); carregarMens(); }, 60000);
 
   function desenhar() {
     const mes = hoje().slice(0, 7);
@@ -164,7 +189,7 @@
     const b = $("#cobrar"); b.disabled = true; b.textContent = "Gerando...";
     try {
       const j = await central("cobrar", { contrato: "c" + Date.now().toString(36), mes: f.venc.value.slice(0, 7), valor, vencimento: f.venc.value, descricao: f.desc.value.trim(), multa: 2, juros: 1,
-        inquilino: { nome: f.nome.value.trim(), cpf: f.cpf.value, tel: f.tel.value }, repasse: f.pix.value.trim() && num(f.vrep.value) > 0 ? { pix: f.pix.value.trim(), valor: num(f.vrep.value) } : null });
+        inquilino: { nome: f.nome.value.trim(), cpf: f.cpf.value, tel: f.tel.value }, repasse: f.walletId.value.trim() && num(f.vrep.value) > 0 ? { walletId: f.walletId.value.trim(), valor: num(f.vrep.value) } : null });
       tocar("toque"); f.reset(); f.venc.value = hoje(); await atualizar(); if (conf.demo) receber(DEMO.dados); mostrar(j.cobranca);
     } catch (e) { toast("Não gerou: " + e.message); }
     finally { b.disabled = false; b.textContent = "Gerar cobrança"; }
@@ -186,6 +211,51 @@
     if ($("#m-zap")) $("#m-zap").onclick = () => zap(c);
     $("#m-fechar").onclick = () => $("#modal").hidden = true;
   }
+  // ---------- mensalidades automáticas ----------
+  let mens = [];
+  const ymHoje = () => hoje().slice(0, 7);
+  const ymMais = (ym, n) => { const [y, m] = ym.split("-").map(Number), t = y * 12 + m - 1 + n; return Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0"); };
+  function proxima(m) {
+    if (!m.ativa) return "pausada";
+    let ym = ymHoje();
+    if (Number(hoje().slice(8)) > m.dia) ym = ymMais(ym, 1);
+    if (m.ultimo_mes && ym <= m.ultimo_mes) ym = ymMais(m.ultimo_mes, 1);
+    if (ym < m.inicio) ym = m.inicio;
+    if (m.fim && ym > m.fim) return "encerrada";
+    return String(m.dia).padStart(2, "0") + "/" + ym.slice(5) + "/" + ym.slice(0, 4);
+  }
+  async function carregarMens() { if (!conf) return; try { mens = (await central("mensalidades", {})).mensalidades || []; desenharMens(); } catch (e) {} }
+  function desenharMens() {
+    $("#lista-mens").innerHTML = mens.length ? mens.map(m => `<tr${m.ativa ? "" : ' style="opacity:.55"'}>
+      <td><b>${esc(m.cliente_nome)}</b><br><small>${esc(m.descricao || "")}${m.repasse_valor ? " · repasse " + brl(m.repasse_valor) : ""}</small></td>
+      <td><b>${brl(m.valor)}</b><br><small>por mês</small></td><td>todo dia ${m.dia}</td><td>${proxima(m)}</td>
+      <td><div class="acoes"><button class="btn btn-claro btn-p" data-mens="${esc(m.id)}" data-ativa="${m.ativa ? "" : "1"}">${m.ativa ? "Pausar" : "Reativar"}</button></div></td></tr>`).join("")
+      : `<tr><td colspan="5" class="vazio">Nenhuma mensalidade ainda. Cadastre a primeira acima e o robô cuida do resto.</td></tr>`;
+  }
+  $("#form-mens").inicio.value = ymHoje();
+  $("#mens-salvar").onclick = async () => {
+    const f = $("#form-mens"); if (!f.reportValidity()) return;
+    const valor = num(f.valor.value), dia = Number(f.dia.value);
+    if (valor < 5) return toast("O valor mínimo é R$ 5,00.");
+    let inicio = f.inicio.value;
+    if (inicio === ymHoje() && Number(hoje().slice(8)) > dia) { inicio = ymMais(inicio, 1); toast("O dia " + dia + " já passou este mês: a primeira cobrança será no mês que vem."); }
+    const b = $("#mens-salvar"); b.disabled = true; b.textContent = "Ativando...";
+    try {
+      const j = await central("mensalidade_salvar", { nome: f.nome.value.trim(), cpf: f.cpf.value, tel: f.tel.value, valor, dia, inicio, fim: f.fim.value || null, descricao: f.desc.value.trim(),
+        repasse: f.walletId.value.trim() && num(f.vrep.value) > 0 ? { walletId: f.walletId.value.trim(), valor: num(f.vrep.value) } : null });
+      tocar("toque"); f.reset(); f.inicio.value = ymHoje();
+      toast(j.gerada_agora ? "Mensalidade ativada. A primeira cobrança já foi gerada." : j.aviso ? "Mensalidade ativada, mas a primeira cobrança não saiu: " + j.aviso : "Mensalidade ativada. O robô gera a cobrança 7 dias antes do vencimento.");
+      await carregarMens(); await atualizar();
+    } catch (e) { toast("Não ativou: " + e.message); }
+    finally { b.disabled = false; b.textContent = "Ativar mensalidade"; }
+  };
+  $("#lista-mens").onclick = async e => {
+    const b = e.target.closest("button[data-mens]"); if (!b) return;
+    const ativa = Boolean(b.dataset.ativa);
+    if (!ativa && !confirm("Pausar esta mensalidade? O robô para de gerar as próximas cobranças.")) return;
+    try { await central("mensalidade_pausar", { id: b.dataset.mens, ativa }); toast(ativa ? "Mensalidade reativada." : "Mensalidade pausada."); await carregarMens(); } catch (err) { toast("Não mudou: " + err.message); }
+  };
+
   $("#modal").onclick = e => { if (e.target.id === "modal") $("#modal").hidden = true; };
   $("#lista").onclick = async e => {
     const b = e.target.closest("button"); if (!b) return;
