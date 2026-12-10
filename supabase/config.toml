@@ -2,3 +2,18 @@ project_id = "pingou"
 
 [functions.cobranca]
 verify_jwt = false
+
+[auth]
+site_url = "https://agenciacodel2027.github.io/pingou/painel/"
+additional_redirect_urls = ["https://agenciacodel2027.github.io/pingou/painel/", "https://agenciacodel2027.github.io/pingou/painel/agencia.html", "http://localhost:5510/painel/", "http://localhost:5510/painel/agencia.html"]
+# Só entra quem for convidado pela agência ou pelo responsável da empresa.
+enable_signup = false
+minimum_password_length = 10
+password_requirements = "lower_upper_letters_digits_symbols"
+
+[auth.mfa]
+max_enrolled_factors = 4
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="painel.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+<script src="auth.js?v=1"></script>
 <style>.nm{display:inline-block;line-height:1}.pg{display:block;font-family:Inter,Arial,sans-serif;font-style:normal;font-weight:700;font-size:.3em;letter-spacing:.2em;text-transform:uppercase;opacity:1;margin-top:.3em;line-height:1}</style>
 </head>
 <body>
@@ -29,15 +31,18 @@
       <div class="login-ilustra" aria-hidden="true"><div class="mini-card"><small>Exemplo · recebido neste mês</small><b>R$ 8.460,00</b><span>● Pagamento confirmado</span></div><div class="mini-card mini-card-amarela"><small>Exemplo · próximas mensalidades</small><b>10 cobranças</b><span>Regra programada</span></div></div>
     </section>
     <div class="entrar">
-      <div class="login-heading"><span class="login-bolinha">→</span><div><h2>Acesse sua conta</h2><p class="sub">Entre com os dados recebidos da equipe Pingou.</p></div></div>
+      <div class="login-heading"><span class="login-bolinha">→</span><div><h2>Acesse sua conta</h2><p class="sub">Entre com o e-mail e a senha que você criou pelo convite da Pingou.</p></div></div>
+      <div id="auth-caixa"><p class="sub">Carregando o login seguro...</p></div>
+      <div class="linha-b" style="margin-top:6px"><button class="btn btn-claro" type="button" id="demo">Conhecer o painel</button></div>
+      <details class="config-extra" style="margin-top:14px"><summary>Entrar com código e chave <span>Acesso antigo, até sua empresa receber o convite</span></summary>
       <form id="form-entrar" class="campos">
         <label>Código da empresa<input name="esc" placeholder="ex.: lojadaana" required autocapitalize="off" autocomplete="username"></label>
         <label>Chave de acesso<input name="chave" type="password" required autocomplete="current-password"></label>
         <details class="config-extra"><summary>Configuração avançada <span>Só se a equipe Pingou pedir</span></summary><div class="campos"><label class="todo">Endereço da central<input name="url" placeholder="https://....supabase.co/functions/v1/cobranca"></label></div></details>
-        <div class="linha-b"><button class="btn btn-ouro" type="submit">Entrar com segurança <span aria-hidden="true">→</span></button><button class="btn btn-claro" type="button" id="demo">Conhecer o painel</button></div>
+        <div class="linha-b"><button class="btn btn-ouro" type="submit">Entrar com código e chave</button></div>
         <p class="sub erro" id="erro-entrar" role="alert"></p>
-      </form>
-      <p class="login-privacidade">🔒 A chave fica nesta sessão e é enviada somente à central Pingou configurada pela sua empresa.</p>
+      </form></details>
+      <p class="login-privacidade">🔒 Sua senha não fica salva no aparelho. Por segurança, saímos sozinhos depois de 30 minutos sem uso.</p>
     </div>
   </div>
   <div class="offline-local" id="login-rascunhos" hidden><div><b>Sem conexão no aparelho</b><p>Os dados financeiros não podem ser consultados agora. Rascunhos ficam neste dispositivo, separados por empresa, sem nome, documento, telefone ou descrição livre.</p></div><ul id="lista-rascunhos-login"></ul></div>
@@ -236,6 +241,7 @@
   };
   async function central(rota, corpo) {
     if (conf.demo) return DEMO.chamar(rota, corpo);
+    if (conf.sessao) return await PingouAuth.chamar(rota, corpo);
     const r = await fetch(conf.url.replace(/\/+$/, "") + "/" + rota, { method: "POST", headers: { "Content-Type": "application/json", "x-escritorio": conf.esc, "x-chave": conf.chave }, body: JSON.stringify(corpo || {}) });
     const j = await r.json().catch(() => ({ ok: false, erro: "a central respondeu " + r.status }));
     if (!j.ok) throw new Error(j.erro || "a central recusou");
@@ -247,7 +253,7 @@
     conf = c;
     try {
       const j = await central("situacao", {});
-      if (!c.demo) sessionStorage.setItem(CONF, JSON.stringify(c));
+      if (!c.demo && !c.sessao) sessionStorage.setItem(CONF, JSON.stringify(c));
       $("#tela-entrar").hidden = true; $("#app-shell").hidden = false; $("#tela-painel").hidden = false; $("#sair").hidden = false; $("#aviso-demo").hidden = !c.demo;
       $("#ola").textContent = "Olá, " + j.nome + "!"; $("#quem").textContent = j.nome;
       navegar("resumo"); receber(j.cobrancas); carregarMens(); desenharRascunhos(); statusAutomacoes(); situacaoConta();
@@ -276,7 +282,8 @@
   $("#form-entrar").onsubmit = e => { e.preventDefault(); const f = e.target; entrar({ url: f.url.value.trim() || CENTRAL_PADRAO, esc: f.esc.value.trim().toLowerCase(), chave: f.chave.value.trim() }); };
   $("#demo").onclick = () => { tocar("pingou-assinatura"); entrar({ demo: true }); };
   if (new URLSearchParams(location.search).has("demo")) entrar({ demo: true });
-  $("#sair").onclick = () => { sessionStorage.removeItem(CONF); location.reload(); };
+  $("#sair").onclick = () => { sessionStorage.removeItem(CONF); if (conf && conf.sessao) PingouAuth.sair(); else location.reload(); };
+  PingouAuth.iniciar({ area: "cliente", central: CENTRAL_PADRAO, caixa: $("#auth-caixa"), aoEntrar: async perfil => { await entrar({ sessao: true, url: CENTRAL_PADRAO, esc: perfil.empresa?.codigo || "", perfil }); if (conf) $("#quem").textContent = (perfil.nome || perfil.email) + " · " + (perfil.empresa?.nome || ""); } });
   localStorage.removeItem("pingou_painel");
   try { const c = JSON.parse(sessionStorage.getItem(CONF) || "null"); if (c) entrar(c); } catch (e) {}
   $("#form-cobrar").venc.value = hoje();

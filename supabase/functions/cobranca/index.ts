@@ -68,12 +68,59 @@ async function byCode(code: string) {
   const rows = await db(`pingou_escritorios?codigo=eq.${encodeURIComponent(code)}&select=*`);
   return rows?.[0] || null;
 }
+// ---------- Login (Supabase Auth): sessão, papéis e duas etapas ----------
+const PAPEIS_AGENCIA = ["dono", "financeiro", "atendimento"];
+const PAPEIS_CLIENTE = ["cliente_dono", "cliente_operador"];
+function jwtPayload(token: string) {
+  try { const p = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(p + "===".slice((p.length + 3) % 4))); } catch { return {}; }
+}
+// Confere o token no servidor de autenticação (assinatura e validade) e junta o papel do usuário.
+async function sessionUser(req: Request) {
+  const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!token || token.split(".").length !== 3) return null;
+  const res = await fetch(`${supabaseUrl()}/auth/v1/user`, { headers: { apikey: serviceKey(), Authorization: `Bearer ${token}` } });
+  if (!res.ok) return null;
+  const user = await res.json();
+  const rows = await db(`pingou_usuarios?user_id=eq.${encodeURIComponent(user.id)}&select=*`);
+  const perfil = rows?.[0];
+  if (!perfil?.ativo) return null;
+  return { id: user.id as string, email: user.email as string, nome: perfil.nome as string, papel: perfil.papel as string, escritorio_id: perfil.escritorio_id as string | null, aal: jwtPayload(token).aal || "aal1" };
+}
+async function existeDono() {
+  const rows = await db("pingou_usuarios?papel=eq.dono&ativo=eq.true&select=user_id&limit=1");
+  return Boolean(rows?.length);
+}
+async function audit(req: Request, quem: any, acao: string, detalhe: Record<string, unknown> = {}, escritorioId: string | null = null) {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("cf-connecting-ip") || "";
+  await db("pingou_auditoria", { method: "POST", body: JSON.stringify({ user_id: quem?.id || null, email: quem?.email || (quem?.legado ? "senha-da-agencia" : null), papel: quem?.papel || null, escritorio_id: escritorioId ?? quem?.escritorio_id ?? null, acao, detalhe, ip }) }).catch(() => {});
+}
+async function inviteUser(email: string, nome: string) {
+  const redirect = env("PAINEL_URL") || "https://agenciacodel2027.github.io/pingou/painel/";
+  const res = await fetch(`${supabaseUrl()}/auth/v1/invite?redirect_to=${encodeURIComponent(redirect)}`, {
+    method: "POST", headers: { apikey: serviceKey(), Authorization: `Bearer ${serviceKey()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, data: { nome } }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(/already|registered|exists/i.test(JSON.stringify(body)) ? "Este e-mail já tem cadastro na Pingou." : "Não foi possível enviar o convite agora.");
+  return body.id || body.user?.id;
+}
+
 async function authorizedClient(req: Request) {
+  // 1) Login com e-mail e senha de um usuário da empresa
+  const quem = await sessionUser(req);
+  if (quem && PAPEIS_CLIENTE.includes(quem.papel) && quem.escritorio_id) {
+    const rows = await db(`pingou_escritorios?id=eq.${quem.escritorio_id}&select=*`);
+    return rows?.[0]?.ativo ? { ...rows[0], _quem: quem } : null;
+  }
+  // 2) Código + chave (modo antigo): só vale enquanto a empresa ainda não tem usuários com login.
   const code = (req.headers.get("x-escritorio") || "").trim().toLowerCase();
   const key = req.headers.get("x-chave") || "";
   if (!/^[a-z0-9-]{2,48}$/.test(code) || key.length < 24) return null;
   const account = await byCode(code);
-  return account?.ativo && account.chave_hash === await sha256(key) ? account : null;
+  if (!(account?.ativo && account.chave_hash === await sha256(key))) return null;
+  const users = await db(`pingou_usuarios?escritorio_id=eq.${account.id}&ativo=eq.true&select=user_id&limit=1`);
+  if (users?.length) return null;
+  return { ...account, _quem: { legado: true, papel: "cliente_dono", escritorio_id: account.id } };
 }
 function bodyObject(value: unknown) { return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, any> : {}; }
 function cleanPayment(row: any) {
@@ -135,6 +182,11 @@ async function accountDocuments(account: any) {
     aprovada: status?.general === "APPROVED",
     documentos: pendentes,
   };
+}
+
+async function listUsers(escritorioId: string | null) {
+  const filtro = escritorioId ? `escritorio_id=eq.${escritorioId}` : "escritorio_id=is.null";
+  return await db(`pingou_usuarios?${filtro}&select=email,nome,papel,ativo,created_at&order=created_at.asc`) || [];
 }
 
 // Visão da agência: conexão com a conta principal Asaas e situação cadastral de cada cliente.
@@ -373,23 +425,99 @@ async function route(req: Request) {
     return json(await runRobots());
   }
   const input = bodyObject(await req.json().catch(() => ({})));
-  if (["resumo", "escritorio", "robo_agora", "sandbox_documentos", "contas_asaas"].includes(routeName)) {
-    if (!env("ADMIN_SENHA") || req.headers.get("x-admin") !== env("ADMIN_SENHA")) return json({ ok: false, erro: "Acesso não autorizado." }, 401);
-    if (routeName === "contas_asaas") return json({ ok: true, ...(await asaasOverview()) });
-    if (routeName === "sandbox_documentos") return json({ ok: true, ...(await sandboxSendDocuments(input.id)) });
-    if (routeName === "resumo") return json(await agencySummary());
-    if (routeName === "robo_agora") return json(await runRobots());
-    return json(await createOffice(input), 201);
+  // Quem está logado (qualquer painel): perfil e se falta a segunda etapa.
+  if (routeName === "eu") {
+    const quem = await sessionUser(req);
+    if (!quem) return json({ ok: false, erro: "Sessão inválida. Entre de novo." }, 401);
+    let empresa = null;
+    if (quem.escritorio_id) { const r = await db(`pingou_escritorios?id=eq.${quem.escritorio_id}&select=codigo,nome`); empresa = r?.[0] || null; }
+    return json({ ok: true, usuario: { email: quem.email, nome: quem.nome, papel: quem.papel, empresa, duas_etapas: quem.aal === "aal2", exige_duas_etapas: PAPEIS_AGENCIA.includes(quem.papel) } });
   }
+
+  const ROTAS_AGENCIA: Record<string, string[]> = {
+    resumo: PAPEIS_AGENCIA, contas_asaas: PAPEIS_AGENCIA, auditoria: ["dono"], usuarios_agencia: ["dono"],
+    escritorio: ["dono"], robo_agora: ["dono", "financeiro"], sandbox_documentos: ["dono"], convidar: ["dono"], usuario_ativo: ["dono"],
+  };
+  if (routeName === "primeiro_dono" || ROTAS_AGENCIA[routeName]) {
+    // Senha única da agência: só serve para cadastrar o primeiro dono. Depois disso, só login com e-mail, senha e duas etapas.
+    const legadoOk = Boolean(env("ADMIN_SENHA")) && req.headers.get("x-admin") === env("ADMIN_SENHA") && !(await existeDono());
+    let quem: any = null;
+    if (legadoOk) quem = { legado: true, papel: "dono" };
+    else {
+      quem = await sessionUser(req);
+      if (!quem || !PAPEIS_AGENCIA.includes(quem.papel)) return json({ ok: false, erro: "Acesso não autorizado." }, 401);
+      if (quem.aal !== "aal2") return json({ ok: false, erro: "Confirme a verificação em duas etapas para continuar.", precisa_duas_etapas: true }, 401);
+    }
+    if (routeName === "primeiro_dono") {
+      if (!quem.legado) return json({ ok: false, erro: "O dono já está cadastrado." }, 400);
+      const email = String(input.email || "").trim().toLowerCase(), nome = String(input.nome || "").trim();
+      if (!email.includes("@")) throw new Error("Informe um e-mail válido.");
+      const id = await inviteUser(email, nome);
+      await db("pingou_usuarios", { method: "POST", body: JSON.stringify({ user_id: id, email, nome, papel: "dono" }) });
+      await audit(req, quem, "primeiro_dono_convidado", { email });
+      return json({ ok: true, convite_enviado_para: email });
+    }
+    if (!ROTAS_AGENCIA[routeName].includes(quem.papel)) return json({ ok: false, erro: "Seu perfil não tem permissão para isso." }, 403);
+    if (routeName === "contas_asaas") return json({ ok: true, ...(await asaasOverview()) });
+    if (routeName === "sandbox_documentos") { await audit(req, quem, "sandbox_documentos", { empresa: input.id }); return json({ ok: true, ...(await sandboxSendDocuments(input.id)) }); }
+    if (routeName === "resumo") return json(await agencySummary());
+    if (routeName === "robo_agora") { await audit(req, quem, "robos_rodados"); return json(await runRobots()); }
+    if (routeName === "auditoria") return json({ ok: true, registros: await db("pingou_auditoria?select=quando,email,papel,acao,detalhe,ip,escritorio_id&order=quando.desc&limit=200") });
+    if (routeName === "usuarios_agencia") return json({ ok: true, usuarios: await listUsers(null) });
+    if (routeName === "convidar") {
+      const email = String(input.email || "").trim().toLowerCase(), nome = String(input.nome || "").trim(), papel = String(input.papel || "");
+      if (!email.includes("@") || ![...PAPEIS_AGENCIA, ...PAPEIS_CLIENTE].includes(papel)) throw new Error("Confira e-mail e perfil.");
+      let escritorioId = null;
+      if (PAPEIS_CLIENTE.includes(papel)) { const emp = await byCode(String(input.empresa || "").trim().toLowerCase()); if (!emp) throw new Error("Empresa não encontrada."); escritorioId = emp.id; }
+      const id = await inviteUser(email, nome);
+      await db("pingou_usuarios", { method: "POST", body: JSON.stringify({ user_id: id, email, nome, papel, escritorio_id: escritorioId }) });
+      await audit(req, quem, "usuario_convidado", { email, papel }, escritorioId);
+      return json({ ok: true, convite_enviado_para: email });
+    }
+    if (routeName === "usuario_ativo") {
+      const alvo = String(input.email || "").trim().toLowerCase();
+      if (alvo === quem.email) throw new Error("Você não pode desativar o próprio acesso.");
+      const rows = await db(`pingou_usuarios?email=eq.${encodeURIComponent(alvo)}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ ativo: Boolean(input.ativo) }) });
+      if (!rows?.length) throw new Error("Usuário não encontrado.");
+      await audit(req, quem, input.ativo ? "usuario_reativado" : "usuario_desativado", { email: alvo }, rows[0].escritorio_id);
+      return json({ ok: true });
+    }
+    const criado = await createOffice(input);
+    await audit(req, quem, "empresa_criada", { empresa: criado.escritorio });
+    return json(criado, 201);
+  }
+
   const account = await authorizedClient(req);
-  if (!account) return json({ ok: false, erro: "Código ou chave inválidos." }, 401);
+  if (!account) return json({ ok: false, erro: "Sessão inválida ou sem permissão. Entre de novo." }, 401);
+  const quemCli = account._quem;
+  const soDono = ["cancelar", "mensalidade_pausar", "usuarios", "convidar_usuario", "usuario_ativo_empresa"];
+  if (soDono.includes(routeName) && quemCli.papel !== "cliente_dono") return json({ ok: false, erro: "Só o responsável pela empresa pode fazer isso." }, 403);
+  if (routeName === "usuarios") return json({ ok: true, usuarios: await listUsers(account.id) });
+  if (routeName === "convidar_usuario") {
+    const email = String(input.email || "").trim().toLowerCase(), nome = String(input.nome || "").trim();
+    const papel = input.papel === "cliente_dono" ? "cliente_dono" : "cliente_operador";
+    if (!email.includes("@")) throw new Error("Informe um e-mail válido.");
+    const id = await inviteUser(email, nome);
+    await db("pingou_usuarios", { method: "POST", body: JSON.stringify({ user_id: id, email, nome, papel, escritorio_id: account.id }) });
+    await audit(req, quemCli, "usuario_convidado", { email, papel }, account.id);
+    return json({ ok: true, convite_enviado_para: email });
+  }
+  if (routeName === "usuario_ativo_empresa") {
+    const alvo = String(input.email || "").trim().toLowerCase();
+    if (alvo === quemCli.email) throw new Error("Você não pode desativar o próprio acesso.");
+    const rows = await db(`pingou_usuarios?email=eq.${encodeURIComponent(alvo)}&escritorio_id=eq.${account.id}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ ativo: Boolean(input.ativo) }) });
+    if (!rows?.length) throw new Error("Usuário não encontrado.");
+    await audit(req, quemCli, input.ativo ? "usuario_reativado" : "usuario_desativado", { email: alvo }, account.id);
+    return json({ ok: true });
+  }
+  if (routeName === "cobrar") { const c = await createCharge(account, input); await audit(req, quemCli, "cobranca_criada", { id: c.id, valor: c.valor }, account.id); return json({ ok: true, cobranca: c }, 201); }
+  if (routeName === "cancelar") await audit(req, quemCli, "cobranca_cancelada", { id: input.id }, account.id);
   if (routeName === "situacao") return json({ ok: true, nome: account.nome, cobrancas: await listPayments(account) });
   if (routeName === "status_automacoes") {
     const rows = await db("pingou_robo_execucoes?select=rodou_em&order=rodou_em.desc&limit=1");
     return json({ ok: true, ultima_execucao: rows?.[0] || null, horarios: ["07:00", "14:00"], fuso: "America/Sao_Paulo", inteligencia_artificial: false });
   }
   if (routeName === "documentos") return json({ ok: true, ...(await accountDocuments(account)) });
-  if (routeName === "cobrar") return json({ ok: true, cobranca: await createCharge(account, input) }, 201);
   if (routeName === "mensalidades") return json({ ok: true, mensalidades: await listSubscriptions(account) });
   if (routeName === "mensalidade_salvar") return json({ ok: true, ...(await saveSubscription(account, input)) }, 201);
   if (routeName === "mensalidade_pausar") {

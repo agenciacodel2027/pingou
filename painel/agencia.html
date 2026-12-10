@@ -10,24 +10,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="painel.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+<script src="auth.js?v=1"></script>
 <style>.nm{display:inline-block;line-height:1}.pg{display:block;font-family:Figtree,system-ui,sans-serif;font-style:normal;font-weight:700;font-size:.3em;letter-spacing:.34em;text-transform:uppercase;opacity:.78;margin-top:.3em;line-height:1}</style>
 </head>
 <body>
 <header class="topo">
   <a class="marca" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="20" fill="#FFFFFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#1F3BFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#FFD43B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm">pingou<i class="pg">pagamentos</i></span><small>agência</small></a>
-  <div class="dir"><button class="btn btn-claro btn-p" id="sair" hidden>Sair</button></div>
+  <div class="dir"><small id="quem-agencia" style="color:#fff;opacity:.8;margin-right:10px"></small><button class="btn btn-claro btn-p" id="sair" hidden>Sair</button></div>
 </header>
 
 <main id="tela-entrar">
   <div class="entrar">
     <h1>Painel da agência</h1>
     <p class="sub">Clientes da Pingou, quanto cada um movimenta e quanto a agência ganha. Só para a equipe.</p>
-    <form id="form-entrar" class="campos">
-      <label>Endereço da central<input name="url" value="https://isvsjccvhjbqobswcrhs.supabase.co/functions/v1/cobranca" required></label>
-      <label>Senha da agência<input name="senha" type="password" required autocomplete="current-password"></label>
-      <div class="linha-b"><button class="btn btn-ouro" type="submit">Entrar</button><button class="btn btn-claro" type="button" id="demo">Ver demonstração</button></div>
-      <p class="sub" id="erro" style="color:var(--atraso);margin:0"></p>
-    </form>
+    <div id="auth-caixa"><p class="sub">Carregando o login seguro...</p></div>
+    <div class="linha-b" style="margin-top:6px"><button class="btn btn-claro" type="button" id="demo">Ver demonstração</button></div>
+    <details class="config-extra" style="margin-top:14px"><summary>Primeiro acesso da agência <span>Só uma vez, para cadastrar o dono</span></summary>
+      <form id="form-primeiro" class="campos">
+        <p class="sub">Use a senha da agência (arquivo de segredos) para convidar o dono. Depois disso essa senha para de funcionar e todo acesso passa a ser com e-mail, senha e verificação em duas etapas.</p>
+        <label>Senha da agência<input name="senha" type="password" required autocomplete="off"></label>
+        <label>Nome do dono<input name="nome" required></label>
+        <label>E-mail do dono<input name="email" type="email" required></label>
+        <div class="linha-b"><button class="btn btn-ouro" type="submit">Enviar convite</button></div>
+        <p class="sub" id="erro" style="margin:0"></p>
+      </form>
+    </details>
   </div>
 </main>
 
@@ -77,6 +85,25 @@
     <div class="linha-b"><button class="btn btn-ouro" id="abrir">Abrir a conta do cliente</button></div>
     <div id="resultado"></div>
   </div>
+  <div class="bloco" id="bloco-acessos">
+    <h2>🔐 Acessos e segurança</h2>
+    <p class="sub">Cada pessoa entra com o próprio e-mail e senha. A equipe da agência usa também a verificação em duas etapas. O convite chega por e-mail e a pessoa cria a senha.</p>
+    <form id="form-convite" class="campos">
+      <label class="largo">Nome<input name="nome" required></label>
+      <label class="largo">E-mail<input name="email" type="email" required></label>
+      <label>Perfil<select name="papel" required>
+        <optgroup label="Equipe da agência"><option value="atendimento">Atendimento (consulta)</option><option value="financeiro">Financeiro</option><option value="dono">Dono (acesso total)</option></optgroup>
+        <optgroup label="Empresa cliente"><option value="cliente_dono">Responsável da empresa</option><option value="cliente_operador">Operador da empresa</option></optgroup>
+      </select></label>
+      <label data-empresa hidden>Empresa (código)<select name="empresa"></select></label>
+      <div class="linha-b"><button class="btn btn-ouro" type="submit">Enviar convite</button></div>
+    </form>
+    <h3 style="margin:18px 0 6px">Equipe da agência</h3>
+    <table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th></th></tr></thead><tbody id="equipe"><tr><td colspan="5">Só o dono vê esta lista.</td></tr></tbody></table>
+    <h3 style="margin:18px 0 6px">Registro de ações</h3>
+    <p class="sub">Quem fez o quê e quando. Não dá para apagar.</p>
+    <div style="max-height:320px;overflow:auto"><table><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody id="auditoria"><tr><td colspan="4">Só o dono vê o registro.</td></tr></tbody></table></div>
+  </div>
 </main>
 <div class="toast" id="toast"></div>
 
@@ -96,20 +123,56 @@
     robos: [{ rodou_em: new Date(Date.now() - 3 * 3600000).toISOString(), geradas: 12, conferidas: 87, corrigidas: 2, erros: 0 }, { rodou_em: new Date(Date.now() - 10 * 3600000).toISOString(), geradas: 31, conferidas: 74, corrigidas: 0, erros: 0 }] };
   async function central(rota, corpo) {
     if (conf.demo) { if (rota === "resumo") return DEMO; if (rota === "robo_agora") return { ok: true, geradas: 0, conferidas: 87, corrigidas: 0, erros: [] }; throw new Error("na demonstração não abre conta de verdade"); }
-    const r = await fetch(conf.url.replace(/\/+$/, "") + "/" + rota, { method: "POST", headers: { "Content-Type": "application/json", "x-admin": conf.senha }, body: JSON.stringify(corpo || {}) });
-    const j = await r.json().catch(() => ({ ok: false, erro: "a central respondeu " + r.status }));
-    if (!j.ok) throw new Error(j.erro || "a central recusou"); return j;
+    return await PingouAuth.chamar(rota, corpo);
   }
   async function entrar(c) {
     conf = c;
     try { const j = await central("resumo"); $("#tela-entrar").hidden = true; $("#tela").hidden = false; $("#sair").hidden = false; $("#aviso-demo").hidden = !c.demo; desenhar(j); }
     catch (e) { conf = null; $("#erro").textContent = "Não entrou: " + e.message; }
   }
-  // a senha da agência fica só na memória desta aba (não é guardada no aparelho)
-  $("#form-entrar").onsubmit = e => { e.preventDefault(); entrar({ url: e.target.url.value.trim(), senha: e.target.senha.value }); };
+  const CENTRAL = "https://isvsjccvhjbqobswcrhs.supabase.co/functions/v1/cobranca";
   $("#demo").onclick = () => entrar({ demo: true });
-  $("#sair").onclick = () => location.reload();
+  $("#sair").onclick = () => conf && conf.demo ? location.reload() : PingouAuth.sair();
+  PingouAuth.iniciar({ area: "agencia", central: CENTRAL, caixa: $("#auth-caixa"), aoEntrar: async perfil => { await entrar({ url: CENTRAL, perfil }); if (conf) $("#quem-agencia").textContent = perfil.nome || perfil.email; } });
+  // Primeiro acesso: a senha da agência só convida o dono (a central recusa depois que ele existe).
+  $("#form-primeiro").onsubmit = async e => {
+    e.preventDefault(); const f = e.target, b = f.querySelector("button"); b.disabled = true;
+    try {
+      const r = await fetch(CENTRAL + "/primeiro_dono", { method: "POST", headers: { "Content-Type": "application/json", "x-admin": f.senha.value }, body: JSON.stringify({ nome: f.nome.value.trim(), email: f.email.value.trim() }) });
+      const j = await r.json().catch(() => ({}));
+      if (!j.ok) throw new Error(j.erro || "não autorizado");
+      f.reset(); $("#erro").textContent = "Convite enviado para " + j.convite_enviado_para + ". Abra o e-mail, clique no link e crie a senha.";
+    } catch (err) { $("#erro").textContent = "Não enviou: " + err.message; }
+    finally { b.disabled = false; }
+  };
+  // ---------- acessos e segurança ----------
+  const NOME_PAPEL = { dono: "Dono", financeiro: "Financeiro", atendimento: "Atendimento", cliente_dono: "Responsável da empresa", cliente_operador: "Operador da empresa" };
+  const NOME_ACAO = { primeiro_dono_convidado: "Convidou o primeiro dono", usuario_convidado: "Convidou uma pessoa", usuario_desativado: "Desativou um acesso", usuario_reativado: "Reativou um acesso", empresa_criada: "Abriu conta de cliente", robos_rodados: "Rodou os robôs", cobranca_criada: "Criou cobrança", cobranca_cancelada: "Cancelou cobrança", sandbox_documentos: "Enviou documentos de teste" };
+  async function acessos(j) {
+    const sel = $("#form-convite").empresa;
+    sel.innerHTML = j.escritorios.map(e => `<option value="${esc(e.id)}">${esc(e.nome)} (${esc(e.id)})</option>`).join("");
+    if (conf.demo || conf.perfil?.papel !== "dono") { $("#bloco-acessos").hidden = conf.perfil && conf.perfil.papel !== "dono"; return; }
+    try {
+      const u = await central("usuarios_agencia");
+      $("#equipe").innerHTML = u.usuarios.map(x => `<tr><td>${esc(x.nome)}</td><td>${esc(x.email)}</td><td>${esc(NOME_PAPEL[x.papel] || x.papel)}</td><td>${x.ativo ? "Ativo" : "Desativado"}</td><td>${x.email === conf.perfil.email ? "Você" : `<button class="btn btn-claro btn-p" data-ativo="${x.ativo ? 0 : 1}" data-email="${esc(x.email)}">${x.ativo ? "Desativar" : "Reativar"}</button>`}</td></tr>`).join("") || `<tr><td colspan="5">Ninguém ainda.</td></tr>`;
+      const a = await central("auditoria");
+      $("#auditoria").innerHTML = a.registros.map(r => `<tr><td>${new Date(r.quando).toLocaleString("pt-BR")}</td><td>${esc(r.email || "—")}</td><td>${esc(NOME_ACAO[r.acao] || r.acao)}</td><td><small>${esc(Object.entries(r.detalhe || {}).map(([k, v]) => k + ": " + v).join(" · "))}</small></td></tr>`).join("") || `<tr><td colspan="4">Nada registrado ainda.</td></tr>`;
+    } catch (e) { toast("Acessos: " + e.message); }
+  }
+  $("#form-convite").papel.onchange = e => { $("[data-empresa]").hidden = !e.target.value.startsWith("cliente_"); };
+  $("#form-convite").onsubmit = async e => {
+    e.preventDefault(); const f = e.target, b = f.querySelector("button"); b.disabled = true;
+    try { const r = await central("convidar", { nome: f.nome.value.trim(), email: f.email.value.trim(), papel: f.papel.value, empresa: f.empresa.value }); toast("Convite enviado para " + r.convite_enviado_para); f.reset(); $("[data-empresa]").hidden = true; acessos(await central("resumo")); }
+    catch (err) { toast("Não enviou: " + err.message); } finally { b.disabled = false; }
+  };
+  $("#equipe").onclick = async e => {
+    const b = e.target.closest("[data-email]"); if (!b) return;
+    if (b.dataset.ativo === "0" && !confirm("Desativar o acesso de " + b.dataset.email + "?")) return;
+    try { await central("usuario_ativo", { email: b.dataset.email, ativo: b.dataset.ativo === "1" }); toast("Pronto."); acessos(await central("resumo")); } catch (err) { toast(err.message); }
+  };
+
   function desenhar(j) {
+    acessos(j);
     $("#mes-ref").textContent = "Mês de referência: " + new Date(mes + "-15").toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
     const doMes = j.ganhos.filter(g => g.mes === mes);
     $("#g-mes").textContent = brl(doMes.reduce((s, g) => s + Number(g.ganho || 0), 0));
@@ -164,7 +227,7 @@
     const b = $("#abrir"); b.disabled = true; b.textContent = "Abrindo...";
     try {
       const j = await central("escritorio", d);
-      $("#resultado").innerHTML = `<div class="aviso" style="margin-top:16px"><b>Conta aberta!</b> Passe ao cliente, por um canal seguro:<br>Endereço da central: <code>${esc(conf.url)}</code><br>Código: <b>${esc(j.escritorio)}</b><br>Chave: <b>${esc(j.chave_do_painel)}</b><br><small>A chave aparece só agora. Guarde antes de fechar esta tela.</small></div>`;
+      $("#resultado").innerHTML = `<div class="aviso" style="margin-top:16px"><b>Conta aberta!</b> Passe ao cliente, por um canal seguro:<br>Código: <b>${esc(j.escritorio)}</b><br>Chave: <b>${esc(j.chave_do_painel)}</b><br><small>A chave aparece só agora. Guarde antes de fechar esta tela.</small></div>`;
       f.reset(); entrar(conf);
     } catch (e) { toast("Não abriu: " + e.message); }
     finally { b.disabled = false; b.textContent = "Abrir a conta do cliente"; }
