@@ -137,6 +137,25 @@ async function accountDocuments(account: any) {
   };
 }
 
+// Visão da agência: conexão com a conta principal Asaas e situação cadastral de cada cliente.
+async function asaasOverview() {
+  const ambiente = env("ASAAS_AMBIENTE").toLowerCase() === "producao" ? "producao" : "sandbox";
+  const parentKey = env("ASAAS_CHAVE_AGENCIA");
+  let principal: any = { conectada: false, erro: "Chave da Asaas não configurada." };
+  if (parentKey) {
+    try {
+      const st = await asaas("/myAccount/status", parentKey);
+      principal = { conectada: true, geral: st.general, documentos: st.documentation, carteira: Boolean(env("ASAAS_CARTEIRA_AGENCIA")) };
+    } catch (e) { principal = { conectada: false, erro: e instanceof Error ? e.message : "Falha ao falar com a Asaas." }; }
+  }
+  const rows = await db("pingou_escritorios?select=*&order=created_at.asc") || [];
+  const empresas = await Promise.all(rows.map(async (row: any) => {
+    try { return { id: row.codigo, ...(await accountDocuments(row)) }; }
+    catch (e) { return { id: row.codigo, erro: e instanceof Error ? e.message : "Falha ao consultar." }; }
+  }));
+  return { ambiente, principal, empresas };
+}
+
 // Só no Sandbox: envia um arquivo de teste para cada documento pendente da subconta, para liberar o Split nos testes.
 async function sandboxSendDocuments(code: string) {
   if (env("ASAAS_AMBIENTE").toLowerCase() === "producao") throw new Error("Disponível só no Sandbox.");
@@ -354,8 +373,9 @@ async function route(req: Request) {
     return json(await runRobots());
   }
   const input = bodyObject(await req.json().catch(() => ({})));
-  if (["resumo", "escritorio", "robo_agora", "sandbox_documentos"].includes(routeName)) {
+  if (["resumo", "escritorio", "robo_agora", "sandbox_documentos", "contas_asaas"].includes(routeName)) {
     if (!env("ADMIN_SENHA") || req.headers.get("x-admin") !== env("ADMIN_SENHA")) return json({ ok: false, erro: "Acesso não autorizado." }, 401);
+    if (routeName === "contas_asaas") return json({ ok: true, ...(await asaasOverview()) });
     if (routeName === "sandbox_documentos") return json({ ok: true, ...(await sandboxSendDocuments(input.id)) });
     if (routeName === "resumo") return json(await agencySummary());
     if (routeName === "robo_agora") return json(await runRobots());

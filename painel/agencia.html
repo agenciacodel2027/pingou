@@ -42,6 +42,10 @@
     <div class="cartao"><span>Clientes ativos</span><b id="g-cli">0</b></div>
   </div>
   <div class="bloco">
+    <h2>🔌 Conexão com a Asaas</h2>
+    <div id="asaas-con"><p class="sub">Consultando a Asaas...</p></div>
+  </div>
+  <div class="bloco">
     <h2>🤖 Robôs</h2>
     <p class="sub">Rodam sozinhos todo dia às 7h e às 14h: geram as mensalidades e conferem na Asaas cada cobrança em aberto.</p>
     <div id="robos"></div>
@@ -49,7 +53,7 @@
   </div>
   <div class="bloco">
     <h2>Clientes</h2>
-    <table><thead><tr><th>Cliente</th><th>Tarifa</th><th>Mensalidades</th><th>Movimentado no mês</th><th>Ganho no mês</th><th>Ganho total</th></tr></thead><tbody id="clientes"></tbody></table>
+    <table><thead><tr><th>Cliente</th><th>Tarifa</th><th>Mensalidades</th><th>Movimentado no mês</th><th>Ganho no mês</th><th>Ganho total</th><th>Situação na Asaas</th></tr></thead><tbody id="clientes"></tbody></table>
   </div>
   <div class="bloco">
     <h2>Abrir conta de um cliente novo</h2>
@@ -114,14 +118,37 @@
     $("#g-cli").textContent = j.escritorios.filter(e => e.ativo).length;
     $("#clientes").innerHTML = j.escritorios.length ? j.escritorios.map(e => {
       const m = doMes.find(g => g.escritorio === e.id) || {}, tot = j.ganhos.filter(g => g.escritorio === e.id).reduce((s, g) => s + Number(g.ganho || 0), 0);
-      return `<tr><td><b>${esc(e.nome)}</b><br><small>${esc(e.id)}</small></td><td>${brl(e.tarifa)}</td><td>${Number(e.mensalidades || 0)}</td><td>${brl(m.movimentado)}</td><td><b>${brl(m.ganho)}</b><br><small>${m.pagas || 0} pagas</small></td><td>${brl(tot)}</td></tr>`;
-    }).join("") : `<tr><td colspan="6" class="vazio">Nenhum cliente ainda.</td></tr>`;
+      return `<tr><td><b>${esc(e.nome)}</b><br><small>${esc(e.id)}</small></td><td>${brl(e.tarifa)}</td><td>${Number(e.mensalidades || 0)}</td><td>${brl(m.movimentado)}</td><td><b>${brl(m.ganho)}</b><br><small>${m.pagas || 0} pagas</small></td><td>${brl(tot)}</td><td data-asaas="${esc(e.id)}"><small>Consultando...</small></td></tr>`;
+    }).join("") : `<tr><td colspan="7" class="vazio">Nenhum cliente ainda.</td></tr>`;
+    statusAsaas(j);
     const r = j.robos || [];
     const quando = t => new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
     const atraso = r.length ? (Date.now() - new Date(r[0].rodou_em)) / 3600000 : Infinity;
     $("#robos").innerHTML = (r.length ? `<div class="aviso" style="${atraso > 26 ? "" : "background:#E2F5EA;border-color:#A6DDBC"}">${atraso > 26 ? "⚠️ Os robôs não rodam há mais de um dia. Confira o agendamento no Supabase." : "✅ Robôs funcionando."} Última vez: <b>${quando(r[0].rodou_em)}</b></div>` : `<div class="aviso">Os robôs ainda não rodaram. Depois de ligar o agendamento, a primeira rodada aparece aqui.</div>`)
       + (r.length ? `<table><thead><tr><th>Quando</th><th>Mensalidades geradas</th><th>Cobranças conferidas</th><th>Corrigidas</th><th>Erros</th></tr></thead><tbody>${r.map(x => `<tr><td>${quando(x.rodou_em)}</td><td>${x.geradas}</td><td>${x.conferidas}</td><td>${x.corrigidas}</td><td${x.erros ? ' style="color:var(--atraso);font-weight:700"' : ""}>${x.erros}</td></tr>`).join("")}</tbody></table>` : "");
   }
+  // ---------- conexão Asaas e situação cadastral de cada cliente ----------
+  const SIT = { APPROVED: ["Aprovada", "#E2F5EA", "#176c48"], PENDING: ["Em análise", "#FFF4D6", "#7a5b00"], AWAITING_APPROVAL: ["Em análise", "#FFF4D6", "#7a5b00"], REJECTED: ["Recusada", "#FDE4E4", "#a12828"] };
+  const selo = st => { const [t, bg, cor] = SIT[st] || ["Pendente", "#FFF4D6", "#7a5b00"]; return `<span style="display:inline-block;padding:3px 9px;border-radius:99px;font-size:.75rem;font-weight:700;background:${bg};color:${cor}">${t}</span>`; };
+  async function statusAsaas(resumo) {
+    let j;
+    if (conf.demo) j = { ambiente: "sandbox", principal: { conectada: true, geral: "APPROVED", carteira: true }, empresas: resumo.escritorios.map((e, i) => ({ id: e.id, aprovada: i !== 1, situacao: { geral: i === 1 ? "PENDING" : "APPROVED" }, documentos: i === 1 ? [{ tipo: "IDENTIFICATION", status: "NOT_SENT", link: "#demo" }] : [] })) };
+    else { try { j = await central("contas_asaas"); } catch (e) { $("#asaas-con").innerHTML = `<div class="aviso">⚠️ Não consegui consultar a Asaas: ${esc(e.message)}</div>`; return; } }
+    const p = j.principal || {}, prod = j.ambiente === "producao";
+    $("#asaas-con").innerHTML = `<div class="aviso" style="${p.conectada ? "background:#E2F5EA;border-color:#A6DDBC" : ""}">${p.conectada ? "✅ Conectada" : "⚠️ Desconectada"} · Ambiente: <b>${prod ? "PRODUÇÃO (dinheiro real)" : "SANDBOX (teste, sem dinheiro real)"}</b>${p.conectada ? ` · Conta da agência: ${selo(p.geral)} · Carteira para receber a tarifa: <b>${p.carteira ? "configurada" : "faltando"}</b>` : ` · ${esc(p.erro || "")}`}</div>`
+      + (prod ? "" : `<p class="sub" style="margin-top:8px">Para cobrar de verdade: conta Asaas de produção aprovada, com subcontas e Split liberados pelo gerente, e a chave de produção no lugar da de teste.</p>`);
+    (j.empresas || []).forEach(emp => {
+      const td = document.querySelector(`[data-asaas="${CSS.escape(emp.id)}"]`); if (!td) return;
+      if (emp.erro) { td.innerHTML = `<small style="color:var(--atraso)">${esc(emp.erro)}</small>`; return; }
+      const pend = (emp.documentos || []).filter(d => d.status !== "APPROVED");
+      const link = pend.find(d => d.link)?.link;
+      td.innerHTML = selo(emp.aprovada ? "APPROVED" : emp.situacao?.geral)
+        + (emp.aprovada ? "" : `<br><small>${pend.length ? pend.length + " documento(s) pendente(s)" : "Aguardando a Asaas"}</small>`)
+        + (link ? `<br><button class="btn btn-claro btn-p" style="margin-top:6px" data-copiar="${esc(link)}">Copiar link de documentos</button>` : (!emp.aprovada && pend.length ? `<br><small>Link ainda não gerado pela Asaas</small>` : ""));
+    });
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-copiar]"); if (!b) return; navigator.clipboard.writeText(b.dataset.copiar).then(() => toast("Link copiado. Envie ao cliente pelo WhatsApp."), () => toast(b.dataset.copiar)); });
+
   $("#robo-agora").onclick = async () => {
     const b = $("#robo-agora"); b.disabled = true; b.textContent = "Rodando...";
     try { const j = await central("robo_agora"); toast(`Pronto: ${j.geradas} geradas, ${j.conferidas} conferidas, ${j.corrigidas} corrigidas${j.erros.length ? ", " + j.erros.length + " erro(s): " + j.erros[0].empresa + " · " + j.erros[0].erro : ""}.`); entrar(conf); }
