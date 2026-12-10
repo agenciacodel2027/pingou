@@ -184,6 +184,10 @@ async function accountDocuments(account: any) {
   };
 }
 
+async function configValor(chave: string, padrao: unknown) {
+  const rows = await db(`pingou_config?chave=eq.${encodeURIComponent(chave)}&select=valor`);
+  return rows?.length ? rows[0].valor : padrao;
+}
 async function listUsers(escritorioId: string | null) {
   const filtro = escritorioId ? `escritorio_id=eq.${escritorioId}` : "escritorio_id=is.null";
   return await db(`pingou_usuarios?${filtro}&select=email,nome,papel,ativo,created_at&order=created_at.asc`) || [];
@@ -425,6 +429,9 @@ async function route(req: Request) {
     return json(await runRobots());
   }
   const input = bodyObject(await req.json().catch(() => ({})));
+  // Configurações públicas (sem login): só o que a tela de entrada precisa saber.
+  if (routeName === "config_publica") return json({ ok: true, demonstracao: await configValor("demonstracao", true) });
+
   // Quem está logado (qualquer painel): perfil e se falta a segunda etapa.
   if (routeName === "eu") {
     const quem = await sessionUser(req);
@@ -436,7 +443,7 @@ async function route(req: Request) {
 
   const ROTAS_AGENCIA: Record<string, string[]> = {
     resumo: PAPEIS_AGENCIA, contas_asaas: PAPEIS_AGENCIA, auditoria: ["dono"], usuarios_agencia: ["dono"],
-    escritorio: ["dono"], robo_agora: ["dono", "financeiro"], sandbox_documentos: ["dono"], convidar: ["dono"], usuario_ativo: ["dono"],
+    escritorio: ["dono"], config: ["dono"], config_salvar: ["dono"], robo_agora: ["dono", "financeiro"], sandbox_documentos: ["dono"], convidar: ["dono"], usuario_ativo: ["dono"],
   };
   if (routeName === "primeiro_dono" || ROTAS_AGENCIA[routeName]) {
     // Senha única da agência: só serve para cadastrar o primeiro dono. Depois disso, só login com e-mail, senha e duas etapas.
@@ -459,6 +466,13 @@ async function route(req: Request) {
     }
     if (!ROTAS_AGENCIA[routeName].includes(quem.papel)) return json({ ok: false, erro: "Seu perfil não tem permissão para isso." }, 403);
     if (routeName === "contas_asaas") return json({ ok: true, ...(await asaasOverview()) });
+    if (routeName === "config") return json({ ok: true, demonstracao: await configValor("demonstracao", true) });
+    if (routeName === "config_salvar") {
+      const ligada = Boolean(input.demonstracao);
+      await db("pingou_config?on_conflict=chave", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ chave: "demonstracao", valor: ligada, atualizado_em: new Date().toISOString() }) });
+      await audit(req, quem, ligada ? "demonstracao_ligada" : "demonstracao_desligada");
+      return json({ ok: true, demonstracao: ligada });
+    }
     if (routeName === "sandbox_documentos") { await audit(req, quem, "sandbox_documentos", { empresa: input.id }); return json({ ok: true, ...(await sandboxSendDocuments(input.id)) }); }
     if (routeName === "resumo") return json(await agencySummary());
     if (routeName === "robo_agora") { await audit(req, quem, "robos_rodados"); return json(await runRobots()); }

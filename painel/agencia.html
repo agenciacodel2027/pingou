@@ -5,25 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pingou Pagamentos · painel da agência</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0D1440">
-<link rel="icon" href="../marca/simbolo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0E4F4C">
+<link rel="icon" href="../simbolo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="painel.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
 <script src="auth.js?v=1"></script>
-<style>.nm{display:inline-block;line-height:1}.pg{display:block;font-family:Figtree,system-ui,sans-serif;font-style:normal;font-weight:700;font-size:.3em;letter-spacing:.34em;text-transform:uppercase;opacity:.78;margin-top:.3em;line-height:1}</style>
+<style>.nm{display:inline-block;line-height:1}.pg{display:block;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-style:normal;font-weight:700;font-size:.3em;letter-spacing:.34em;text-transform:uppercase;opacity:.78;margin-top:.3em;line-height:1}</style>
 </head>
 <body>
 <header class="topo">
-  <a class="marca" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="20" fill="#FFFFFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#1F3BFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#FFD43B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm">pingou<i class="pg">pagamentos</i></span><small>agência</small></a>
+  <a class="marca logo-pingou" href="#" aria-label="Pingou Gestão de Pagamentos, painel da agência"><img src="../simbolo.svg" alt="" width="40" height="40"><span><b>p<span class="i">i</span>ngou</b><small>Gestão de Pagamentos</small></span><em class="selo-ag">Agência</em></a>
   <div class="dir"><small id="quem-agencia" style="color:#fff;opacity:.8;margin-right:10px"></small><button class="btn btn-claro btn-p" id="sair" hidden>Sair</button></div>
 </header>
 
 <main id="tela-entrar">
   <div class="entrar">
     <h1>Painel da agência</h1>
-    <p class="sub">Clientes da Pingou, quanto cada um movimenta e quanto a agência ganha. Só para a equipe.</p>
+    <p class="sub">Área da equipe Pingou. Entre com seu e-mail e sua senha.</p>
     <div id="auth-caixa"><p class="sub">Carregando o login seguro...</p></div>
     <div class="linha-b" style="margin-top:6px"><button class="btn btn-claro" type="button" id="demo">Ver demonstração</button></div>
     <details class="config-extra" style="margin-top:14px"><summary>Primeiro acesso da agência <span>Só uma vez, para cadastrar o dono</span></summary>
@@ -39,54 +39,102 @@
   </div>
 </main>
 
-<main id="tela" hidden>
-  <div class="aviso" id="aviso-demo" hidden>Demonstração: clientes e números fictícios, só para mostrar como a tela funciona.</div>
-  <h1>Pingou · visão da agência</h1>
-  <p class="sub" id="mes-ref"></p>
+<div class="app-shell ag" id="tela" hidden>
+  <aside class="sidebar" aria-label="Menu">
+    <div class="sidebar-label">MENU</div>
+    <nav id="nav-ag">
+      <button class="nav-item ativo" data-v="inicio"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></span> Início</button>
+      <button class="nav-item" data-v="clientes"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg></span> Clientes</button>
+      <button class="nav-item" data-v="novo"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.6 3.1-6.5 7-6.5 1.4 0 2.7.4 3.8 1"/><path d="M18 14v6M15 17h6"/></svg></span> Novo cliente</button>
+      <button class="nav-item" data-v="asaas"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 12 4l9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></span> Asaas</button>
+      <button class="nav-item" data-v="robos"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4"/><circle cx="9" cy="13.5" r="1.3"/><circle cx="15" cy="13.5" r="1.3"/></svg></span> Robôs</button>
+      <button class="nav-item" data-v="acessos"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg></span> Acessos</button>
+    </nav>
+    <a class="sidebar-ajuda" href="../" target="_blank" rel="noopener">Ver o site <b>pingou →</b></a>
+  </aside>
+  <main>
+  <div class="aviso" id="aviso-demo" hidden><b>Modo demonstração.</b> Os números são de exemplo. Nada aqui é de verdade.</div>
+
+  <section class="view" id="v-inicio">
+    <h1 id="ola-ag">Olá!</h1>
+    <p class="sub" id="mes-ref"></p>
   <div class="cartoes">
     <div class="cartao destaque"><span>Ganho da agência no mês</span><b id="g-mes">R$ 0</b></div>
     <div class="cartao"><span>Movimentado pelos clientes</span><b id="g-mov">R$ 0</b></div>
     <div class="cartao"><span>Cobranças pagas</span><b id="g-pagas">0</b></div>
     <div class="cartao"><span>Clientes ativos</span><b id="g-cli">0</b></div>
   </div>
-  <div class="bloco">
-    <h2>🔌 Conexão com a Asaas</h2>
-    <div id="asaas-con"><p class="sub">Consultando a Asaas...</p></div>
-  </div>
-  <div class="bloco">
-    <h2>🤖 Robôs</h2>
-    <p class="sub">Rodam sozinhos todo dia às 7h e às 14h: geram as mensalidades e conferem na Asaas cada cobrança em aberto.</p>
-    <div id="robos"></div>
-    <div class="linha-b"><button class="btn btn-claro" id="robo-agora">Rodar os robôs agora</button></div>
-  </div>
-  <div class="bloco">
-    <h2>Clientes</h2>
+    <h2 class="titulo-sec">O que você quer fazer?</h2>
+    <div class="tarefas">
+      <button data-ir="novo"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.6 3.1-6.5 7-6.5 1.4 0 2.7.4 3.8 1"/><path d="M18 14v6M15 17h6"/></svg></span><b>Cadastrar cliente novo</b><small>Abre a conta de cobrança dele</small></button>
+      <button data-ir="clientes"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg></span><b>Ver meus clientes</b><small>Quanto cada um movimentou</small></button>
+      <button data-ir="acessos"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span><b>Convidar uma pessoa</b><small>Equipe ou cliente</small></button>
+      <button data-ir="asaas"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 12 4l9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></span><b>Ver a Asaas</b><small>Se está tudo conectado</small></button>
+    </div>
+  </section>
+
+  <section class="view" id="v-clientes" hidden>
+    <h1>Clientes</h1>
+    <p class="sub">Todos os seus clientes e quanto cada um movimentou neste mês.</p>
+    <div class="bloco"><div class="tabela-scroll">
     <table><thead><tr><th>Cliente</th><th>Tarifa</th><th>Mensalidades</th><th>Movimentado no mês</th><th>Ganho no mês</th><th>Ganho total</th><th>Situação na Asaas</th></tr></thead><tbody id="clientes"></tbody></table>
-  </div>
-  <div class="bloco">
-    <h2>Abrir conta de um cliente novo</h2>
-    <p class="sub">Abre a subconta do cliente no Asaas, dentro da conta da agência, no CNPJ ou CPF dele. Preencha com o cliente do lado: os dados são dele e ele precisa concordar. Ele recebe um e-mail do Asaas para criar a senha e mandar os documentos.</p>
-    <form id="form-novo" class="campos">
-      <label>Código (sem espaço)<input name="id" required placeholder="lojadaana" pattern="[a-z0-9-]+"></label>
-      <label class="largo">Nome ou razão social<input name="nome" required></label>
+    </div></div>
+  </section>
+
+  <section class="view" id="v-novo" hidden>
+    <h1>Cadastrar cliente novo</h1>
+    <p class="sub">São 3 passos. Faça junto com o cliente, porque os dados são dele.</p>
+    <ol class="passos" id="passos"><li class="on">1. Quem é</li><li>2. Contato e endereço</li><li>3. Conta Pingou</li></ol>
+    <div class="bloco">
+    <form id="form-novo" class="campos" novalidate>
+      <fieldset class="passo" data-passo="1"><legend>Quem é o cliente?</legend>
+      <label class="largo">Nome do cliente ou da empresa<input name="nome" required></label>
       <label>CPF ou CNPJ<input name="cpfCnpj" required inputmode="numeric"></label>
       <label>Tipo<select name="tipoEmpresa"><option value="">Pessoa física (CPF)</option><option value="MEI">MEI</option><option value="LIMITED">Limitada (LTDA)</option><option value="INDIVIDUAL">Empresário individual</option><option value="ASSOCIATION">Associação</option></select></label>
       <label>Nascimento (se for CPF)<input name="nascimento" type="date"></label>
-      <label class="largo">E-mail (sem conta no Asaas)<input name="email" type="email" required></label>
-      <label>Celular<input name="telefone" inputmode="tel" required></label>
       <label>Faturamento ou renda mensal (R$)<input name="faturamento" inputmode="numeric" required></label>
+      </fieldset>
+      <fieldset class="passo" data-passo="2" hidden><legend>Como falar com ele?</legend>
+      <label class="largo">E-mail do cliente<input name="email" type="email" required></label>
+      <label>Celular<input name="telefone" inputmode="tel" required></label>
       <label>CEP<input name="cep" inputmode="numeric" required></label>
       <label class="largo">Rua<input name="endereco" required></label>
       <label>Número<input name="numero" required></label>
       <label>Bairro<input name="bairro" required></label>
+      </fieldset>
+      <fieldset class="passo" data-passo="3" hidden><legend>Último passo</legend>
+      <label>Apelido da conta (minúsculas, sem espaço)<input name="id" required placeholder="lojadaana" pattern="[a-z0-9-]+"></label>
       <label>Tarifa da agência por cobrança paga (R$)<input name="tarifa" inputmode="decimal" value="1,20"></label>
       <label style="flex-direction:row;align-items:center;gap:8px"><input name="repasse_auto" type="checkbox" style="width:auto"> Repasse automático</label>
+      </fieldset>
     </form>
-    <div class="linha-b"><button class="btn btn-ouro" id="abrir">Abrir a conta do cliente</button></div>
+    <div class="linha-b"><button class="btn btn-claro" type="button" id="passo-voltar" hidden>← Voltar</button><button class="btn btn-ouro" type="button" id="passo-ir">Próximo →</button><button class="btn btn-ouro" id="abrir" hidden>Abrir a conta do cliente</button></div>
     <div id="resultado"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-asaas" hidden>
+    <h1>Asaas</h1>
+    <p class="sub">A Asaas é quem processa os pagamentos. Aqui você vê se está tudo ligado.</p>
+    <div class="bloco">
+    <h2>Conexão com a Asaas</h2>
+    <div id="asaas-con"><p class="sub">Consultando a Asaas...</p></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-robos" hidden>
+    <h1>Robôs</h1>
+    <div class="bloco">
+    <h2>Robôs</h2>
+    <p class="sub">Rodam sozinhos todo dia às 7h e às 14h: geram as mensalidades e conferem na Asaas cada cobrança em aberto.</p>
+    <div id="robos"></div>
+    <div class="linha-b"><button class="btn btn-claro" id="robo-agora">Rodar os robôs agora</button></div>
   </div>
-  <div class="bloco" id="bloco-acessos">
-    <h2>🔐 Acessos e segurança</h2>
+  </section>
+
+  <section class="view" id="v-acessos" hidden>
+    <h1>Acessos</h1>
+    <div class="bloco" id="bloco-acessos">
     <p class="sub">Cada pessoa entra com o próprio e-mail e senha. A equipe da agência usa também a verificação em duas etapas. O convite chega por e-mail e a pessoa cria a senha.</p>
     <form id="form-convite" class="campos">
       <label class="largo">Nome<input name="nome" required></label>
@@ -98,13 +146,19 @@
       <label data-empresa hidden>Empresa (código)<select name="empresa"></select></label>
       <div class="linha-b"><button class="btn btn-ouro" type="submit">Enviar convite</button></div>
     </form>
+    <div class="demo-chave" id="demo-chave">
+      <div><b>Modo demonstração</b><p class="sub" style="margin:2px 0 0">Mostra os painéis com dados de exemplo, sem senha. Bom para apresentar a Pingou. Desligado, o botão "Ver demonstração" some dos dois painéis.</p></div>
+      <label class="interruptor"><input type="checkbox" id="demo-ligada"><span></span><em id="demo-estado">...</em></label>
+    </div>
     <h3 style="margin:18px 0 6px">Equipe da agência</h3>
-    <table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th></th></tr></thead><tbody id="equipe"><tr><td colspan="5">Só o dono vê esta lista.</td></tr></tbody></table>
+    <div class="tabela-scroll"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th></th></tr></thead><tbody id="equipe"><tr><td colspan="5">Só o dono vê esta lista.</td></tr></tbody></table></div>
     <h3 style="margin:18px 0 6px">Registro de ações</h3>
     <p class="sub">Quem fez o quê e quando. Não dá para apagar.</p>
     <div style="max-height:320px;overflow:auto"><table><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody id="auditoria"><tr><td colspan="4">Só o dono vê o registro.</td></tr></tbody></table></div>
   </div>
-</main>
+  </section>
+  </main>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -132,8 +186,10 @@
   }
   const CENTRAL = "https://isvsjccvhjbqobswcrhs.supabase.co/functions/v1/cobranca";
   $("#demo").onclick = () => entrar({ demo: true });
+  $("#demo").hidden = true;
+  fetch(CENTRAL + "/config_publica", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(r => r.json()).then(c => { $("#demo").hidden = !c.demonstracao; }).catch(() => {});
   $("#sair").onclick = () => conf && conf.demo ? location.reload() : PingouAuth.sair();
-  PingouAuth.iniciar({ area: "agencia", central: CENTRAL, caixa: $("#auth-caixa"), aoEntrar: async perfil => { await entrar({ url: CENTRAL, perfil }); if (conf) $("#quem-agencia").textContent = perfil.nome || perfil.email; } });
+  PingouAuth.iniciar({ area: "agencia", central: CENTRAL, caixa: $("#auth-caixa"), aoEntrar: async perfil => { await entrar({ url: CENTRAL, perfil }); if (conf) { $("#quem-agencia").textContent = perfil.nome || perfil.email; $("#ola-ag").textContent = "Olá, " + ((perfil.nome || "").split(" ")[0] || "equipe") + "!"; } } });
   // Primeiro acesso: a senha da agência só convida o dono (a central recusa depois que ele existe).
   $("#form-primeiro").onsubmit = async e => {
     e.preventDefault(); const f = e.target, b = f.querySelector("button"); b.disabled = true;
@@ -147,18 +203,28 @@
   };
   // ---------- acessos e segurança ----------
   const NOME_PAPEL = { dono: "Dono", financeiro: "Financeiro", atendimento: "Atendimento", cliente_dono: "Responsável da empresa", cliente_operador: "Operador da empresa" };
-  const NOME_ACAO = { primeiro_dono_convidado: "Convidou o primeiro dono", usuario_convidado: "Convidou uma pessoa", usuario_desativado: "Desativou um acesso", usuario_reativado: "Reativou um acesso", empresa_criada: "Abriu conta de cliente", robos_rodados: "Rodou os robôs", cobranca_criada: "Criou cobrança", cobranca_cancelada: "Cancelou cobrança", sandbox_documentos: "Enviou documentos de teste" };
+  const NOME_ACAO = { primeiro_dono_convidado: "Convidou o primeiro dono", usuario_convidado: "Convidou uma pessoa", usuario_desativado: "Desativou um acesso", usuario_reativado: "Reativou um acesso", empresa_criada: "Abriu conta de cliente", robos_rodados: "Rodou os robôs", cobranca_criada: "Criou cobrança", cobranca_cancelada: "Cancelou cobrança", sandbox_documentos: "Enviou documentos de teste", demonstracao_ligada: "Ligou a demonstração", demonstracao_desligada: "Desligou a demonstração" };
   async function acessos(j) {
     const sel = $("#form-convite").empresa;
     sel.innerHTML = j.escritorios.map(e => `<option value="${esc(e.id)}">${esc(e.nome)} (${esc(e.id)})</option>`).join("");
+    if (conf.demo) { $("#demo-ligada").checked = true; $("#demo-estado").textContent = "Ligado"; }
     if (conf.demo || conf.perfil?.papel !== "dono") { $("#bloco-acessos").hidden = conf.perfil && conf.perfil.papel !== "dono"; return; }
     try {
+      const c = await central("config");
+      $("#demo-ligada").checked = c.demonstracao; $("#demo-estado").textContent = c.demonstracao ? "Ligado" : "Desligado";
       const u = await central("usuarios_agencia");
       $("#equipe").innerHTML = u.usuarios.map(x => `<tr><td>${esc(x.nome)}</td><td>${esc(x.email)}</td><td>${esc(NOME_PAPEL[x.papel] || x.papel)}</td><td>${x.ativo ? "Ativo" : "Desativado"}</td><td>${x.email === conf.perfil.email ? "Você" : `<button class="btn btn-claro btn-p" data-ativo="${x.ativo ? 0 : 1}" data-email="${esc(x.email)}">${x.ativo ? "Desativar" : "Reativar"}</button>`}</td></tr>`).join("") || `<tr><td colspan="5">Ninguém ainda.</td></tr>`;
       const a = await central("auditoria");
       $("#auditoria").innerHTML = a.registros.map(r => `<tr><td>${new Date(r.quando).toLocaleString("pt-BR")}</td><td>${esc(r.email || "—")}</td><td>${esc(NOME_ACAO[r.acao] || r.acao)}</td><td><small>${esc(Object.entries(r.detalhe || {}).map(([k, v]) => k + ": " + v).join(" · "))}</small></td></tr>`).join("") || `<tr><td colspan="4">Nada registrado ainda.</td></tr>`;
     } catch (e) { toast("Acessos: " + e.message); }
   }
+  $("#demo-ligada").onchange = async e => {
+    const ligar = e.target.checked;
+    if (conf.demo) { e.target.checked = !ligar; return toast("Na demonstração não dá para mudar isso."); }
+    if (!ligar && !confirm("Desligar o modo demonstração? O botão some dos dois painéis.")) { e.target.checked = true; return; }
+    try { const r = await central("config_salvar", { demonstracao: ligar }); $("#demo-estado").textContent = r.demonstracao ? "Ligado" : "Desligado"; toast(r.demonstracao ? "Demonstração ligada." : "Demonstração desligada."); }
+    catch (err) { e.target.checked = !ligar; toast("Não mudou: " + err.message); }
+  };
   $("#form-convite").papel.onchange = e => { $("[data-empresa]").hidden = !e.target.value.startsWith("cliente_"); };
   $("#form-convite").onsubmit = async e => {
     e.preventDefault(); const f = e.target, b = f.querySelector("button"); b.disabled = true;
@@ -170,6 +236,29 @@
     if (b.dataset.ativo === "0" && !confirm("Desativar o acesso de " + b.dataset.email + "?")) return;
     try { await central("usuario_ativo", { email: b.dataset.email, ativo: b.dataset.ativo === "1" }); toast("Pronto."); acessos(await central("resumo")); } catch (err) { toast(err.message); }
   };
+
+  // ---------- navegação entre telas ----------
+  function ir(v) {
+    document.querySelectorAll("#tela .view").forEach(x => { x.hidden = x.id !== "v-" + v; });
+    document.querySelectorAll("#nav-ag .nav-item").forEach(b => b.classList.toggle("ativo", b.dataset.v === v));
+    scrollTo({ top: 0, behavior: "smooth" });
+  }
+  $("#nav-ag").onclick = e => { const b = e.target.closest("[data-v]"); if (b) ir(b.dataset.v); };
+  document.querySelector(".tarefas").onclick = e => { const b = e.target.closest("[data-ir]"); if (b) ir(b.dataset.ir); };
+  // ---------- cadastro em 3 passos ----------
+  let passo = 1;
+  function mostrarPasso(n) {
+    passo = n;
+    document.querySelectorAll("#form-novo .passo").forEach(f => { f.hidden = Number(f.dataset.passo) !== n; });
+    document.querySelectorAll("#passos li").forEach((li, i) => { li.classList.toggle("on", i + 1 === n); li.classList.toggle("feito", i + 1 < n); });
+    $("#passo-voltar").hidden = n === 1; $("#passo-ir").hidden = n === 3; $("#abrir").hidden = n !== 3;
+  }
+  function passoValido() {
+    for (const el of document.querySelectorAll(`#form-novo [data-passo="${passo}"] [required]`)) if (!el.reportValidity()) return false;
+    return true;
+  }
+  $("#passo-ir").onclick = () => { if (passoValido()) mostrarPasso(passo + 1); };
+  $("#passo-voltar").onclick = () => mostrarPasso(passo - 1);
 
   function desenhar(j) {
     acessos(j);
@@ -187,7 +276,7 @@
     const r = j.robos || [];
     const quando = t => new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
     const atraso = r.length ? (Date.now() - new Date(r[0].rodou_em)) / 3600000 : Infinity;
-    $("#robos").innerHTML = (r.length ? `<div class="aviso" style="${atraso > 26 ? "" : "background:#E2F5EA;border-color:#A6DDBC"}">${atraso > 26 ? "⚠️ Os robôs não rodam há mais de um dia. Confira o agendamento no Supabase." : "✅ Robôs funcionando."} Última vez: <b>${quando(r[0].rodou_em)}</b></div>` : `<div class="aviso">Os robôs ainda não rodaram. Depois de ligar o agendamento, a primeira rodada aparece aqui.</div>`)
+    $("#robos").innerHTML = (r.length ? `<div class="aviso" style="${atraso > 26 ? "" : "background:#E2F5EA;border-color:#A6DDBC"}">${atraso > 26 ? "⚠️ Os robôs não rodam há mais de um dia. Confira o agendamento no Supabase." : "Robôs funcionando."} Última vez: <b>${quando(r[0].rodou_em)}</b></div>` : `<div class="aviso">Os robôs ainda não rodaram. Depois de ligar o agendamento, a primeira rodada aparece aqui.</div>`)
       + (r.length ? `<table><thead><tr><th>Quando</th><th>Mensalidades geradas</th><th>Cobranças conferidas</th><th>Corrigidas</th><th>Erros</th></tr></thead><tbody>${r.map(x => `<tr><td>${quando(x.rodou_em)}</td><td>${x.geradas}</td><td>${x.conferidas}</td><td>${x.corrigidas}</td><td${x.erros ? ' style="color:var(--atraso);font-weight:700"' : ""}>${x.erros}</td></tr>`).join("")}</tbody></table>` : "");
   }
   // ---------- conexão Asaas e situação cadastral de cada cliente ----------
@@ -198,7 +287,7 @@
     if (conf.demo) j = { ambiente: "sandbox", principal: { conectada: true, geral: "APPROVED", carteira: true }, empresas: resumo.escritorios.map((e, i) => ({ id: e.id, aprovada: i !== 1, situacao: { geral: i === 1 ? "PENDING" : "APPROVED" }, documentos: i === 1 ? [{ tipo: "IDENTIFICATION", status: "NOT_SENT", link: "#demo" }] : [] })) };
     else { try { j = await central("contas_asaas"); } catch (e) { $("#asaas-con").innerHTML = `<div class="aviso">⚠️ Não consegui consultar a Asaas: ${esc(e.message)}</div>`; return; } }
     const p = j.principal || {}, prod = j.ambiente === "producao";
-    $("#asaas-con").innerHTML = `<div class="aviso" style="${p.conectada ? "background:#E2F5EA;border-color:#A6DDBC" : ""}">${p.conectada ? "✅ Conectada" : "⚠️ Desconectada"} · Ambiente: <b>${prod ? "PRODUÇÃO (dinheiro real)" : "SANDBOX (teste, sem dinheiro real)"}</b>${p.conectada ? ` · Conta da agência: ${selo(p.geral)} · Carteira para receber a tarifa: <b>${p.carteira ? "configurada" : "faltando"}</b>` : ` · ${esc(p.erro || "")}`}</div>`
+    $("#asaas-con").innerHTML = `<div class="aviso" style="${p.conectada ? "background:#E2F5EA;border-color:#A6DDBC" : ""}">${p.conectada ? "Conectada" : "⚠️ Desconectada"} · Ambiente: <b>${prod ? "PRODUÇÃO (dinheiro real)" : "SANDBOX (teste, sem dinheiro real)"}</b>${p.conectada ? ` · Conta da agência: ${selo(p.geral)} · Carteira para receber a tarifa: <b>${p.carteira ? "configurada" : "faltando"}</b>` : ` · ${esc(p.erro || "")}`}</div>`
       + (prod ? "" : `<p class="sub" style="margin-top:8px">Para cobrar de verdade: conta Asaas de produção aprovada, com subcontas e Split liberados pelo gerente, e a chave de produção no lugar da de teste.</p>`);
     (j.empresas || []).forEach(emp => {
       const td = document.querySelector(`[data-asaas="${CSS.escape(emp.id)}"]`); if (!td) return;
@@ -219,7 +308,7 @@
     finally { b.disabled = false; b.textContent = "Rodar os robôs agora"; }
   };
   $("#abrir").onclick = async () => {
-    const f = $("#form-novo"); if (!f.reportValidity()) return;
+    const f = $("#form-novo"); if (!passoValido()) return;
     const d = Object.fromEntries(new FormData(f).entries());
     d.repasse_auto = f.repasse_auto.checked; d.tarifa = Number(String(d.tarifa).replace(",", ".")) || 0; d.faturamento = Number(String(d.faturamento).replace(/\D/g, ""));
     if (!d.tipoEmpresa) delete d.tipoEmpresa;

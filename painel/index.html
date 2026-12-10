@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel Pingou Gestão de Pagamentos</title>
-<meta name="theme-color" content="#263238">
-<link rel="icon" href="../marca/simbolo.svg?v=20261209-5" type="image/svg+xml">
+<meta name="theme-color" content="#0E4F4C">
+<link rel="icon" href="../simbolo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="painel.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
 <script src="auth.js?v=1"></script>
-<style>.nm{display:inline-block;line-height:1}.pg{display:block;font-family:Inter,Arial,sans-serif;font-style:normal;font-weight:700;font-size:.3em;letter-spacing:.2em;text-transform:uppercase;opacity:1;margin-top:.3em;line-height:1}</style>
+<style>.nm{display:inline-block;line-height:1}.pg{display:block;font-family:"Plus Jakarta Sans",Arial,sans-serif;font-style:normal;font-weight:700;font-size:.3em;letter-spacing:.2em;text-transform:uppercase;opacity:1;margin-top:.3em;line-height:1}</style>
 </head>
 <body>
 <header class="topo">
-  <a class="marca" href="../" aria-label="Pingou Gestão de Pagamentos"><img src="../marca/simbolo.svg?v=20261209-5" alt="" width="54" height="54"><span class="nm">pingou<i class="pg">gestão de pagamentos</i></span></a>
+  <a class="marca logo-pingou" href="../" aria-label="Pingou Gestão de Pagamentos"><img src="../simbolo.svg" alt="" width="40" height="40"><span><b>p<span class="i">i</span>ngou</b><small>Gestão de Pagamentos</small></span></a>
   <div class="dir"><span class="estado-conexao" id="estado-conexao"><i></i><span>Conferindo conexão</span></span><span id="quem"></span><button class="btn btn-claro btn-p" id="sair" hidden>Sair</button></div>
 </header>
 
@@ -281,7 +281,13 @@
   }
   $("#form-entrar").onsubmit = e => { e.preventDefault(); const f = e.target; entrar({ url: f.url.value.trim() || CENTRAL_PADRAO, esc: f.esc.value.trim().toLowerCase(), chave: f.chave.value.trim() }); };
   $("#demo").onclick = () => { tocar("pingou-assinatura"); entrar({ demo: true }); };
-  if (new URLSearchParams(location.search).has("demo")) entrar({ demo: true });
+  // A demonstração pode ser desligada pelo dono no painel da agência.
+  $("#demo").hidden = true;
+  fetch(CENTRAL_PADRAO + "/config_publica", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(r => r.json()).then(c => {
+    if (!c.demonstracao) return;
+    $("#demo").hidden = false;
+    if (new URLSearchParams(location.search).has("demo") && !conf) entrar({ demo: true });
+  }).catch(() => {});
   $("#sair").onclick = () => { sessionStorage.removeItem(CONF); if (conf && conf.sessao) PingouAuth.sair(); else location.reload(); };
   PingouAuth.iniciar({ area: "cliente", central: CENTRAL_PADRAO, caixa: $("#auth-caixa"), aoEntrar: async perfil => { await entrar({ sessao: true, url: CENTRAL_PADRAO, esc: perfil.empresa?.codigo || "", perfil }); if (conf) $("#quem").textContent = (perfil.nome || perfil.email) + " · " + (perfil.empresa?.nome || ""); } });
   localStorage.removeItem("pingou_painel");
