@@ -31,9 +31,9 @@
     <div class="entrar">
       <div class="login-heading"><span class="login-bolinha">→</span><div><h2>Acesse sua conta</h2><p class="sub">Entre com os dados recebidos da equipe Pingou.</p></div></div>
       <form id="form-entrar" class="campos">
-        <label>Endereço da central<input name="url" placeholder="https://....supabase.co/functions/v1/cobranca" required></label>
         <label>Código da empresa<input name="esc" placeholder="ex.: lojadaana" required autocapitalize="off" autocomplete="username"></label>
         <label>Chave de acesso<input name="chave" type="password" required autocomplete="current-password"></label>
+        <details class="config-extra"><summary>Configuração avançada <span>Só se a equipe Pingou pedir</span></summary><div class="campos"><label class="todo">Endereço da central<input name="url" placeholder="https://....supabase.co/functions/v1/cobranca"></label></div></details>
         <div class="linha-b"><button class="btn btn-ouro" type="submit">Entrar com segurança <span aria-hidden="true">→</span></button><button class="btn btn-claro" type="button" id="demo">Conhecer o painel</button></div>
         <p class="sub erro" id="erro-entrar" role="alert"></p>
       </form>
@@ -64,6 +64,7 @@
 
     <section class="view" id="view-resumo">
       <div class="titulo-pagina"><div><span class="sobretitulo">SUA CONTA, EM UM SÓ LUGAR</span><h1 id="ola">Olá!</h1><p class="sub">Acompanhe o que entrou, o que está previsto e o que precisa de atenção.</p></div><button class="btn btn-ouro" type="button" data-go="cobrar"><span>＋</span> Nova cobrança</button></div>
+      <div class="conta-status" id="conta-status" hidden></div>
       <div class="cartoes">
         <div class="cartao destaque"><span>Recebido neste mês <i title="Pagamentos confirmados pela Asaas">ⓘ</i></span><b id="n-recebido">R$ 0</b><small>Pagamentos confirmados</small></div>
         <div class="cartao"><span>A receber <i title="Cobranças abertas e ainda dentro do prazo">ⓘ</i></span><b id="n-aberto">R$ 0</b><small>Dentro do prazo</small></div>
@@ -146,6 +147,7 @@
 (function () {
   const $ = s => document.querySelector(s);
   const CONF = "pingou_painel_sessao", RASCUNHOS = "pingou_rascunhos_offline";
+  const CENTRAL_PADRAO = "https://isvsjccvhjbqobswcrhs.supabase.co/functions/v1/cobranca";
   const brl = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const num = t => Number(String(t || "").replace(/\./g, "").replace(",", ".").replace(/[^\d.]/g, "")) || 0;
   const hoje = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); };
@@ -248,10 +250,30 @@
       if (!c.demo) sessionStorage.setItem(CONF, JSON.stringify(c));
       $("#tela-entrar").hidden = true; $("#app-shell").hidden = false; $("#tela-painel").hidden = false; $("#sair").hidden = false; $("#aviso-demo").hidden = !c.demo;
       $("#ola").textContent = "Olá, " + j.nome + "!"; $("#quem").textContent = j.nome;
-      navegar("resumo"); receber(j.cobrancas); carregarMens(); desenharRascunhos(); statusAutomacoes();
+      navegar("resumo"); receber(j.cobrancas); carregarMens(); desenharRascunhos(); statusAutomacoes(); situacaoConta();
     } catch (e) { conf = null; $("#erro-entrar").textContent = "Não entrou: " + e.message; }
   }
-  $("#form-entrar").onsubmit = e => { e.preventDefault(); const f = e.target; entrar({ url: f.url.value.trim(), esc: f.esc.value.trim().toLowerCase(), chave: f.chave.value.trim() }); };
+
+  // ---------- situação cadastral na Asaas ----------
+  const NOME_DOC = { IDENTIFICATION: "Documento de identificação", SOCIAL_CONTRACT: "Contrato social", ENTREPRENEUR_REQUIREMENT: "Requerimento de empresário", MINUTES_OF_ELECTION: "Ata de eleição", CUSTOM: "Documento adicional" };
+  const STATUS_DOC = { NOT_SENT: "Não enviado", PENDING: "Em análise", APPROVED: "Aprovado", REJECTED: "Recusado — envie novamente" };
+  async function situacaoConta() {
+    const el = $("#conta-status");
+    if (!conf || conf.demo) { el.hidden = true; return; }
+    try {
+      const j = await central("documentos", {});
+      if (j.aprovada) { el.hidden = true; return; }
+      const docs = (j.documentos || []).filter(d => d.status !== "APPROVED");
+      const emAnalise = docs.length && docs.every(d => d.status === "PENDING");
+      el.innerHTML = `<div class="cs-topo"><span class="cs-ic">${emAnalise ? "⏳" : "!"}</span><div><h2>${emAnalise ? "Documentos em análise pela Asaas" : "Falta pouco para liberar sua conta"}</h2>
+        <p>${emAnalise ? "Assim que a Asaas aprovar, o PIX e a divisão de valores ficam liberados. Você não precisa fazer nada agora." : "A Asaas, que processa os pagamentos, precisa confirmar os dados da sua empresa. Envie os documentos abaixo pelo link seguro da própria Asaas. Até a aprovação, algumas cobranças podem ser recusadas."}</p></div>
+        <button class="btn btn-claro btn-p" type="button" id="cs-atualizar">Verificar de novo</button></div>
+        ${docs.length ? `<ul class="cs-lista">${docs.map(d => `<li><div><b>${esc(NOME_DOC[d.tipo] || d.titulo)}</b><small>${esc(STATUS_DOC[d.status] || d.status)}</small></div>${d.link && d.status !== "PENDING" ? `<a class="btn btn-ouro btn-p" href="${esc(d.link)}" target="_blank" rel="noopener">Enviar documentos ↗</a>` : d.status === "PENDING" ? "" : `<span class="cs-espera">Link de envio sendo preparado pela Asaas. Verifique de novo em alguns minutos ou fale com a equipe.</span>`}</li>`).join("")}</ul>` : ""}`;
+      el.hidden = false;
+      $("#cs-atualizar").onclick = () => { toast("Consultando a Asaas..."); situacaoConta(); };
+    } catch (e) { el.hidden = true; }
+  }
+  $("#form-entrar").onsubmit = e => { e.preventDefault(); const f = e.target; entrar({ url: f.url.value.trim() || CENTRAL_PADRAO, esc: f.esc.value.trim().toLowerCase(), chave: f.chave.value.trim() }); };
   $("#demo").onclick = () => { tocar("pingou-assinatura"); entrar({ demo: true }); };
   if (new URLSearchParams(location.search).has("demo")) entrar({ demo: true });
   $("#sair").onclick = () => { sessionStorage.removeItem(CONF); location.reload(); };

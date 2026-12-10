@@ -56,16 +56,22 @@ as $$
     ), '[]'::jsonb),
     'ganhos', coalesce((
       select jsonb_agg(jsonb_build_object(
-        'escritorio', e.codigo,
-        'mes', to_char(date_trunc('month', c.pago_em)::date, 'YYYY-MM'),
-        'pagas', count(*),
-        'ganho', count(*) * e.tarifa,
-        'movimentado', sum(coalesce(c.valor_pago, c.valor))
+        'escritorio', g.codigo,
+        'mes', g.mes,
+        'pagas', g.pagas,
+        'ganho', g.pagas * g.tarifa,
+        'movimentado', g.movimentado
       ))
-      from public.pingou_cobrancas c
-      join public.pingou_escritorios e on e.id = c.escritorio_id
-      where c.pago_em is not null
-      group by e.id, e.codigo, e.tarifa, date_trunc('month', c.pago_em)
+      from (
+        select e.codigo, e.tarifa,
+               to_char(date_trunc('month', c.pago_em)::date, 'YYYY-MM') as mes,
+               count(*) as pagas,
+               sum(coalesce(c.valor_pago, c.valor)) as movimentado
+        from public.pingou_cobrancas c
+        join public.pingou_escritorios e on e.id = c.escritorio_id
+        where c.pago_em is not null
+        group by e.id, e.codigo, e.tarifa, date_trunc('month', c.pago_em)
+      ) g
     ), '[]'::jsonb),
     'robos', coalesce((
       select jsonb_agg(jsonb_build_object('rodou_em', r.rodou_em, 'geradas', r.geradas, 'conferidas', r.conferidas, 'corrigidas', r.corrigidas, 'erros', jsonb_array_length(r.erros)) order by r.rodou_em desc)

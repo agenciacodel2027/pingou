@@ -121,6 +121,44 @@ async function findOrCreateCustomer(account: any, payer: any) {
   return customer.id;
 }
 
+// Situação cadastral da subconta na Asaas e links oficiais para a empresa enviar os documentos.
+async function accountDocuments(account: any) {
+  const apiKey = await decrypt(account.asaas_api_key);
+  const status = await asaas("/myAccount/status", apiKey).catch(() => null);
+  const docs = await asaas("/myAccount/documents", apiKey).catch(() => ({ data: [] }));
+  const pendentes = (docs.data || []).map((d: any) => ({
+    tipo: d.type, titulo: d.title || d.type, descricao: d.description || "",
+    status: d.status, link: d.onboardingUrl || null, expira: d.onboardingUrlExpirationDate || null,
+  }));
+  return {
+    situacao: status ? { geral: status.general, documentos: status.documentation, dados: status.commercialInfo, banco: status.bankAccountInfo } : null,
+    aprovada: status?.general === "APPROVED",
+    documentos: pendentes,
+  };
+}
+
+// Só no Sandbox: envia um arquivo de teste para cada documento pendente da subconta, para liberar o Split nos testes.
+async function sandboxSendDocuments(code: string) {
+  if (env("ASAAS_AMBIENTE").toLowerCase() === "producao") throw new Error("Disponível só no Sandbox.");
+  const account = await byCode(String(code || "").trim().toLowerCase());
+  if (!account) throw new Error("Empresa não encontrada.");
+  const apiKey = await decrypt(account.asaas_api_key);
+  const docs = await asaas("/myAccount/documents", apiKey);
+  // PNG 1x1 válido como arquivo de teste
+  const png = unb64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+  const enviados: string[] = [];
+  const erros: string[] = [];
+  for (const group of docs.data || []) {
+    if (!group.id || ["APPROVED", "PENDING"].includes(group.status)) continue;
+    const form = new FormData();
+    form.append("type", group.type);
+    form.append("documentFile", new Blob([png], { type: "image/png" }), "teste.png");
+    const res = await fetch(`${asaasBase()}/myAccount/documents/${encodeURIComponent(group.id)}`, { method: "POST", headers: { access_token: apiKey, "User-Agent": "PingouPagamentos/1.0" }, body: form });
+    if (res.ok) enviados.push(group.type); else erros.push(`${group.type}: ${(await res.text()).slice(0, 200)}`);
+  }
+  return { enviados, erros, ...(await accountDocuments(account)) };
+}
+
 async function createCharge(account: any, input: any) {
   const payer = bodyObject(input.inquilino);
   const value = Number(input.valor);
@@ -316,8 +354,9 @@ async function route(req: Request) {
     return json(await runRobots());
   }
   const input = bodyObject(await req.json().catch(() => ({})));
-  if (["resumo", "escritorio", "robo_agora"].includes(routeName)) {
+  if (["resumo", "escritorio", "robo_agora", "sandbox_documentos"].includes(routeName)) {
     if (!env("ADMIN_SENHA") || req.headers.get("x-admin") !== env("ADMIN_SENHA")) return json({ ok: false, erro: "Acesso não autorizado." }, 401);
+    if (routeName === "sandbox_documentos") return json({ ok: true, ...(await sandboxSendDocuments(input.id)) });
     if (routeName === "resumo") return json(await agencySummary());
     if (routeName === "robo_agora") return json(await runRobots());
     return json(await createOffice(input), 201);
@@ -329,6 +368,7 @@ async function route(req: Request) {
     const rows = await db("pingou_robo_execucoes?select=rodou_em&order=rodou_em.desc&limit=1");
     return json({ ok: true, ultima_execucao: rows?.[0] || null, horarios: ["07:00", "14:00"], fuso: "America/Sao_Paulo", inteligencia_artificial: false });
   }
+  if (routeName === "documentos") return json({ ok: true, ...(await accountDocuments(account)) });
   if (routeName === "cobrar") return json({ ok: true, cobranca: await createCharge(account, input) }, 201);
   if (routeName === "mensalidades") return json({ ok: true, mensalidades: await listSubscriptions(account) });
   if (routeName === "mensalidade_salvar") return json({ ok: true, ...(await saveSubscription(account, input)) }, 201);

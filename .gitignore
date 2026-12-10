@@ -3,3 +3,5 @@
 !.env.example
 supabase/functions/.env
 supabase/.temp/
+supabase/.db-senha
+supabase/.chave-teste-sandbox

@@ -324,7 +324,8 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
 /* robô Pingo */
 .pingo-btn{position:fixed;right:20px;bottom:20px;z-index:70;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 10px;border-radius:99px;border:0;background:var(--azul);color:#fff;font:800 .95rem var(--f);cursor:pointer;box-shadow:0 14px 30px -10px rgba(15,143,122,.8)}
 .pingo-btn img{width:38px;height:38px;border-radius:50%;background:#fff;padding:4px}
-.pingo-btn .bal{position:absolute;right:0;bottom:62px;background:#fff;color:var(--marinho);font-weight:800;font-size:.86rem;padding:10px 14px;border-radius:16px 16px 4px 16px;box-shadow:var(--sombra);white-space:nowrap;animation:surge .5s 2.5s both}
+.pingo-btn .bal{position:absolute;right:0;bottom:62px;background:#fff;color:var(--marinho);font-weight:800;font-size:.86rem;padding:10px 14px;border-radius:16px 16px 4px 16px;box-shadow:var(--sombra);white-space:nowrap;animation:surge .5s 2.5s both,somebal .4s 10s forwards}
+@keyframes somebal{to{opacity:0;visibility:hidden;transform:translateY(6px)}}
 @keyframes surge{from{opacity:0;transform:translateY(8px)}}
 .pingo{position:fixed;right:20px;bottom:90px;z-index:80;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 120px));background:#fff;border-radius:24px;box-shadow:0 30px 70px -20px rgba(14,79,76,.5);display:flex;flex-direction:column;overflow:hidden;transform-origin:bottom right;transition:transform .25s,opacity .25s}
 .pingo[hidden]{display:flex;opacity:0;transform:scale(.9);pointer-events:none;visibility:hidden}
@@ -371,7 +372,13 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
 .mapa h3{font-size:1.4rem;margin:0 0 8px}
 .mapa p{color:var(--cinza);margin:0 0 16px}
 .mapa small{display:block;color:var(--cinza);font-size:.82rem;margin-top:12px}
-.mapa-box{border-radius:18px;overflow:hidden;min-height:300px;background:var(--ceu)}
+.mapa-box{position:relative;border-radius:18px;overflow:hidden;min-height:300px;background:var(--ceu)}
+.mapa-trava{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:0 0 16px}
+.mapa-trava span{background:rgba(10,40,35,.82);color:#fff;font:700 .82rem var(--f);padding:8px 14px;border-radius:99px;opacity:0;transition:opacity .2s}
+.mapa-trava:hover span,.mapa-trava:focus-visible span{opacity:1}
+.mapa-box.ativo .mapa-trava{display:none}
+@media(max-width:1180px){header .local{display:none}}
+.menu a{white-space:nowrap}
 .mapa-box iframe{display:block;width:100%;height:320px;border:0}
 button.local{background:none;border:0;color:inherit;font-family:inherit;cursor:pointer;padding:6px 0}
 button.local em{text-decoration:underline;text-underline-offset:3px}
@@ -579,7 +586,7 @@ button.local em{text-decoration:underline;text-underline-offset:3px}
         <button type="button" class="pill azul" id="mapa-btn">Ver minha localização no mapa</button>
         <small>Sua localização só aparece na sua tela. Nada é enviado nem guardado pela Pingou.</small>
       </div>
-      <div class="mapa-box" id="mapa-box"><iframe id="mapa-if" title="Mapa da região de atendimento" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-47.60%2C-18.75%2C-46.80%2C-18.20&amp;layer=mapnik&amp;marker=-18.4734%2C-47.2003"></iframe></div>
+      <div class="mapa-box" id="mapa-box"><iframe id="mapa-if" title="Mapa da região de atendimento" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-47.60%2C-18.75%2C-46.80%2C-18.20&amp;layer=mapnik&amp;marker=-18.4734%2C-47.2003"></iframe><button type="button" class="mapa-trava" id="mapa-trava" aria-label="Ativar o mapa para mover e dar zoom"><span>Clique para mexer no mapa</span></button></div>
     </div>
   </div>
 </section>
@@ -878,6 +885,10 @@ $$("[data-card]").forEach(a => { a.href = "#para"; a.addEventListener("click", e
   const BASE = [-18.4734, -47.2003];
   const km = (a, b) => { const r = x => x * Math.PI / 180, dLa = r(b[0] - a[0]), dLo = r(b[1] - a[1]); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLo / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
   const msg = $("#mapa-msg"), btn = $("#mapa-btn");
+  // O mapa só recebe rolagem/zoom depois de um clique, para não prender a rolagem da página.
+  const caixaMapa = $("#mapa-box");
+  $("#mapa-trava").onclick = () => caixaMapa.classList.add("ativo");
+  caixaMapa.addEventListener("mouseleave", () => caixaMapa.classList.remove("ativo"));
   $("#local-btn").onclick = () => { abrePub("agro"); $("#local").scrollIntoView({ behavior: calmo ? "auto" : "smooth" }); };
   btn.onclick = () => {
     if (!navigator.geolocation) { msg.textContent = "Seu navegador não informa a localização. Atendemos online em todo o Brasil e presencialmente em Coromandel e região."; return; }
