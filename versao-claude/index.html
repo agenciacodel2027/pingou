@@ -348,6 +348,34 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
 .pg-aviso{font-size:.68rem;color:var(--cinza);text-align:center;padding:0 12px 10px}
 @media(max-width:520px){.pingo-btn span{display:none}.pingo-btn{padding:10px}.pingo-btn .bal{display:none}}
 
+/* públicos: empresas, profissionais, agro */
+.pt{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:26px 0 30px}
+.pt button{font:800 .98rem var(--f);color:var(--marinho);background:#fff;border:2px solid var(--linha);border-radius:99px;padding:12px 22px;cursor:pointer;min-height:46px}
+.pt button[aria-selected=true]{background:var(--marinho);border-color:var(--marinho);color:#fff}
+.pt button:focus-visible,.pill:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+.pp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center;background:var(--ceu2);border-radius:var(--raio);padding:clamp(22px,4vw,44px)}
+.pp[hidden]{display:none}
+.pp h3{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:0 0 12px}
+.pp-txt>p{color:var(--cinza);margin:0 0 18px;font-size:1.05rem}
+.pp ul{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:10px}
+.pp li{position:relative;padding-left:30px}
+.pp li::before{content:"";position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:50%;background:var(--azul2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-8' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") center/14px no-repeat}
+.pp-ac{display:flex;gap:12px;flex-wrap:wrap}
+.pp-ex{background:var(--marinho);color:#fff;border-radius:26px;padding:26px;box-shadow:var(--sombra)}
+.pp-ex small{opacity:.75;font-weight:700;font-size:.82rem}
+.pp-ex b{display:block;font-size:clamp(1.8rem,3.4vw,2.3rem);font-weight:800;margin:6px 0 14px;white-space:nowrap}
+.pp-ex .lin{display:flex;justify-content:space-between;gap:12px;font-size:.92rem;font-weight:700;padding:9px 0;border-top:1px solid rgba(255,255,255,.14)}
+.pp-ex .lin span:last-child{white-space:nowrap}
+.pp-ex .lin.t{color:var(--sol);font-size:1rem}
+.mapa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:center;margin-top:28px;border:2px solid var(--linha);border-radius:var(--raio);padding:clamp(20px,3vw,32px);scroll-margin-top:120px}
+.mapa h3{font-size:1.4rem;margin:0 0 8px}
+.mapa p{color:var(--cinza);margin:0 0 16px}
+.mapa small{display:block;color:var(--cinza);font-size:.82rem;margin-top:12px}
+.mapa-box{border-radius:18px;overflow:hidden;min-height:300px;background:var(--ceu)}
+.mapa-box iframe{display:block;width:100%;height:320px;border:0}
+button.local{background:none;border:0;color:inherit;font-family:inherit;cursor:pointer;padding:6px 0}
+button.local em{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:860px){.pp,.mapa{grid-template-columns:minmax(0,1fr)}.pp-ex{max-width:460px}}
 .rev{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
 .rev.vis{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rev{opacity:1;transform:none}}
@@ -372,7 +400,7 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
       <img src="simbolo.svg" alt="">
       <span><b>p<span class="i">i</span>ngou</b><small>Gestão de Pagamentos</small></span>
     </a>
-    <span class="local"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Atendimento em: <em>Coromandel e região</em></span>
+    <button type="button" class="local" id="local-btn" title="Ver no mapa"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Atendimento em: <em id="local-txt">Coromandel e região</em></button>
     <button class="burg" id="burg" aria-label="Abrir menu" aria-expanded="false">☰</button>
     <nav class="menu" id="menu" aria-label="Principal">
       <a href="#solucoes">Soluções</a>
@@ -486,6 +514,76 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
       </div>
       <button class="cseta d" aria-label="Próximo">›</button>
       <div class="cdots"></div>
+    </div>
+  </div>
+</section>
+
+<section id="para" class="para" style="padding-top:24px">
+  <div class="wrap">
+    <span class="eb">Para cada negócio</span>
+    <h2 class="rev">Uma Pingou <b>do jeito do seu negócio</b></h2>
+    <div class="pt" role="tablist" aria-label="Escolha seu perfil">
+      <button role="tab" id="tab-empresas" aria-controls="pp-empresas" aria-selected="true">Para empresas</button>
+      <button role="tab" id="tab-profissionais" aria-controls="pp-profissionais" aria-selected="false">Para profissionais</button>
+      <button role="tab" id="tab-agro" aria-controls="pp-agro" aria-selected="false">Para o agro</button>
+    </div>
+
+    <div class="pp" role="tabpanel" id="pp-empresas" aria-labelledby="tab-empresas">
+      <div class="pp-txt">
+        <h3>Mensalidade em dia sem ninguém precisar cobrar</h3>
+        <p>Academias, escolas, clínicas, imobiliárias, associações e lojas. Cadastre os clientes uma vez e a Pingou gera, envia, lembra e dá baixa em cada cobrança.</p>
+        <ul>
+          <li><b>Mensalidades automáticas</b> geradas 7 dias antes do vencimento</li>
+          <li><b>Boleto e PIX com multa e juros</b> já calculados</li>
+          <li><b>Lembretes</b> antes, no dia e depois do vencimento</li>
+          <li><b>Divisão de valores</b> para proprietário, sócio ou parceiro</li>
+          <li><b>Painel da equipe</b> com quem pagou, quem deve e quanto entrou</li>
+        </ul>
+        <div class="pp-ac"><a class="pill sol" data-zap="Olá! Tenho uma empresa e quero conhecer a cobrança automática da Pingou.">Quero para minha empresa</a><a class="pill vaz" href="../painel/?demo">Ver o painel</a></div>
+      </div>
+      <div class="pp-ex"><small>Exemplo · academia com 200 alunos</small><b>R$ 24.000,00</b><div class="lin"><span>Mensalidade</span><span>R$ 120,00</span></div><div class="lin"><span>Pagamentos por PIX</span><span>200</span></div><div class="lin"><span>Taxa Pingou</span><span>R$ 398,00</span></div><div class="lin t"><span>Na conta da academia</span><span>R$ 23.602,00</span></div></div>
+    </div>
+
+    <div class="pp" role="tabpanel" id="pp-profissionais" aria-labelledby="tab-profissionais" hidden>
+      <div class="pp-txt">
+        <h3>Terminou o serviço, mandou o link, pingou</h3>
+        <p>Eletricistas, personal trainers, fotógrafos, professores particulares, consultores e quem trabalha por conta. Funciona no seu CPF ou MEI, sem maquininha e sem mensalidade.</p>
+        <ul>
+          <li><b>Conta no seu CPF</b> ou no CNPJ do seu MEI</li>
+          <li><b>Link de pagamento</b> para mandar no WhatsApp</li>
+          <li><b>Cartão em até 12x</b> sem alugar maquininha</li>
+          <li><b>Recibo automático</b> para o cliente</li>
+          <li><b>Zero mensalidade</b>: você só paga quando recebe</li>
+        </ul>
+        <div class="pp-ac"><a class="pill sol" data-zap="Olá! Sou profissional autônomo e quero receber pela Pingou.">Quero receber pela Pingou</a><a class="pill vaz" href="#taxas">Ver taxas</a></div>
+      </div>
+      <div class="pp-ex"><small>Exemplo · serviço de R$ 800 em 4x</small><b>R$ 765,99</b><div class="lin"><span>Valor do serviço</span><span>R$ 800,00</span></div><div class="lin"><span>Cartão 4x (4,19% + R$ 0,49)</span><span>− R$ 34,01</span></div><div class="lin t"><span>Você recebe</span><span>R$ 765,99</span></div></div>
+    </div>
+
+    <div class="pp" role="tabpanel" id="pp-agro" aria-labelledby="tab-agro" hidden>
+      <div class="pp-txt">
+        <h3>Venda a prazo na safra, com o boleto certo na data combinada</h3>
+        <p>Revendas de insumos, lojas agropecuárias, produtores e prestadores do campo. Combine o vencimento com a colheita e acompanhe cada parcela pelo celular.</p>
+        <ul>
+          <li><b>Boleto com vencimento combinado</b>, inclusive para a safra</li>
+          <li><b>Parcelas em carnê</b>, com PIX no mesmo boleto</li>
+          <li><b>Aviso na hora</b> em que o pagamento cai</li>
+          <li><b>Divisão automática</b> com parceiro, transportador ou sócio</li>
+          <li><b>Atendimento presencial</b> em Coromandel e região</li>
+        </ul>
+        <div class="pp-ac"><a class="pill sol" data-zap="Olá! Trabalho no agro e quero vender a prazo com a Pingou.">Quero vender a prazo</a><a class="pill vaz" href="#local">Atendimento na região</a></div>
+      </div>
+      <div class="pp-ex"><small>Exemplo · venda de insumos para a colheita</small><b>R$ 15.000,00</b><div class="lin"><span>Parcelas em boleto</span><span>3 × R$ 5.000,00</span></div><div class="lin"><span>Taxa Pingou (3 × R$ 2,49)</span><span>− R$ 7,47</span></div><div class="lin t"><span>Na conta da revenda</span><span>R$ 14.992,53</span></div></div>
+    </div>
+
+    <div class="mapa" id="local">
+      <div class="mapa-txt">
+        <h3>Onde você está?</h3>
+        <p id="mapa-msg">Atendemos online em todo o Brasil e presencialmente em Coromandel e região. Veja no mapa onde você está e a distância até a nossa equipe.</p>
+        <button type="button" class="pill azul" id="mapa-btn">Ver minha localização no mapa</button>
+        <small>Sua localização só aparece na sua tela. Nada é enviado nem guardado pela Pingou.</small>
+      </div>
+      <div class="mapa-box" id="mapa-box"><iframe id="mapa-if" title="Mapa da região de atendimento" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-47.60%2C-18.75%2C-46.80%2C-18.20&amp;layer=mapnik&amp;marker=-18.4734%2C-47.2003"></iframe></div>
     </div>
   </div>
 </section>
@@ -768,13 +866,42 @@ $$("[data-prod]").forEach(a => a.addEventListener("click", e => {
   if (alvo) { alvo.scrollIntoView({ behavior: "smooth", block: "center" }); alvo.classList.add("destaca"); setTimeout(() => alvo.classList.remove("destaca"), 2600); }
 }));
 $$("[data-foco]").forEach(a => a.addEventListener("click", () => setTimeout(() => $("#" + a.dataset.foco).focus({ preventScroll: true }), 600)));
-// abas do topo: levam ao cartão do público e destacam
-$$("[data-card]").forEach(a => a.addEventListener("click", e => {
-  e.preventDefault(); $$(".abas nav a").forEach(x => x.removeAttribute("aria-current")); a.setAttribute("aria-current", "page");
-  const card = $("#card-" + a.dataset.card), tr = card.parentElement;
-  $("#solucoes").scrollIntoView({ behavior: "smooth" });
-  setTimeout(() => { tr.scrollTo({ left: card.offsetLeft - tr.offsetLeft, behavior: "smooth" }); card.animate([{ transform: "scale(1)" }, { transform: "scale(1.03)" }, { transform: "scale(1)" }], { duration: 900 }); }, 500);
-}));
+// públicos: abas Empresas / Profissionais / Agro (no topo e na seção)
+const PUB = { mensalidades: "empresas", profissional: "profissionais", agro: "agro" };
+const abrePub = k => {
+  $$(".pt [role=tab]").forEach(b => b.setAttribute("aria-selected", b.id === "tab-" + k));
+  $$(".pp").forEach(p => p.hidden = p.id !== "pp-" + k);
+  $$(".abas nav a").forEach(a => a.toggleAttribute("aria-current", PUB[a.dataset.card] === k));
+};
+$$(".pt [role=tab]").forEach(b => b.onclick = () => abrePub(b.id.slice(4)));
+$(".pt").addEventListener("keydown", e => { if (!["ArrowLeft","ArrowRight"].includes(e.key)) return; const t = $$(".pt [role=tab]"), i = t.indexOf(document.activeElement), n = t[(i + (e.key === "ArrowRight" ? 1 : -1) + t.length) % t.length]; n.focus(); n.click(); });
+$$("[data-card]").forEach(a => { a.href = "#para"; a.addEventListener("click", e => { e.preventDefault(); abrePub(PUB[a.dataset.card]); $("#para").scrollIntoView({ behavior: calmo ? "auto" : "smooth" }); }); });
+
+// mapa: mostra só para o visitante onde ele está; nada é enviado à Pingou
+{
+  const BASE = [-18.4734, -47.2003];
+  const km = (a, b) => { const r = x => x * Math.PI / 180, dLa = r(b[0] - a[0]), dLo = r(b[1] - a[1]); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLo / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+  const msg = $("#mapa-msg"), btn = $("#mapa-btn");
+  $("#local-btn").onclick = () => { abrePub("agro"); $("#local").scrollIntoView({ behavior: calmo ? "auto" : "smooth" }); };
+  btn.onclick = () => {
+    if (!navigator.geolocation) { msg.textContent = "Seu navegador não informa a localização. Atendemos online em todo o Brasil e presencialmente em Coromandel e região."; return; }
+    btn.disabled = true; btn.textContent = "Localizando...";
+    navigator.geolocation.getCurrentPosition(p => {
+      const eu = [p.coords.latitude, p.coords.longitude], d = km(eu, BASE);
+      const pad = Math.max(0.05, Math.min(6, Math.abs(eu[0] - BASE[0]), Math.abs(eu[1] - BASE[1])) * 0.6 + 0.05);
+      const s = Math.min(eu[0], BASE[0]) - pad, n = Math.max(eu[0], BASE[0]) + pad, w = Math.min(eu[1], BASE[1]) - pad, l = Math.max(eu[1], BASE[1]) + pad;
+      $("#mapa-if").src = `https://www.openstreetmap.org/export/embed.html?bbox=${w}%2C${s}%2C${l}%2C${n}&layer=mapnik&marker=${eu[0]}%2C${eu[1]}`;
+      $("#mapa-if").title = "Mapa com a sua localização";
+      const perto = d <= 120;
+      msg.textContent = perto
+        ? `Você está a cerca de ${Math.round(d)} km da nossa equipe em Coromandel. Dá para ter atendimento presencial: a gente vai até você abrir a conta e treinar sua equipe.`
+        : `Você está a cerca de ${Math.round(d).toLocaleString("pt-BR")} km de Coromandel. Atendemos você online, com abertura de conta e treinamento por vídeo e WhatsApp.`;
+      $("#local-txt").textContent = perto ? "sua região" : "todo o Brasil, online";
+      btn.textContent = "Falar com a equipe"; btn.disabled = false;
+      btn.onclick = () => open(zapLink(perto ? "Olá! Estou perto de Coromandel e quero atendimento presencial da Pingou." : "Olá! Quero abrir minha conta na Pingou com atendimento online."), "_blank", "noopener");
+    }, () => { btn.disabled = false; btn.textContent = "Ver minha localização no mapa"; msg.textContent = "Sem permissão de localização, tudo bem. Atendemos online em todo o Brasil e presencialmente em Coromandel e região."; }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+  };
+}
 
 // taxas e simulador
 $("#tabela").innerHTML = Object.values(TAXAS).map(t => `<div class="tr"><div><h3>${t.nome}</h3><p>${t.desc}</p></div><div class="p">${t.pct ? t.pct.toLocaleString("pt-BR") + "%" : brl(t.fixo)}<small>${t.pct ? "+ " + brl(t.fixo) + " por venda" : "por cobrança paga"}</small></div></div>`).join("")
