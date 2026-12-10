@@ -25,7 +25,10 @@ img{display:block;max-width:100%}
 .wrap{width:min(1200px,100% - 40px);margin-inline:auto}
 section{padding:88px 0}
 h1,h2,h3{line-height:1.12;letter-spacing:-.02em;color:var(--marinho)}
-h2{font-size:clamp(1.9rem,3.8vw,2.9rem);font-weight:800;text-align:center;margin-bottom:12px}
+h2{font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:800;text-align:center;margin-bottom:12px;letter-spacing:-.03em}
+.eb{display:block;text-align:center;font-size:.78rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--azul);margin-bottom:10px}
+.eb.l{text-align:left}
+.alt{background:var(--ceu2)}
 h2 b{color:var(--azul)}
 .sub{text-align:center;color:var(--cinza);font-size:1.1rem;max-width:660px;margin:0 auto 46px}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 28px;border-radius:99px;font:800 1rem var(--f);border:0;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s;white-space:nowrap}
@@ -56,6 +59,7 @@ header.sombra{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 .logo{display:flex;align-items:center;gap:10px}
 .logo img{width:40px;height:40px}
 .logo b{font-size:1.55rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.logo b .i{color:var(--sol)}
 .logo small{display:block;font-size:.6rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;opacity:.75;margin-top:3px}
 .local{display:flex;align-items:center;gap:6px;font-size:.88rem;font-weight:700;opacity:.9}
 .local svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2}
@@ -75,7 +79,7 @@ header.sombra{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 }
 
 /* banner de fotos */
-.banner{position:relative;height:min(78vh,620px);min-height:460px;overflow:hidden;background:var(--marinho)}
+.banner{position:relative;height:min(80vh,640px);min-height:500px;overflow:hidden;background:var(--marinho)}
 .bs{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility .9s}
 .bs.on{opacity:1;visibility:visible}
 .bs img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 7s ease}
@@ -87,8 +91,8 @@ header.sombra{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 .bs h1,.bs .h1{font-size:clamp(2.1rem,4.6vw,3.7rem);font-weight:800;line-height:1.05;color:#fff;margin-bottom:16px}
 .bs h1 b,.bs .h1 b{color:var(--sol)}
 .bs p{font-size:1.15rem;opacity:.92;margin-bottom:28px}
-.bs .credito{position:absolute;right:16px;bottom:12px;z-index:2;font-size:.68rem;color:rgba(255,255,255,.6)}
-.bdots{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:3;display:flex;gap:10px}
+.bs .credito{position:absolute;right:16px;bottom:66px;z-index:2;font-size:.68rem;color:rgba(255,255,255,.6)}
+.bdots{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);z-index:3;display:flex;gap:10px}
 .bdots button{width:12px;height:12px;border-radius:99px;border:2px solid #fff;background:transparent;cursor:pointer;transition:all .3s}
 .bdots button[aria-current=true]{width:36px;background:#fff}
 .bseta{position:absolute;top:50%;z-index:3;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:1.3rem;cursor:pointer;transform:translateY(-50%);backdrop-filter:blur(6px)}
@@ -97,12 +101,25 @@ header.sombra{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 @media(max-width:760px){
   .banner{height:640px}
   .bs::after{background:linear-gradient(0deg,rgba(14,79,76,.95) 0%,rgba(14,79,76,.75) 55%,rgba(14,79,76,.1) 100%)}
-  .bs .txt{align-items:flex-end;padding-bottom:70px}
+  .bs .txt{align-items:flex-end;padding-bottom:110px}
   .bseta{display:none}
 }
 
+/* atalhos rápidos sobre o banner */
+.atalhos{position:relative;z-index:5;margin-top:-58px}
+.at-grid{display:grid;grid-template-columns:repeat(6,1fr);background:#fff;border-radius:22px;box-shadow:0 24px 50px -28px rgba(14,79,76,.45);overflow:hidden;border:1px solid var(--linha)}
+.at{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 8px;text-align:center;font-weight:800;font-size:.86rem;color:var(--marinho);border-right:1px solid var(--linha);transition:background .2s}
+.at:last-child{border-right:0}
+.at:hover{background:var(--ceu2)}
+.at i{width:48px;height:48px;border-radius:14px;background:var(--ceu);display:grid;place-items:center}
+.at svg{width:23px;height:23px;stroke:var(--azul);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:860px){.atalhos{margin-top:-40px}.at-grid{grid-template-columns:repeat(3,1fr)}.at:nth-child(3){border-right:0}.at:nth-child(-n+3){border-bottom:1px solid var(--linha)}}
+.ico-m{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.papel i svg{width:24px;height:24px;stroke:var(--azul);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
 /* faixa digital/humano */
-.dh{background:linear-gradient(180deg,var(--marinho) 0%,var(--marinho2) 55%,var(--ceu) 55.1%,#fff 100%);padding:80px 0 60px;text-align:center}
+.dh{background:linear-gradient(180deg,#fff 0%,#fff 22%,var(--marinho) 22%,var(--marinho) 78%,var(--ceu2) 78%);padding:40px 0 70px;text-align:center}
+.dh .dh-t{padding-top:96px}
 .dh h2{color:#fff;margin-bottom:22px}
 .dh h2 b{color:var(--sol)}
 .celulares{display:flex;justify-content:center;gap:26px;margin-top:46px;align-items:flex-end}
@@ -117,7 +134,7 @@ header.sombra{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 .saldo b{display:block;font-size:1.35rem;font-weight:800}
 .atal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .atal span{background:var(--ceu2);border-radius:12px;padding:9px 4px;text-align:center;font-size:.6rem;font-weight:800;color:var(--marinho)}
-.atal i{display:block;font-style:normal;font-size:1rem;margin-bottom:2px}
+.atal i{display:grid;place-items:center;font-style:normal;margin-bottom:3px;color:var(--azul)}
 .li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--linha);font-size:.68rem;font-weight:700}
 .tg{font-size:.58rem;font-weight:800;padding:3px 8px;border-radius:99px}
 .tg.ok{background:#DCF5EA;color:var(--ok)}.tg.ab{background:var(--ceu);color:var(--azul)}.tg.lb{background:#FFF2D2;color:#8A5B00}
@@ -132,7 +149,8 @@ header.sombra{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 .carr{position:relative}
 .trilho{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/3);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:6px 4px 26px;scrollbar-width:none}
 .trilho::-webkit-scrollbar{display:none}
-.card{scroll-snap-align:start;background:#fff;border-radius:var(--raio);overflow:hidden;box-shadow:var(--sombra);border:1px solid var(--linha);display:flex;flex-direction:column}
+.card{scroll-snap-align:start;background:#fff;border-radius:var(--raio);overflow:hidden;box-shadow:0 18px 40px -30px rgba(14,79,76,.5);border:1px solid var(--linha);display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 26px 50px -28px rgba(14,79,76,.55)}
 .card .foto{aspect-ratio:16/10;overflow:hidden;position:relative}
 .card .foto img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
 .card:hover .foto img{transform:scale(1.05)}
@@ -155,7 +173,7 @@ header.sombra{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 .cat-filtros button{padding:10px 18px;border-radius:99px;border:2px solid var(--linha);background:#fff;font:800 .92rem var(--f);color:var(--texto);cursor:pointer}
 .cat-filtros button[aria-pressed=true]{background:var(--marinho);border-color:var(--marinho);color:#fff}
 .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.prod{background:#fff;border:2px solid var(--ceu);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,transform .2s}
+.prod{background:#fff;border:1px solid var(--linha);box-shadow:0 10px 30px -26px rgba(14,79,76,.5);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,transform .2s}
 .prod:hover{border-color:var(--azul2);transform:translateY(-3px)}
 .prod .topo-p{display:flex;justify-content:space-between;align-items:center}
 .prod .ic{width:46px;height:46px;border-radius:14px;background:var(--ceu);display:grid;place-items:center}
@@ -165,6 +183,26 @@ header.sombra{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 .selo{font-size:.7rem;font-weight:800;padding:5px 10px;border-radius:99px;letter-spacing:.02em}
 .selo.ok{background:#DCF5EA;color:#0B7A55}.selo.breve{background:#FFF1D9;color:#8A5600}
 .cat-nota{text-align:center;color:var(--cinza);font-size:.88rem;margin-top:20px}
+
+/* janela de detalhes */
+.det{border:0;border-radius:24px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-shadow:0 40px 90px -30px rgba(10,40,38,.6)}
+.det::backdrop{background:rgba(10,40,38,.55);backdrop-filter:blur(3px)}
+.det .dt{background:var(--marinho);color:#fff;padding:26px 26px 22px;position:relative}
+.det .dt h3{color:#fff;font-size:1.5rem;font-weight:800;margin-top:10px}
+.det .dt .x{position:absolute;right:14px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:1.3rem;cursor:pointer}
+.det .db{padding:22px 26px 26px}
+.det .db p{color:var(--cinza)}
+.det .db ul{list-style:none;display:grid;gap:9px;margin:16px 0 22px}
+.det .db li{display:flex;gap:10px;font-weight:600}
+.det .db li::before{content:"✓";color:var(--azul);font-weight:800}
+.det .acoes{display:flex;gap:10px;flex-wrap:wrap}
+.det .acoes .pill{flex:1;min-width:180px}
+.det [hidden]{display:none!important}
+.prod{cursor:pointer}
+.prod:focus-visible{outline:3px solid var(--sol)}
+.prod.destaca{border-color:var(--sol);box-shadow:0 0 0 4px rgba(255,181,71,.35);animation:pulso 1.2s ease 2}
+@keyframes pulso{50%{transform:scale(1.02)}}
+.prod .mais{margin-top:auto;font-weight:800;font-size:.86rem;color:var(--azul)}
 
 /* destaque grande */
 .grande{background:linear-gradient(120deg,var(--ceu) 0%,#fff 70%);overflow:hidden}
@@ -183,7 +221,7 @@ header.sombra{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 
 /* por que escolher */
 .pq .trilho{grid-auto-columns:calc((100% - 72px)/4)}
-.pq-card{scroll-snap-align:start;border:2px solid var(--ceu);border-radius:var(--raio);padding:30px 26px;background:#fff;transition:border-color .3s,transform .3s}
+.pq-card{scroll-snap-align:start;border:1px solid var(--linha);box-shadow:0 10px 30px -26px rgba(14,79,76,.5);border-radius:var(--raio);padding:30px 26px;background:#fff;transition:border-color .3s,transform .3s}
 .pq-card:hover{border-color:var(--azul);transform:translateY(-4px)}
 .pq-card svg{width:46px;height:46px;stroke:var(--azul);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:18px}
 .pq-card h3{font-size:2rem;font-weight:800;color:var(--azul);margin-bottom:6px}
@@ -240,7 +278,7 @@ header.sombra{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 .qs .wrap{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
 .qs h2{text-align:left}
 .qs .sub{text-align:left;margin:0 0 22px}
-.papel{display:grid;grid-template-columns:52px 1fr;gap:16px;padding:20px;border-radius:20px;border:2px solid var(--ceu);margin-bottom:12px}
+.papel{display:grid;grid-template-columns:52px 1fr;gap:16px;padding:20px;border-radius:20px;border:1px solid var(--linha);background:#fff;margin-bottom:12px}
 .papel i{width:52px;height:52px;border-radius:16px;background:var(--ceu);display:grid;place-items:center;font-style:normal;font-size:1.4rem}
 .papel b{display:block;color:var(--marinho);font-size:1.05rem}
 .papel span{color:var(--cinza);font-size:.94rem}
@@ -252,7 +290,7 @@ header.sombra{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 
 /* faq */
 .faq{max-width:860px;margin-inline:auto}
-details{background:#fff;border:2px solid var(--ceu);border-radius:18px;padding:18px 22px;margin-bottom:10px}
+details{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:18px 22px;margin-bottom:10px}
 details[open]{border-color:var(--azul)}
 summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;font-weight:800;font-size:1.05rem;color:var(--marinho)}
 summary::-webkit-details-marker{display:none}
@@ -320,9 +358,9 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
 <div class="abas">
   <div class="wrap">
     <nav aria-label="Público">
-      <a href="#solucoes" aria-current="page">Para empresas</a>
-      <a href="#solucoes">Para profissionais</a>
-      <a href="#solucoes">Para o agro</a>
+      <a href="#solucoes" data-card="mensalidades" aria-current="page">Para empresas</a>
+      <a href="#solucoes" data-card="profissional">Para profissionais</a>
+      <a href="#solucoes" data-card="agro">Para o agro</a>
     </nav>
     <a class="conta" href="../painel/"><span>Acesse sua conta</span><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></svg></a>
   </div>
@@ -332,7 +370,7 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
   <div class="wrap topo">
     <a class="logo" href="#" aria-label="Pingou Gestão de Pagamentos, início">
       <img src="simbolo.svg" alt="">
-      <span><b>pingou</b><small>Gestão de Pagamentos</small></span>
+      <span><b>p<span class="i">i</span>ngou</b><small>Gestão de Pagamentos</small></span>
     </a>
     <span class="local"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Atendimento em: <em>Coromandel e região</em></span>
     <button class="burg" id="burg" aria-label="Abrir menu" aria-expanded="false">☰</button>
@@ -369,7 +407,7 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
     <span class="credito">Foto ilustrativa · Unsplash</span>
   </div>
   <div class="bs">
-    <img src="https://images.unsplash.com/photo-1556742077-0a6b6a4a4ac4?w=1800&q=72&auto=format&fit=crop" alt="Mulher segurando o celular" loading="lazy">
+    <img src="https://images.unsplash.com/photo-1556740714-a8395b3bf30f?w=1800&q=72&auto=format&fit=crop" alt="Pessoa segurando o celular ao lado de um tablet" loading="lazy">
     <div class="txt"><div class="wrap"><div>
       <span class="et">Sem mensalidade</span>
       <div class="h1">Só paga <b>quando recebe.</b></div>
@@ -383,10 +421,24 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
   <div class="bdots" role="tablist" aria-label="Escolher destaque"></div>
 </section>
 
+<div class="atalhos">
+  <div class="wrap">
+    <nav class="at-grid" aria-label="Atalhos">
+      <a class="at" href="#produtos" data-prod="PIX"><i><svg viewBox="0 0 24 24"><path d="M7 7h4v4H7zM13 7h4v4h-4zM7 13h4v4H7zM14 14h3v3"/></svg></i>Cobrar por PIX</a>
+      <a class="at" href="#produtos" data-prod="Boleto"><i><svg viewBox="0 0 24 24"><path d="M4 6v12M7 6v12M10 6v12M13 6v12M17 6v12M20 6v12"/></svg></i>Boleto</a>
+      <a class="at" href="#produtos" data-prod="Cartão de crédito"><i><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></i>Cartão em até 12x</a>
+      <a class="at" href="#produtos" data-prod="Link de pagamento"><i><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></i>Link de pagamento</a>
+      <a class="at" href="#produtos" data-prod="Mensalidades automáticas"><i><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg></i>Mensalidades</a>
+      <a class="at" href="#taxas" data-foco="qtd"><i><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg></i>Simular taxas</a>
+    </nav>
+  </div>
+</div>
+
 <section class="dh">
   <div class="wrap">
+    <div class="dh-t"><span class="eb" style="color:var(--azul2)">Tecnologia com gente por trás</span>
     <h2 class="rev"><b>Automática</b> quando você quer,<br><b>humana</b> quando você precisa.</h2>
-    <a class="pill sol rev" href="#contato">Abra sua conta</a>
+    <a class="pill sol rev" href="#contato">Abra sua conta</a></div>
     <div class="celulares" aria-hidden="true">
       <div class="cel rev"><div class="tela">
         <div class="tt"><span>9:41</span><span>●●●</span></div>
@@ -399,7 +451,7 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
         <div class="tt"><span>9:41</span><span>●●●</span></div>
         <div class="ola">Olá, sua empresa</div>
         <div class="saldo"><small>Recebido no mês</small><b>R$ 8.420,00</b></div>
-        <div class="atal"><span><i>⚡</i>Cobrar</span><span><i>🔁</i>Mensal</span><span><i>➗</i>Dividir</span></div>
+        <div class="atal"><span><i><svg class="ico-m" viewBox="0 0 24 24"><path d="M13 3 4 14h7l-1 7 9-11h-7z"/></svg></i>Cobrar</span><span><i><svg class="ico-m" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/></svg></i>Mensal</span><span><i><svg class="ico-m" viewBox="0 0 24 24"><path d="M12 3v18M5 8l7-5 7 5"/></svg></i>Dividir</span></div>
         <div class="li"><span>Mensalidade · cliente 1</span><span class="tg ok">Pago</span></div>
         <div class="li"><span>Serviço · cliente 2</span><span class="tg ok">Pago</span></div>
         <div class="li"><span>Aluguel · cliente 3</span><span class="tg ab">A receber</span></div>
@@ -419,17 +471,18 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
 
 <section id="solucoes" style="padding-top:40px">
   <div class="wrap">
+    <span class="eb">Soluções</span>
     <h2 class="rev">Soluções para <b>facilitar sua cobrança</b></h2>
     <p class="sub rev">Na Pingou, robôs e pessoas trabalham juntos para você receber em dia, com menos trabalho e mais controle.</p>
     <div class="carr" id="carr-sol">
       <button class="cseta e" aria-label="Anterior">‹</button>
       <div class="trilho">
-        <article class="card"><div class="foto"><img src="https://images.unsplash.com/photo-1758875568758-daad5146648c?w=900&q=72&auto=format&fit=crop" alt="Casal olhando um tablet numa academia" loading="lazy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg></span></div><div class="cp"><h3>Mensalidades</h3><p>Academias, escolas e associações: a cobrança de cada mês é gerada e lembrada sozinha.</p><a class="pill azul" href="#contato">Saiba mais →</a></div></article>
-        <article class="card"><div class="foto"><img src="https://images.unsplash.com/photo-1753351052363-53ce102830eb?w=900&q=72&auto=format&fit=crop" alt="Dona de cafeteria sorrindo" loading="lazy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span></div><div class="cp"><h3>Link de pagamento</h3><p>Lojas e vendas pelo WhatsApp: mande o link na conversa e receba por PIX, boleto ou cartão.</p><a class="pill azul" href="#contato">Saiba mais →</a></div></article>
-        <article class="card"><div class="foto"><img src="https://images.unsplash.com/photo-1752650732081-8f61e81813ed?w=900&q=72&auto=format&fit=crop" alt="Duas mulheres conversando" loading="lazy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg></span></div><div class="cp"><h3>Divisão de valores</h3><p>Imobiliárias e parcerias: a parte do proprietário ou do parceiro já sai separada no pagamento.</p><a class="pill azul" href="#contato">Saiba mais →</a></div></article>
-        <article class="card"><div class="foto"><img src="https://images.unsplash.com/photo-1580894732444-8ecded7900cd?w=900&q=72&auto=format&fit=crop" alt="Professora sorrindo ao lado do quadro" loading="lazy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6v12M7 6v12M10 6v12M13 6v12M17 6v12M20 6v12"/></svg></span></div><div class="cp"><h3>Boleto com juros e multa</h3><p>Escolas e cursos: boleto e PIX com multa e juros calculados e baixa automática.</p><a class="pill azul" href="#contato">Saiba mais →</a></div></article>
-        <article class="card"><div class="foto"><img src="https://images.unsplash.com/photo-1670927519969-dc5065aa5641?w=900&q=72&auto=format&fit=crop" alt="Produtor rural de chapéu no campo" loading="lazy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22V10M12 10c0-4 3-7 8-7 0 5-3 8-8 7zM12 13c0-3-2.5-5.5-7-5.5 0 4 2.5 6.5 7 5.5z"/></svg></span></div><div class="cp"><h3>Venda a prazo no agro</h3><p>Revendas e produtores: boleto com vencimento combinado e aviso quando o pagamento cai.</p><a class="pill azul" href="#contato">Saiba mais →</a></div></article>
-        <article class="card"><div class="foto"><img src="https://images.unsplash.com/photo-1765648580808-76d75e4f3833?w=900&q=72&auto=format&fit=crop" alt="Profissional sorrindo com o notebook" loading="lazy"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span></div><div class="cp"><h3>Profissionais autônomos</h3><p>Terminou o serviço, mandou o link. Funciona no seu CPF, com recibo automático.</p><a class="pill azul" href="#contato">Saiba mais →</a></div></article>
+        <article class="card" id="card-mensalidades"><div class="foto"><img src="https://images.unsplash.com/photo-1758875568758-daad5146648c?w=900&q=72&auto=format&fit=crop" alt="Casal olhando um tablet numa academia" loading="lazy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg></span></div><div class="cp"><h3>Mensalidades</h3><p>Academias, escolas e associações: a cobrança de cada mês é gerada e lembrada sozinha.</p><button type="button" class="pill azul" data-det>Saiba mais →</button></div></article>
+        <article class="card" id="card-link"><div class="foto"><img src="https://images.unsplash.com/photo-1753351052363-53ce102830eb?w=900&q=72&auto=format&fit=crop" alt="Dona de cafeteria sorrindo" loading="lazy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span></div><div class="cp"><h3>Link de pagamento</h3><p>Lojas e vendas pelo WhatsApp: mande o link na conversa e receba por PIX, boleto ou cartão.</p><button type="button" class="pill azul" data-det>Saiba mais →</button></div></article>
+        <article class="card" id="card-divisao"><div class="foto"><img src="https://images.unsplash.com/photo-1752650732081-8f61e81813ed?w=900&q=72&auto=format&fit=crop" alt="Duas mulheres conversando" loading="lazy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg></span></div><div class="cp"><h3>Divisão de valores</h3><p>Imobiliárias e parcerias: a parte do proprietário ou do parceiro já sai separada no pagamento.</p><button type="button" class="pill azul" data-det>Saiba mais →</button></div></article>
+        <article class="card" id="card-boleto"><div class="foto"><img src="https://images.unsplash.com/photo-1580894732444-8ecded7900cd?w=900&q=72&auto=format&fit=crop" alt="Professora sorrindo ao lado do quadro" loading="lazy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6v12M7 6v12M10 6v12M13 6v12M17 6v12M20 6v12"/></svg></span></div><div class="cp"><h3>Boleto com juros e multa</h3><p>Escolas e cursos: boleto e PIX com multa e juros calculados e baixa automática.</p><button type="button" class="pill azul" data-det>Saiba mais →</button></div></article>
+        <article class="card" id="card-agro"><div class="foto"><img src="https://images.unsplash.com/photo-1670927519969-dc5065aa5641?w=900&q=72&auto=format&fit=crop" alt="Produtor rural de chapéu no campo" loading="lazy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22V10M12 10c0-4 3-7 8-7 0 5-3 8-8 7zM12 13c0-3-2.5-5.5-7-5.5 0 4 2.5 6.5 7 5.5z"/></svg></span></div><div class="cp"><h3>Venda a prazo no agro</h3><p>Revendas e produtores: boleto com vencimento combinado e aviso quando o pagamento cai.</p><button type="button" class="pill azul" data-det>Saiba mais →</button></div></article>
+        <article class="card" id="card-profissional"><div class="foto"><img src="https://images.unsplash.com/photo-1765648580808-76d75e4f3833?w=900&q=72&auto=format&fit=crop" alt="Profissional sorrindo com o notebook" loading="lazy"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span></div><div class="cp"><h3>Profissionais autônomos</h3><p>Terminou o serviço, mandou o link. Funciona no seu CPF, com recibo automático.</p><button type="button" class="pill azul" data-det>Saiba mais →</button></div></article>
       </div>
       <button class="cseta d" aria-label="Próximo">›</button>
       <div class="cdots"></div>
@@ -437,8 +490,9 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
   </div>
 </section>
 
-<section id="produtos" style="padding-top:20px">
+<section id="produtos" class="alt">
   <div class="wrap">
+    <span class="eb">Produtos</span>
     <h2 class="rev">Todas as soluções de pagamento <b>num só lugar</b></h2>
     <p class="sub rev">Receber, cobrar, organizar e acompanhar: tudo o que a sua empresa precisa para cuidar do dinheiro que entra.</p>
     <div class="cat-filtros" id="cat-filtros" role="group" aria-label="Filtrar produtos"></div>
@@ -461,8 +515,9 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
   </div>
 </section>
 
-<section class="pq">
+<section class="pq alt">
   <div class="wrap">
+    <span class="eb">Diferenciais</span>
     <h2 class="rev">Por que escolher a <b>Pingou?</b></h2>
     <p class="sub rev">Tecnologia que trabalha sozinha e gente de verdade quando você precisa.</p>
     <div class="carr" id="carr-pq">
@@ -505,6 +560,7 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
 
 <section class="taxas" id="taxas">
   <div class="wrap">
+    <span class="eb">Taxas</span>
     <h2 class="rev">Taxas <b>simples e transparentes</b></h2>
     <p class="sub rev">Sem mensalidade, sem adesão e sem fidelidade. Cobrança gerada e não paga não custa nada.</p>
     <div class="tx">
@@ -529,20 +585,22 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
 <section class="qs" id="quem-somos">
   <div class="wrap">
     <div class="rev">
+      <span class="eb l">Segurança e transparência</span>
       <h2>Quem <b>somos</b></h2>
       <p class="sub">A Pingou Gestão de Pagamentos não é banco. Somos a empresa de tecnologia que organiza, cobra e confere os seus recebimentos. A conta e os pagamentos ficam com uma instituição de pagamento autorizada pelo Banco Central, no modelo de Banking as a Service (Resolução Conjunta nº 16/2025).</p>
       <div class="caminho" aria-label="Caminho do dinheiro"><span>Seu cliente paga</span><i>→</i><span>Asaas, autorizada pelo BC</span><i>→</i><span class="d">Sua conta, no seu nome</span></div>
     </div>
     <div class="rev">
-      <div class="papel"><i>💡</i><div><b>Pingou Gestão de Pagamentos</b><span>Tecnologia, robôs, painel e atendimento. Uma solução da Agência - Soluções em Tecnologia, CNPJ 34.636.073/0001-96, Coromandel - MG.</span></div></div>
-      <div class="papel"><i>🏦</i><div><b>Asaas Gestão Financeira IP S.A.</b><span>Instituição de pagamento autorizada pelo Banco Central, responsável pela conta e pelos pagamentos.</span></div></div>
-      <div class="papel"><i>🙋</i><div><b>Você</b><span>O dono do dinheiro. Cada empresa tem a própria conta, no seu CPF ou CNPJ.</span></div></div>
+      <div class="papel"><i><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></i><div><b>Pingou Gestão de Pagamentos</b><span>Tecnologia, robôs, painel e atendimento. Uma solução da Agência - Soluções em Tecnologia, CNPJ 34.636.073/0001-96, Coromandel - MG.</span></div></div>
+      <div class="papel"><i><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18M12 3l9 5H3z"/></svg></i><div><b>Asaas Gestão Financeira IP S.A.</b><span>Instituição de pagamento autorizada pelo Banco Central, responsável pela conta e pelos pagamentos.</span></div></div>
+      <div class="papel"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i><div><b>Você</b><span>O dono do dinheiro. Cada empresa tem a própria conta, no seu CPF ou CNPJ.</span></div></div>
     </div>
   </div>
 </section>
 
 <section style="padding-top:0">
   <div class="wrap">
+    <span class="eb">Dúvidas</span>
     <h2 class="rev">Perguntas <b>frequentes</b></h2>
     <p class="sub rev">Ainda com dúvida? O Pingo, nosso assistente, responde na hora.</p>
     <div class="faq rev" id="faq"></div>
@@ -569,7 +627,7 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
 <footer>
   <div class="wrap">
     <div class="rod">
-      <div><a class="logo" href="#" style="margin-bottom:14px;color:#fff"><img src="simbolo.svg" alt=""><span><b>pingou</b><small>Gestão de Pagamentos</small></span></a><p>Cobrança automática por PIX, boleto e cartão para empresas e profissionais.</p></div>
+      <div><a class="logo" href="#" style="margin-bottom:14px;color:#fff"><img src="simbolo.svg" alt=""><span><b>p<span class="i">i</span>ngou</b><small>Gestão de Pagamentos</small></span></a><p>Cobrança automática por PIX, boleto e cartão para empresas e profissionais.</p></div>
       <div><h4>Soluções</h4><a href="#solucoes">Mensalidades</a><a href="#solucoes">Link de pagamento</a><a href="#solucoes">Divisão de valores</a><a href="#taxas">Taxas</a></div>
       <div><h4>Institucional</h4><a href="#quem-somos">Quem somos</a><a href="../painel/?demo">Demonstração</a></div>
       <div><h4>Atendimento</h4><a data-zap="Olá! Preciso de atendimento da Pingou.">WhatsApp (34) 99721-1050</a><a href="../painel/">Acesse sua conta</a></div>
@@ -577,6 +635,13 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
     <div class="legal">Pingou Gestão de Pagamentos · uma solução da Agência - Soluções em Tecnologia · CNPJ 34.636.073/0001-96 · Coromandel - MG.<br>A Pingou não é instituição financeira nem instituição de pagamento. Conta e pagamentos providos por Asaas Gestão Financeira IP S.A., instituição de pagamento autorizada pelo Banco Central do Brasil, no modelo de Banking as a Service. Fotos ilustrativas: Unsplash.</div>
   </div>
 </footer>
+
+<dialog class="det" id="det" aria-labelledby="det-t">
+  <div class="dt"><span class="selo" id="det-s"></span><h3 id="det-t"></h3><button class="x" id="det-x" aria-label="Fechar">×</button></div>
+  <div class="db"><p id="det-d"></p><ul id="det-l"></ul>
+    <div class="acoes"><a class="pill sol" id="det-zap" target="_blank" rel="noopener">Quero este</a><a class="pill vaz" id="det-demo" href="../painel/?demo">Ver no painel</a></div>
+  </div>
+</dialog>
 
 <!-- Pingo: assistente automático. Roda inteiro no navegador, sem internet externa e sem inteligência artificial paga. -->
 <button class="pingo-btn" id="pingo-abre" aria-controls="pingo" aria-expanded="false"><img src="simbolo.svg" alt=""><span>Fale com o Pingo</span><em class="bal">Oi! Posso ajudar? 👋</em></button>
@@ -660,9 +725,56 @@ const PRODUTOS = [
 ];
 const CATS = [["todos","Todos"],["receber","Receber"],["cobrar","Cobrar"],["conta","Conta"],["gestao","Gestão"]];
 $("#cat-filtros").innerHTML = CATS.map(([k,n]) => `<button type="button" data-c="${k}" aria-pressed="${k==="todos"}">${n}</button>`).join("");
-const desenhaCat = c => { $("#cat").innerHTML = PRODUTOS.filter(p => c==="todos" || p[0]===c).map(([,i,t,d,st]) => `<article class="prod"><div class="topo-p"><span class="ic"><svg viewBox="0 0 24 24">${IC[i]}</svg></span><span class="selo ${st}">${st==="ok"?"Disponível":"Em breve"}</span></div><h3>${t}</h3><p>${d}</p></article>`).join(""); };
+const desenhaCat = c => { $("#cat").innerHTML = PRODUTOS.filter(p => c==="todos" || p[0]===c).map(([,i,t,d,st]) => `<article class="prod" tabindex="0" role="button" data-nome="${t}" aria-label="${t}: ver detalhes"><div class="topo-p"><span class="ic"><svg viewBox="0 0 24 24">${IC[i]}</svg></span><span class="selo ${st}">${st==="ok"?"Disponível":"Em breve"}</span></div><h3>${t}</h3><p>${d}</p><span class="mais">Ver detalhes →</span></article>`).join(""); };
 $$("#cat-filtros button").forEach(b => b.onclick = () => { $$("#cat-filtros button").forEach(x => x.setAttribute("aria-pressed", x===b)); desenhaCat(b.dataset.c); });
 desenhaCat("todos");
+
+// detalhes dos produtos (usados pelo catálogo, pelos cartões e pelo robô)
+const COMO = {
+  "PIX": ["QR Code e copia e cola gerados na hora", "Dinheiro na conta em segundos, 24 horas", "Baixa automática no painel"],
+  "Boleto": ["Vencimento, multa e juros configurados", "Também aceita PIX no mesmo boleto", "Baixa automática quando compensa"],
+  "Cartão de crédito": ["À vista ou parcelado em até 12x", "Pagamento pelo link, sem maquininha", "Aviso assim que o pagamento é aprovado"],
+  "Link de pagamento": ["Um link com PIX, boleto e cartão", "Envie no WhatsApp, e-mail ou redes sociais", "Você acompanha tudo no painel"],
+  "Mensalidades automáticas": ["Cadastre o cliente uma vez", "O robô gera a cobrança 7 dias antes de vencer", "Nunca duplica o mesmo mês"],
+  "Lembretes de cobrança": ["Aviso antes, no dia e depois do vencimento", "Pelos canais ativos: e-mail, SMS ou WhatsApp", "Menos atraso sem você cobrar"],
+  "Divisão de valores": ["Defina quanto vai para cada parceiro", "O valor sai separado no pagamento", "Sem transferência manual"],
+  "Baixa automática": ["Pagamento confirmado sozinho", "Sem conferir comprovante", "Painel sempre atualizado"],
+  "Painel e relatórios": ["Recebido, a receber e atrasado", "Funciona no celular e no computador", "Instala na tela inicial como app"],
+  "Integração com seu sistema": ["Avaliação técnica sem custo", "Ligação com site, app ou sistema de gestão", "Equipe acompanha a implantação"]
+};
+const CARD2PROD = { mensalidades: "Mensalidades automáticas", link: "Link de pagamento", divisao: "Divisão de valores", boleto: "Boleto", agro: "Boleto", profissional: "Link de pagamento" };
+const det = $("#det");
+function abrirDet(nome) {
+  const p = PRODUTOS.find(x => x[2] === nome); if (!p) return;
+  const ok = p[4] === "ok";
+  $("#det-s").className = "selo " + p[4]; $("#det-s").textContent = ok ? "Disponível" : "Em breve";
+  $("#det-t").textContent = p[2]; $("#det-d").textContent = p[3];
+  const itens = COMO[p[2]] || ["Em implantação na Pingou", "Avisamos você assim que entrar no ar", "Fale com a gente para reservar"];
+  $("#det-l").replaceChildren(...itens.map(t => Object.assign(document.createElement("li"), { textContent: t })));
+  $("#det-zap").textContent = ok ? "Quero este" : "Quero ser avisado";
+  $("#det-zap").href = zapLink(ok ? `Olá! Quero usar ${p[2]} da Pingou.` : `Olá! Quero ser avisado quando ${p[2]} estiver disponível na Pingou.`);
+  $("#det-demo").hidden = !ok;
+  det.showModal();
+}
+$("#det-x").onclick = () => det.close();
+det.addEventListener("click", e => { if (e.target === det) det.close(); });
+$("#cat").addEventListener("click", e => { const c = e.target.closest(".prod"); if (c) abrirDet(c.dataset.nome); });
+$("#cat").addEventListener("keydown", e => { const c = e.target.closest(".prod"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirDet(c.dataset.nome); } });
+$$("[data-det]").forEach(b => b.onclick = () => abrirDet(CARD2PROD[b.closest(".card").id.replace("card-", "")]));
+// atalhos: mostram o produto no catálogo e destacam
+$$("[data-prod]").forEach(a => a.addEventListener("click", e => {
+  e.preventDefault(); $$("#cat-filtros button").forEach(x => x.setAttribute("aria-pressed", x.dataset.c === "todos")); desenhaCat("todos");
+  const alvo = $$("#cat .prod").find(c => c.dataset.nome === a.dataset.prod);
+  if (alvo) { alvo.scrollIntoView({ behavior: "smooth", block: "center" }); alvo.classList.add("destaca"); setTimeout(() => alvo.classList.remove("destaca"), 2600); }
+}));
+$$("[data-foco]").forEach(a => a.addEventListener("click", () => setTimeout(() => $("#" + a.dataset.foco).focus({ preventScroll: true }), 600)));
+// abas do topo: levam ao cartão do público e destacam
+$$("[data-card]").forEach(a => a.addEventListener("click", e => {
+  e.preventDefault(); $$(".abas nav a").forEach(x => x.removeAttribute("aria-current")); a.setAttribute("aria-current", "page");
+  const card = $("#card-" + a.dataset.card), tr = card.parentElement;
+  $("#solucoes").scrollIntoView({ behavior: "smooth" });
+  setTimeout(() => { tr.scrollTo({ left: card.offsetLeft - tr.offsetLeft, behavior: "smooth" }); card.animate([{ transform: "scale(1)" }, { transform: "scale(1.03)" }, { transform: "scale(1)" }], { duration: 900 }); }, 500);
+}));
 
 // taxas e simulador
 $("#tabela").innerHTML = Object.values(TAXAS).map(t => `<div class="tr"><div><h3>${t.nome}</h3><p>${t.desc}</p></div><div class="p">${t.pct ? t.pct.toLocaleString("pt-BR") + "%" : brl(t.fixo)}<small>${t.pct ? "+ " + brl(t.fixo) + " por venda" : "por cobrança paga"}</small></div></div>`).join("")
