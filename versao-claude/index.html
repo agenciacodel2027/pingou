@@ -578,7 +578,7 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
         <div class="res t"><span>Na sua conta</span><span id="r-liq"></span></div>
       </div>
     </div>
-    <p class="nota">PIX cai na hora; boleto, em até 1 dia útil após o pagamento; cartão, em até 32 dias. Cartão parcelado tem taxa por faixa. Taxas para novos clientes, sujeitas a mudança com aviso prévio.</p>
+    <p class="nota">PIX cai na hora; boleto, em até 1 dia útil após o pagamento; cartão, em até 32 dias. Cartão de crédito: à vista 3,49%, de 2 a 6x 4,19% e de 7 a 12x 4,79%, sempre + R$ 0,49 por venda, sobre o valor total. O simulador usa a taxa à vista. Taxas para novos clientes, sujeitas a mudança com aviso prévio.</p>
   </div>
 </section>
 
@@ -657,7 +657,7 @@ footer{background:#0A3533;color:rgba(255,255,255,.7);padding:56px 0 30px;font-si
 const TAXAS = {
   pix:    { nome: "PIX",    fixo: 1.99, pct: 0,    desc: "Cai na hora, a qualquer hora" },
   boleto: { nome: "Boleto", fixo: 2.49, pct: 0,    desc: "Compensa em até 1 dia útil" },
-  cartao: { nome: "Cartão de crédito", fixo: 0.49, pct: 3.49, desc: "À vista · parcelado em até 12x" }
+  cartao: { nome: "Cartão de crédito", fixo: 0.49, pct: 3.49, desc: "À vista · 2 a 6x: 4,19% · 7 a 12x: 4,79%", faixas: "à vista 3,49%, de 2 a 6x 4,19% e de 7 a 12x 4,79%, sempre + R$ 0,49 por venda" }
 };
 const ZAP = "5534997211050";
 // ====================================
@@ -791,7 +791,7 @@ const KB = [
   { p: "É seguro usar a Pingou?", c: ["seguro", "segura", "seguranca", "confiavel", "confianca", "golpe", "central"], r: "Sim. O dinheiro não passa pela Pingou: ele cai direto na conta no seu nome, na Asaas Gestão Financeira IP S.A., instituição de pagamento autorizada pelo Banco Central. A Pingou é a empresa de tecnologia que cobra, confere e avisa." },
   { p: "Quais produtos a Pingou oferece?", c: ["produto", "produtos", "servico", "servicos", "oferece", "solucoes", "conta digital", "nota fiscal", "serasa", "antecipacao", "transferencia"], r: () => "Já disponíveis: " + PRODUTOS.filter(p=>p[4]==="ok").map(p=>p[2]).join(", ") + ".\nEm breve: " + PRODUTOS.filter(p=>p[4]==="breve").map(p=>p[2]).join(", ") + "." },
   { p: "Existe mensalidade ou fidelidade?", c: ["mensalidade", "fidelidade", "adesao", "contrato", "cancelar", "gratis", "plano"], r: "Não. Você não paga mensalidade, adesão nem fidelidade. A taxa só é cobrada quando uma cobrança é paga, e você pode parar quando quiser." },
-  { p: "Quais são as taxas?", c: ["taxa", "taxas", "custa", "preco", "valor", "quanto", "cobra"], r: () => "Nossas taxas por cobrança paga:\n" + Object.values(TAXAS).map(t => `• ${t.nome}: ${t.pct ? t.pct.toLocaleString("pt-BR") + "% + " + brl(t.fixo) : brl(t.fixo)}`).join("\n") + "\nCobrança não paga não custa nada." },
+  { p: "Quais são as taxas?", c: ["taxa", "taxas", "custa", "preco", "valor", "quanto", "cobra"], r: () => "Nossas taxas por cobrança paga:\n" + Object.values(TAXAS).map(t => `• ${t.nome}: ${t.faixas || (t.pct ? t.pct.toLocaleString("pt-BR") + "% + " + brl(t.fixo) : brl(t.fixo))}`).join("\n") + "\nCobrança não paga não custa nada." },
   { p: "Quando o dinheiro cai na conta?", c: ["cai", "prazo", "quando", "receber", "recebo", "dias", "demora"], r: "PIX cai na hora. Boleto, em até 1 dia útil depois do pagamento. Cartão de crédito, em até 32 dias." },
   { p: "Pessoa física pode usar?", c: ["cpf", "pessoa", "fisica", "autonomo", "mei", "sem cnpj"], r: "Pode. Autônomos e quem vende sem CNPJ abrem a conta no próprio CPF." },
   { p: "Como o cliente recebe a cobrança?", c: ["cliente", "recebe", "link", "whatsapp", "email", "enviar", "mandar"], r: "Por um link no WhatsApp ou por e-mail. Ele abre e escolhe PIX, boleto ou cartão em até 12x." },
