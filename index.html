@@ -85,6 +85,19 @@ header.sombra{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 .bs img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 7s ease}
 .bs.on img{transform:scale(1)}
 .bs::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,79,76,.92) 0%,rgba(14,79,76,.7) 38%,rgba(14,79,76,0) 70%)}
+/* Telas largas: a foto fica à direita, inteira, e o texto num fundo verde à esquerda (não cobre rostos). */
+@media(min-width:861px){
+  .bs img{position:absolute;right:0;top:0;width:62%;object-position:50% 35%}
+  .bs::after{background:linear-gradient(90deg,var(--marinho) 0%,var(--marinho) 38%,rgba(14,79,76,.55) 46%,rgba(14,79,76,0) 60%)}
+}
+/* Celular: foto inteira em cima, texto embaixo. */
+@media(max-width:860px){
+  section.banner#banner{height:auto;min-height:0}
+  .banner .bs{position:absolute}.banner .bs.on{position:relative}
+  .banner .bs img{position:absolute;left:0;top:0;height:300px;object-position:50% 30%}
+  .banner .bs::after{background:linear-gradient(180deg,rgba(14,79,76,0) 0,rgba(14,79,76,0) 200px,var(--marinho) 300px)}
+  .banner .bs .txt{position:relative;inset:auto;display:block;padding:285px 0 128px}
+}
 .bs .txt{position:absolute;inset:0;z-index:2;display:flex;align-items:center}
 .bs .txt>div{max-width:560px;color:#fff}
 .bs .et{display:inline-block;background:var(--sol);color:var(--marinho);font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:99px;margin-bottom:18px}
