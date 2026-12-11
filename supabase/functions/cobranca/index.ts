@@ -188,6 +188,82 @@ async function configValor(chave: string, padrao: unknown) {
   const rows = await db(`pingou_config?chave=eq.${encodeURIComponent(chave)}&select=valor`);
   return rows?.length ? rows[0].valor : padrao;
 }
+// ---------- Marketing: publicação nas redes pela API oficial da Meta ----------
+const META_API = "https://graph.facebook.com/v22.0";
+const siteUrl = () => (env("SITE_URL") || "https://agenciacodel2027.github.io/pingou/").replace(/\/?$/, "/");
+function metaStatus() { return { ligado: Boolean(env("META_TOKEN") && env("IG_USER_ID") && env("FB_PAGE_ID")), instagram: Boolean(env("IG_USER_ID")), facebook: Boolean(env("FB_PAGE_ID")) }; }
+function cleanPost(input: any) {
+  const data = String(input.data || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) throw new Error("Escolha a data do post.");
+  const horario = /^\d{2}:\d{2}$/.test(String(input.horario || "")) ? String(input.horario) : "12:10";
+  const formato = ["feed", "story", "reels"].includes(input.formato) ? input.formato : "feed";
+  const midia = String(input.midia || "").trim();
+  if (!/^(marketing\/publico\/[a-z0-9-]+\.(jpg|mp4)|https:\/\/\S+\.(jpg|jpeg|mp4))$/i.test(midia)) throw new Error("Escolha uma imagem (JPG) ou vídeo (MP4).");
+  if (formato === "reels" && !/\.mp4$/i.test(midia)) throw new Error("Reels precisa de vídeo MP4.");
+  if (formato !== "reels" && /\.mp4$/i.test(midia)) throw new Error("Para vídeo, escolha o formato Reels.");
+  const redes = formato === "story" ? ["story"] : (Array.isArray(input.redes) ? input.redes.filter((r: string) => ["instagram", "facebook"].includes(r)) : []);
+  if (!redes.length) throw new Error("Escolha pelo menos uma rede.");
+  const legenda = String(input.legenda || "").slice(0, 2200);
+  return { data, horario, formato, redes, titulo: String(input.titulo || "").slice(0, 120), legenda, midia, situacao: input.rascunho ? "rascunho" : "agendado" };
+}
+async function meta(path: string, params: Record<string, string>, method = "POST") {
+  const body = new URLSearchParams({ ...params, access_token: env("META_TOKEN") });
+  const res = method === "GET" ? await fetch(`${META_API}/${path}?${body}`) : await fetch(`${META_API}/${path}`, { method, body });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || j.error) throw new Error(j.error?.error_user_msg || j.error?.message || `Meta respondeu ${res.status}`);
+  return j;
+}
+async function igPronto(container: string) {
+  for (let i = 0; i < 24; i++) {
+    const st = await meta(container, { fields: "status_code" }, "GET");
+    if (st.status_code === "FINISHED") return;
+    if (st.status_code === "ERROR" || st.status_code === "EXPIRED") throw new Error("A Meta não conseguiu processar a mídia.");
+    await new Promise(r => setTimeout(r, 5000));
+  }
+  throw new Error("A Meta demorou demais para processar o vídeo. Tente de novo.");
+}
+async function publishPost(post: any) {
+  if (!metaStatus().ligado) return { ok: false, erro: "As redes ainda não estão ligadas ao painel. Veja Marketing > Redes." };
+  const url = /^https:/.test(post.midia) ? post.midia : siteUrl() + post.midia;
+  const ig = env("IG_USER_ID"), page = env("FB_PAGE_ID");
+  const links: Record<string, string> = { ...(post.links || {}) };
+  try {
+    for (const rede of post.redes) {
+      if (links[rede]) continue; // já saiu nessa rede
+      if (rede === "instagram" || rede === "story") {
+        const params: Record<string, string> = post.formato === "reels" ? { media_type: "REELS", video_url: url, caption: post.legenda }
+          : rede === "story" ? { media_type: "STORIES", image_url: url } : { image_url: url, caption: post.legenda };
+        const c = await meta(`${ig}/media`, params);
+        if (post.formato === "reels" || rede === "story") await igPronto(c.id);
+        const pub = await meta(`${ig}/media_publish`, { creation_id: c.id });
+        const info = await meta(pub.id, { fields: "permalink" }, "GET").catch(() => ({}));
+        links[rede] = info.permalink || "https://www.instagram.com/";
+      } else if (rede === "facebook") {
+        const r = post.formato === "reels" ? await meta(`${page}/videos`, { file_url: url, description: post.legenda })
+          : await meta(`${page}/photos`, { url, message: post.legenda });
+        links.facebook = `https://www.facebook.com/${r.post_id || r.id}`;
+      }
+      await db(`pingou_mkt_posts?id=eq.${post.id}`, { method: "PATCH", body: JSON.stringify({ links }) });
+    }
+    await db(`pingou_mkt_posts?id=eq.${post.id}`, { method: "PATCH", body: JSON.stringify({ situacao: "publicado", links, erro: null, publicado_em: new Date().toISOString() }) });
+    return { ok: true, links };
+  } catch (e) {
+    const erro = String((e as Error).message || e).slice(0, 400);
+    await db(`pingou_mkt_posts?id=eq.${post.id}`, { method: "PATCH", body: JSON.stringify({ situacao: "erro", links, erro }) });
+    return { ok: false, erro };
+  }
+}
+// Robô: publica o que já passou da hora (no máximo 3 por rodada; para no primeiro erro).
+async function publishDuePosts() {
+  if (!metaStatus().ligado) return { publicados: 0, aviso: "redes não ligadas" };
+  const agora = new Date(Date.now() - 3 * 3600000); // horário de Brasília
+  const hoje = agora.toISOString().slice(0, 10), hora = agora.toISOString().slice(11, 16);
+  const rows = await db(`pingou_mkt_posts?situacao=eq.agendado&or=(data.lt.${hoje},and(data.eq.${hoje},horario.lte.${hora}))&data=gte.${new Date(agora.getTime() - 2 * 86400000).toISOString().slice(0, 10)}&order=data.asc,horario.asc&limit=3&select=*`);
+  let publicados = 0;
+  for (const p of rows || []) { const r = await publishPost(p); if (!r.ok) return { publicados, erro: r.erro }; publicados++; }
+  return { publicados };
+}
+
 async function listUsers(escritorioId: string | null) {
   const filtro = escritorioId ? `escritorio_id=eq.${escritorioId}` : "escritorio_id=is.null";
   return await db(`pingou_usuarios?${filtro}&select=email,nome,papel,ativo,created_at&order=created_at.asc`) || [];
@@ -428,6 +504,11 @@ async function route(req: Request) {
     if (!robotKey || req.headers.get("x-robo") !== robotKey) return json({ ok: false, erro: "Acesso não autorizado." }, 401);
     return json(await runRobots());
   }
+  if (routeName === "robo_marketing") {
+    const robotKey = env("ROBO_SENHA");
+    if (!robotKey || req.headers.get("x-robo") !== robotKey) return json({ ok: false, erro: "Acesso não autorizado." }, 401);
+    return json({ ok: true, ...(await publishDuePosts()) });
+  }
   const input = bodyObject(await req.json().catch(() => ({})));
   // Configurações públicas (sem login): só o que a tela de entrada precisa saber.
   if (routeName === "config_publica") return json({ ok: true, demonstracao: await configValor("demonstracao", true) });
@@ -443,7 +524,7 @@ async function route(req: Request) {
 
   const ROTAS_AGENCIA: Record<string, string[]> = {
     resumo: PAPEIS_AGENCIA, contas_asaas: PAPEIS_AGENCIA, auditoria: ["dono"], usuarios_agencia: ["dono"],
-    escritorio: ["dono"], config: ["dono"], config_salvar: ["dono"], robo_agora: ["dono", "financeiro"], sandbox_documentos: ["dono"], convidar: ["dono"], usuario_ativo: ["dono"],
+    escritorio: ["dono"], mkt_lista: PAPEIS_AGENCIA, mkt_salvar: PAPEIS_AGENCIA, mkt_apagar: ["dono", "atendimento"], mkt_publicar: ["dono", "atendimento"], config: ["dono"], config_salvar: ["dono"], robo_agora: ["dono", "financeiro"], sandbox_documentos: ["dono"], convidar: ["dono"], usuario_ativo: ["dono"],
   };
   if (routeName === "primeiro_dono" || ROTAS_AGENCIA[routeName]) {
     // Senha única da agência: só serve para cadastrar o primeiro dono. Depois disso, só login com e-mail, senha e duas etapas.
@@ -466,6 +547,34 @@ async function route(req: Request) {
     }
     if (!ROTAS_AGENCIA[routeName].includes(quem.papel)) return json({ ok: false, erro: "Seu perfil não tem permissão para isso." }, 403);
     if (routeName === "contas_asaas") return json({ ok: true, ...(await asaasOverview()) });
+    if (routeName === "mkt_lista") return json({ ok: true, meta: metaStatus(), site: siteUrl(), posts: await db("pingou_mkt_posts?select=*&order=data.asc,horario.asc&limit=500") });
+    if (routeName === "mkt_salvar") {
+      const post = cleanPost(input);
+      const id = Number(input.id || 0);
+      const rows = id
+        ? await db(`pingou_mkt_posts?id=eq.${id}&situacao=neq.publicado`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ ...post, erro: null }) })
+        : await db("pingou_mkt_posts", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(post) });
+      if (!rows?.length) throw new Error("Post não encontrado ou já publicado.");
+      await audit(req, quem, id ? "post_editado" : "post_criado", { id: rows[0].id, data: post.data });
+      return json({ ok: true, post: rows[0] });
+    }
+    if (routeName === "mkt_apagar") {
+      const id = Number(input.id || 0);
+      const rows = await db(`pingou_mkt_posts?id=eq.${id}&situacao=neq.publicado`, { method: "DELETE", headers: { Prefer: "return=representation" } });
+      if (!rows?.length) throw new Error("Post não encontrado ou já publicado.");
+      await audit(req, quem, "post_apagado", { id });
+      return json({ ok: true });
+    }
+    if (routeName === "mkt_publicar") {
+      const id = Number(input.id || 0);
+      const rows = await db(`pingou_mkt_posts?id=eq.${id}&select=*`);
+      if (!rows?.length) throw new Error("Post não encontrado.");
+      if (rows[0].situacao === "publicado") throw new Error("Este post já foi publicado.");
+      const r = await publishPost(rows[0]);
+      await audit(req, quem, "post_publicado_agora", { id, ok: r.ok });
+      if (!r.ok) throw new Error(r.erro);
+      return json({ ok: true, links: r.links });
+    }
     if (routeName === "config") return json({ ok: true, demonstracao: await configValor("demonstracao", true) });
     if (routeName === "config_salvar") {
       const ligada = Boolean(input.demonstracao);

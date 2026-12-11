@@ -47,6 +47,7 @@
       <button class="nav-item" data-v="clientes"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg></span> Clientes</button>
       <button class="nav-item" data-v="novo"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.6 3.1-6.5 7-6.5 1.4 0 2.7.4 3.8 1"/><path d="M18 14v6M15 17h6"/></svg></span> Novo cliente</button>
       <button class="nav-item" data-v="asaas"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 12 4l9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></span> Asaas</button>
+      <button class="nav-item" data-v="marketing"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></span> Marketing</button>
       <button class="nav-item" data-v="robos"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4"/><circle cx="9" cy="13.5" r="1.3"/><circle cx="15" cy="13.5" r="1.3"/></svg></span> Robôs</button>
       <button class="nav-item" data-v="acessos"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg></span> Acessos</button>
     </nav>
@@ -69,6 +70,7 @@
       <button data-ir="novo"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.6 3.1-6.5 7-6.5 1.4 0 2.7.4 3.8 1"/><path d="M18 14v6M15 17h6"/></svg></span><b>Cadastrar cliente novo</b><small>Abre a conta de cobrança dele</small></button>
       <button data-ir="clientes"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg></span><b>Ver meus clientes</b><small>Quanto cada um movimentou</small></button>
       <button data-ir="acessos"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span><b>Convidar uma pessoa</b><small>Equipe ou cliente</small></button>
+      <button data-ir="marketing"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></span><b>Postar nas redes</b><small>Calendário e criativos</small></button>
       <button data-ir="asaas"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 12 4l9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></span><b>Ver a Asaas</b><small>Se está tudo conectado</small></button>
     </div>
   </section>
@@ -119,6 +121,52 @@
     <div class="bloco">
     <h2>Conexão com a Asaas</h2>
     <div id="asaas-con"><p class="sub">Consultando a Asaas...</p></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-marketing" hidden>
+    <h1>Marketing</h1>
+    <p class="sub">Planeje e publique nas redes da Pingou. O robô posta sozinho no dia e na hora marcados.</p>
+    <div class="abas mk-abas" id="mk-abas" role="tablist">
+      <button aria-pressed="true" data-aba="cal">Calendário</button><button aria-pressed="false" data-aba="novo">Novo post</button><button aria-pressed="false" data-aba="criativos">Criativos</button><button aria-pressed="false" data-aba="redes">Redes</button>
+    </div>
+    <div class="mk-aba" data-aba="cal">
+      <div class="cartoes mk-kpis"><div class="cartao"><span>Agendados</span><b id="mk-ag">0</b></div><div class="cartao"><span>Publicados</span><b id="mk-pub">0</b></div><div class="cartao"><span>Com erro</span><b id="mk-err">0</b></div><div class="cartao"><span>Redes</span><b id="mk-redes">—</b></div></div>
+      <div id="mk-aviso"></div>
+      <div id="mk-lista"></div>
+    </div>
+    <div class="mk-aba" data-aba="novo" hidden>
+      <div class="bloco">
+        <form id="mk-form" class="campos">
+          <input type="hidden" name="id">
+          <label>Dia<input name="data" type="date" required></label>
+          <label>Horário<select name="horario"><option value="07:40">Manhã · 7h40</option><option value="12:10" selected>Almoço · 12h10</option><option value="19:30">Noite · 19h30</option></select></label>
+          <label>Tipo<select name="formato"><option value="feed">Post no feed (imagem)</option><option value="story">Story (imagem)</option><option value="reels">Reels (vídeo)</option></select></label>
+          <label class="largo">Assunto (só para vocês)<input name="titulo" maxlength="120" placeholder="ex.: Taxas claras"></label>
+          <fieldset class="largo mk-redes" data-redes><legend>Onde publicar</legend><label><input type="checkbox" name="instagram" checked> Instagram</label><label><input type="checkbox" name="facebook" checked> Facebook</label></fieldset>
+          <label class="largo" data-legenda>Legenda<textarea name="legenda" rows="6" maxlength="2200" placeholder="Escreva o texto do post"></textarea></label>
+          <div class="largo"><b class="mk-rot">Imagem ou vídeo</b><div class="mk-galeria" id="mk-escolha"></div><input type="hidden" name="midia" required></div>
+        </form>
+        <div class="linha-b"><button class="btn btn-ouro" id="mk-salvar">Agendar post</button><button class="btn btn-claro" id="mk-rascunho">Salvar como rascunho</button><button class="btn btn-claro" id="mk-cancelar" hidden>Cancelar edição</button></div>
+      </div>
+    </div>
+    <div class="mk-aba" data-aba="criativos" hidden>
+      <p class="sub">Todos os criativos da campanha. Clique para abrir e baixar.</p>
+      <div class="mk-galeria grande" id="mk-criativos"></div>
+    </div>
+    <div class="mk-aba" data-aba="redes" hidden>
+      <div class="bloco" id="mk-con"></div>
+      <div class="bloco">
+        <h2>Como ligar as redes ao painel</h2>
+        <p class="sub">Uma vez só. Depois disso o robô publica sozinho.</p>
+        <ol class="mk-passos">
+          <li><b>Crie a conta do Instagram</b> @pingoupagamentos e mude para <b>conta profissional</b> (Configurações › Tipo de conta).</li>
+          <li><b>Crie a página do Facebook</b> "Pingou Gestão de Pagamentos", categoria Serviço financeiro. Foto e capa estão em Criativos.</li>
+          <li><b>Ligue o Instagram à página:</b> no Instagram, Editar perfil › Página › escolha a página da Pingou.</li>
+          <li><b>Chame a equipe técnica (o Claude)</b> para criar o app da Meta e gerar a chave permanente. Você só aceita as permissões na tela da Meta.</li>
+        </ol>
+        <p class="sub" style="margin:0">Usamos só a API oficial da Meta: o robô publica e não curte, não segue nem manda mensagem. Por isso não dá bloqueio.</p>
+      </div>
     </div>
   </section>
 
@@ -237,10 +285,97 @@
     try { await central("usuario_ativo", { email: b.dataset.email, ativo: b.dataset.ativo === "1" }); toast("Pronto."); acessos(await central("resumo")); } catch (err) { toast(err.message); }
   };
 
+  // ---------- marketing ----------
+  const MIDIAS = ["01-cuida-da-cobranca","02-zero-mensalidade","03-taxas","04-cobrou-pingou","05-mensalidades","06-whatsapp-link","07-agro","08-autonomo","09-manifesto","10-gente-de-verdade"].map(n => ({ arq: n + ".jpg", tipo: "feed" }))
+    .concat(["s01-cuida-da-cobranca","s02-zero-mensalidade","s03-taxas","s04-manifesto"].map(n => ({ arq: n + ".jpg", tipo: "story" })))
+    .concat([{ arq: "pingou-apresentacao-reels.mp4", tipo: "reels" }, { arq: "capa-facebook.jpg", tipo: "capa" }, { arq: "capa-linkedin.jpg", tipo: "capa" }, { arq: "perfil-1080.png", tipo: "perfil" }]);
+  const SITE = new URL("../", location.href).href;
+  const urlMidia = m => /^https:/.test(m) ? m : SITE + m;
+  const SIT_MK = { agendado: "Agendado", publicado: "Publicado", erro: "Deu erro", rascunho: "Rascunho" };
+  const FORM_MK = { feed: "Feed", story: "Story", reels: "Reels" };
+  let mk = { posts: [], meta: { ligado: false } };
+  function demoPosts() {
+    const base = new Date(); base.setHours(12, 0, 0, 0); const d = n => new Date(base.getTime() + n * 86400000).toISOString().slice(0, 10);
+    return [
+      { id: 1, data: d(-3), horario: "12:10", formato: "feed", redes: ["instagram", "facebook"], titulo: "Apresentação", legenda: "Exemplo de legenda.", midia: "marketing/publico/09-manifesto.jpg", situacao: "publicado", links: { instagram: "#", facebook: "#" } },
+      { id: 2, data: d(-1), horario: "07:40", formato: "story", redes: ["story"], titulo: "Story · taxas", legenda: "", midia: "marketing/publico/s03-taxas.jpg", situacao: "publicado", links: { story: "#" } },
+      { id: 3, data: d(0), horario: "19:30", formato: "reels", redes: ["instagram", "facebook"], titulo: "Vídeo de apresentação", legenda: "Exemplo.", midia: "marketing/publico/pingou-apresentacao-reels.mp4", situacao: "agendado", links: {} },
+      { id: 4, data: d(2), horario: "12:10", formato: "feed", redes: ["instagram", "facebook"], titulo: "Zero mensalidade", legenda: "Exemplo.", midia: "marketing/publico/02-zero-mensalidade.jpg", situacao: "agendado", links: {} },
+      { id: 5, data: d(4), horario: "12:10", formato: "feed", redes: ["instagram"], titulo: "Taxas claras", legenda: "Exemplo.", midia: "marketing/publico/03-taxas.jpg", situacao: "rascunho", links: {} }];
+  }
+  async function carregarMk() {
+    try { mk = conf.demo ? { posts: demoPosts(), meta: { ligado: false } } : await central("mkt_lista"); desenharMk(); }
+    catch (e) { $("#mk-lista").innerHTML = `<p class="sub">Não carregou: ${esc(e.message)}</p>`; }
+  }
+  function miniatura(m, cls = "") { return /\.mp4$/.test(m) ? `<video class="${cls}" src="${esc(urlMidia(m))}#t=1" muted preload="metadata"></video>` : `<img class="${cls}" src="${esc(urlMidia(m))}" alt="" loading="lazy">`; }
+  function desenharMk() {
+    const conta = s => mk.posts.filter(p => p.situacao === s).length;
+    $("#mk-ag").textContent = conta("agendado"); $("#mk-pub").textContent = conta("publicado"); $("#mk-err").textContent = conta("erro");
+    $("#mk-redes").textContent = mk.meta.ligado ? "Ligadas" : "Não ligadas";
+    $("#mk-aviso").innerHTML = mk.meta.ligado ? "" : `<div class="aviso">As redes ainda não estão ligadas, então o robô ainda não publica. <button class="link-botao" data-aba-ir="redes">Ver como ligar →</button></div>`;
+    const hoje = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+    const grupos = {};
+    mk.posts.forEach(p => { const dt = new Date(p.data + "T12:00"); const seg = new Date(dt); seg.setDate(dt.getDate() - ((dt.getDay() + 6) % 7)); const k = seg.toISOString().slice(0, 10); (grupos[k] = grupos[k] || []).push(p); });
+    $("#mk-lista").innerHTML = Object.keys(grupos).sort().map(k => `<div class="bloco mk-semana"><h3>Semana de ${new Date(k + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "long" })}</h3>
+      ${grupos[k].map(p => `<article class="mk-post ${p.data === hoje ? "hoje" : ""}">${miniatura(p.midia, "mk-mini")}
+        <div class="mk-info"><b>${esc(p.titulo || FORM_MK[p.formato])}</b><small>${new Date(p.data + "T12:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" })} · ${esc(p.horario.slice(0, 5))} · ${FORM_MK[p.formato]} · ${p.redes.map(r => r === "story" ? "Story" : r === "instagram" ? "Instagram" : "Facebook").join(" + ")}</small>
+        ${p.erro ? `<small class="mk-erro">${esc(p.erro)}</small>` : ""}</div>
+        <span class="mk-sit ${p.situacao}">${SIT_MK[p.situacao]}</span>
+        <div class="mk-acoes">${p.situacao === "publicado" ? Object.entries(p.links || {}).map(([r, l]) => `<a class="btn btn-claro btn-p" href="${esc(l)}" target="_blank" rel="noopener">Ver no ${r === "facebook" ? "Facebook" : "Instagram"}</a>`).join("")
+          : `<button class="btn btn-ouro btn-p" data-mk-pub="${p.id}">Publicar agora</button><button class="btn btn-claro btn-p" data-mk-edit="${p.id}">Editar</button><button class="btn btn-claro btn-p" data-mk-del="${p.id}">Apagar</button>`}</div></article>`).join("")}</div>`).join("") || `<div class="bloco vazio">Nenhum post ainda. Crie o primeiro em "Novo post".</div>`;
+    $("#mk-con").innerHTML = mk.meta.ligado ? `<h2>Redes ligadas</h2><p class="sub" style="margin:0">Instagram e Facebook conectados. O robô publica às 7h40, 12h10 e 19h30.</p>`
+      : `<h2>Redes ainda não ligadas</h2><p class="sub" style="margin:0">Siga os passos abaixo. Enquanto isso, você já pode montar o calendário: os posts ficam guardados e saem quando ligar.</p>`;
+  }
+  function abaMk(a) { document.querySelectorAll("#mk-abas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.aba === a)); document.querySelectorAll(".mk-aba").forEach(x => { x.hidden = x.dataset.aba !== a; }); }
+  $("#mk-abas").onclick = e => { const b = e.target.closest("[data-aba]"); if (b) abaMk(b.dataset.aba); };
+  $("#v-marketing").addEventListener("click", e => { const b = e.target.closest("[data-aba-ir]"); if (b) abaMk(b.dataset.abaIr); });
+  function galeriaEscolha() {
+    const f = $("#mk-form"), tipo = f.formato.value;
+    const lista = MIDIAS.filter(m => m.tipo === tipo);
+    $("#mk-escolha").innerHTML = lista.map(m => `<button type="button" data-midia="marketing/publico/${m.arq}" class="${f.midia.value === "marketing/publico/" + m.arq ? "on" : ""}">${miniatura("marketing/publico/" + m.arq)}</button>`).join("");
+    f.querySelector("[data-redes]").hidden = tipo === "story"; f.querySelector("[data-legenda]").hidden = tipo === "story";
+  }
+  $("#mk-form").formato.onchange = () => { $("#mk-form").midia.value = ""; galeriaEscolha(); };
+  $("#mk-escolha").onclick = e => { const b = e.target.closest("[data-midia]"); if (!b) return; $("#mk-form").midia.value = b.dataset.midia; galeriaEscolha(); };
+  function limparMk() { const f = $("#mk-form"); f.reset(); f.id.value = ""; f.midia.value = ""; f.data.value = new Date(Date.now() + 86400000).toISOString().slice(0, 10); $("#mk-cancelar").hidden = true; $("#mk-salvar").textContent = "Agendar post"; galeriaEscolha(); }
+  async function salvarMk(rascunho) {
+    const f = $("#mk-form");
+    if (!f.data.value) return toast("Escolha o dia.");
+    if (!f.midia.value) return toast("Escolha a imagem ou o vídeo.");
+    const redes = f.formato.value === "story" ? ["story"] : ["instagram", "facebook"].filter(r => f[r].checked);
+    if (!redes.length) return toast("Marque pelo menos uma rede.");
+    const corpo = { id: f.id.value || undefined, data: f.data.value, horario: f.horario.value, formato: f.formato.value, titulo: f.titulo.value.trim(), legenda: f.legenda.value, midia: f.midia.value, redes, rascunho };
+    if (conf.demo) { toast("Na demonstração o post não é salvo."); return; }
+    try { await central("mkt_salvar", corpo); toast(rascunho ? "Rascunho salvo." : "Post agendado!"); limparMk(); abaMk("cal"); carregarMk(); } catch (e) { toast("Não salvou: " + e.message); }
+  }
+  $("#mk-salvar").onclick = () => salvarMk(false);
+  $("#mk-rascunho").onclick = () => salvarMk(true);
+  $("#mk-cancelar").onclick = () => { limparMk(); abaMk("cal"); };
+  $("#mk-lista").onclick = async e => {
+    const pub = e.target.closest("[data-mk-pub]"), ed = e.target.closest("[data-mk-edit]"), del = e.target.closest("[data-mk-del]");
+    if (ed) {
+      const p = mk.posts.find(x => String(x.id) === ed.dataset.mkEdit), f = $("#mk-form");
+      f.id.value = p.id; f.data.value = p.data; f.horario.value = p.horario.slice(0, 5); f.formato.value = p.formato; f.titulo.value = p.titulo; f.legenda.value = p.legenda; f.midia.value = p.midia;
+      f.instagram.checked = p.redes.includes("instagram"); f.facebook.checked = p.redes.includes("facebook");
+      $("#mk-cancelar").hidden = false; $("#mk-salvar").textContent = "Salvar alterações"; galeriaEscolha(); abaMk("novo"); return;
+    }
+    if (conf.demo && (pub || del)) return toast("Na demonstração nada é publicado ou apagado.");
+    if (del) { if (!confirm("Apagar este post?")) return; try { await central("mkt_apagar", { id: Number(del.dataset.mkDel) }); toast("Post apagado."); carregarMk(); } catch (err) { toast(err.message); } return; }
+    if (pub) {
+      if (!confirm("Publicar este post agora nas redes?")) return;
+      pub.disabled = true; pub.textContent = "Publicando...";
+      try { await central("mkt_publicar", { id: Number(pub.dataset.mkPub) }); toast("Publicado!"); } catch (err) { toast("Não publicou: " + err.message); }
+      carregarMk();
+    }
+  };
+  $("#mk-criativos").innerHTML = MIDIAS.map(m => `<a href="${esc(urlMidia("marketing/publico/" + m.arq))}" target="_blank" rel="noopener" download>${miniatura("marketing/publico/" + m.arq)}<small>${esc(m.arq.replace(/\.(jpg|png|mp4)$/, "").replace(/^(s?\d+-)/, "").replace(/-/g, " "))}</small></a>`).join("");
+  limparMk();
+
   // ---------- navegação entre telas ----------
   function ir(v) {
     document.querySelectorAll("#tela .view").forEach(x => { x.hidden = x.id !== "v-" + v; });
     document.querySelectorAll("#nav-ag .nav-item").forEach(b => b.classList.toggle("ativo", b.dataset.v === v));
+    if (v === "marketing") carregarMk();
     scrollTo({ top: 0, behavior: "smooth" });
   }
   $("#nav-ag").onclick = e => { const b = e.target.closest("[data-v]"); if (b) ir(b.dataset.v); };
