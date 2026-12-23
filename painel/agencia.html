@@ -5,69 +5,208 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pingou Pagamentos · painel da agência</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0D1440">
-<link rel="icon" href="../marca/simbolo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0E4F4C">
+<link rel="icon" href="../simbolo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="painel.css">
-<style>.nm{display:inline-block;line-height:1}.pg{display:block;font-family:Figtree,system-ui,sans-serif;font-style:normal;font-weight:700;font-size:.3em;letter-spacing:.34em;text-transform:uppercase;opacity:.78;margin-top:.3em;line-height:1}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+<script src="auth.js?v=1"></script>
+<style>.nm{display:inline-block;line-height:1}.pg{display:block;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-style:normal;font-weight:700;font-size:.3em;letter-spacing:.34em;text-transform:uppercase;opacity:.78;margin-top:.3em;line-height:1}</style>
 </head>
 <body>
 <header class="topo">
-  <a class="marca" href="#"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="20" fill="#FFFFFF"/><path d="M32 11c7 9.5 13 16.6 13 24a13 13 0 0 1-26 0c0-7.4 6-14.5 13-24Z" fill="#1F3BFF"/><path d="m26 36 4.5 4.5L39 32" fill="none" stroke="#FFD43B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm">pingou<i class="pg">pagamentos</i></span><small>agência</small></a>
-  <div class="dir"><button class="btn btn-claro btn-p" id="sair" hidden>Sair</button></div>
+  <a class="marca logo-pingou" href="#" aria-label="Pingou Gestão de Pagamentos, painel da agência"><img src="../simbolo.svg" alt="" width="40" height="40"><span><b>p<span class="i">i</span>ngou</b><small>Gestão de Pagamentos</small></span><em class="selo-ag">Agência</em></a>
+  <div class="dir"><small id="quem-agencia" style="color:#fff;opacity:.8;margin-right:10px"></small><button class="btn btn-claro btn-p" id="sair" hidden>Sair</button></div>
 </header>
 
 <main id="tela-entrar">
   <div class="entrar">
     <h1>Painel da agência</h1>
-    <p class="sub">Clientes da Pingou, quanto cada um movimenta e quanto a agência ganha. Só para a equipe.</p>
-    <form id="form-entrar" class="campos">
-      <label>Endereço da central<input name="url" placeholder="https://....supabase.co/functions/v1/cobranca" required></label>
-      <label>Senha da agência<input name="senha" type="password" required autocomplete="current-password"></label>
-      <div class="linha-b"><button class="btn btn-ouro" type="submit">Entrar</button><button class="btn btn-claro" type="button" id="demo">Ver demonstração</button></div>
-      <p class="sub" id="erro" style="color:var(--atraso);margin:0"></p>
-    </form>
+    <p class="sub">Área da equipe Pingou. Entre com seu e-mail e sua senha.</p>
+    <div id="auth-caixa"><p class="sub">Carregando o login seguro...</p></div>
+    <div class="linha-b" style="margin-top:6px"><button class="btn btn-claro" type="button" id="demo">Ver demonstração</button></div>
+    <details class="config-extra" style="margin-top:14px"><summary>Primeiro acesso da agência <span>Só uma vez, para cadastrar o dono</span></summary>
+      <form id="form-primeiro" class="campos">
+        <p class="sub">Use a senha da agência (arquivo de segredos) para convidar o dono. Depois disso essa senha para de funcionar e todo acesso passa a ser com e-mail, senha e verificação em duas etapas.</p>
+        <label>Senha da agência<input name="senha" type="password" required autocomplete="off"></label>
+        <label>Nome do dono<input name="nome" required></label>
+        <label>E-mail do dono<input name="email" type="email" required></label>
+        <div class="linha-b"><button class="btn btn-ouro" type="submit">Enviar convite</button></div>
+        <p class="sub" id="erro" style="margin:0"></p>
+      </form>
+    </details>
   </div>
 </main>
 
-<main id="tela" hidden>
-  <div class="aviso" id="aviso-demo" hidden>Demonstração: clientes e números de exemplo.</div>
-  <h1>Pingou · visão da agência</h1>
-  <p class="sub" id="mes-ref"></p>
+<div class="app-shell ag" id="tela" hidden>
+  <aside class="sidebar" aria-label="Menu">
+    <div class="sidebar-label">MENU</div>
+    <nav id="nav-ag">
+      <button class="nav-item ativo" data-v="inicio"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></span> Início</button>
+      <button class="nav-item" data-v="clientes"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg></span> Clientes</button>
+      <button class="nav-item" data-v="novo"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.6 3.1-6.5 7-6.5 1.4 0 2.7.4 3.8 1"/><path d="M18 14v6M15 17h6"/></svg></span> Novo cliente</button>
+      <button class="nav-item" data-v="asaas"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 12 4l9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></span> Asaas</button>
+      <button class="nav-item" data-v="marketing"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></span> Marketing</button>
+      <button class="nav-item" data-v="robos"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4"/><circle cx="9" cy="13.5" r="1.3"/><circle cx="15" cy="13.5" r="1.3"/></svg></span> Robôs</button>
+      <button class="nav-item" data-v="acessos"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg></span> Acessos</button>
+    </nav>
+    <a class="sidebar-ajuda" href="../" target="_blank" rel="noopener">Ver o site <b>pingou →</b></a>
+  </aside>
+  <main>
+  <div class="aviso" id="aviso-demo" hidden><b>Modo demonstração.</b> Os números são de exemplo. Nada aqui é de verdade.</div>
+
+  <section class="view" id="v-inicio">
+    <h1 id="ola-ag">Olá!</h1>
+    <p class="sub" id="mes-ref"></p>
   <div class="cartoes">
     <div class="cartao destaque"><span>Ganho da agência no mês</span><b id="g-mes">R$ 0</b></div>
     <div class="cartao"><span>Movimentado pelos clientes</span><b id="g-mov">R$ 0</b></div>
     <div class="cartao"><span>Cobranças pagas</span><b id="g-pagas">0</b></div>
     <div class="cartao"><span>Clientes ativos</span><b id="g-cli">0</b></div>
   </div>
-  <div class="bloco">
-    <h2>Clientes</h2>
-    <table><thead><tr><th>Cliente</th><th>Tarifa</th><th>Movimentado no mês</th><th>Ganho no mês</th><th>Ganho total</th></tr></thead><tbody id="clientes"></tbody></table>
-  </div>
-  <div class="bloco">
-    <h2>Abrir conta de um cliente novo</h2>
-    <p class="sub">Abre a subconta do cliente no Asaas, dentro da conta da agência, no CNPJ ou CPF dele. Preencha com o cliente do lado: os dados são dele e ele precisa concordar. Ele recebe um e-mail do Asaas para criar a senha e mandar os documentos.</p>
-    <form id="form-novo" class="campos">
-      <label>Código (sem espaço)<input name="id" required placeholder="lojadaana" pattern="[a-z0-9-]+"></label>
-      <label class="largo">Nome ou razão social<input name="nome" required></label>
+    <h2 class="titulo-sec">O que você quer fazer?</h2>
+    <div class="tarefas">
+      <button data-ir="novo"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.6 3.1-6.5 7-6.5 1.4 0 2.7.4 3.8 1"/><path d="M18 14v6M15 17h6"/></svg></span><b>Cadastrar cliente novo</b><small>Abre a conta de cobrança dele</small></button>
+      <button data-ir="clientes"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg></span><b>Ver meus clientes</b><small>Quanto cada um movimentou</small></button>
+      <button data-ir="acessos"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span><b>Convidar uma pessoa</b><small>Equipe ou cliente</small></button>
+      <button data-ir="marketing"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></span><b>Postar nas redes</b><small>Calendário e criativos</small></button>
+      <button data-ir="asaas"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 12 4l9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></span><b>Ver a Asaas</b><small>Se está tudo conectado</small></button>
+    </div>
+  </section>
+
+  <section class="view" id="v-clientes" hidden>
+    <h1>Clientes</h1>
+    <p class="sub">Todos os seus clientes e quanto cada um movimentou neste mês.</p>
+    <div class="bloco"><div class="tabela-scroll">
+    <table><thead><tr><th>Cliente</th><th>Tarifa</th><th>Mensalidades</th><th>Movimentado no mês</th><th>Ganho no mês</th><th>Ganho total</th><th>Situação na Asaas</th></tr></thead><tbody id="clientes"></tbody></table>
+    </div></div>
+  </section>
+
+  <section class="view" id="v-novo" hidden>
+    <h1>Cadastrar cliente novo</h1>
+    <p class="sub">São 3 passos. Faça junto com o cliente, porque os dados são dele.</p>
+    <ol class="passos" id="passos"><li class="on">1. Quem é</li><li>2. Contato e endereço</li><li>3. Conta Pingou</li></ol>
+    <div class="bloco">
+    <form id="form-novo" class="campos" novalidate>
+      <fieldset class="passo" data-passo="1"><legend>Quem é o cliente?</legend>
+      <label class="largo">Nome do cliente ou da empresa<input name="nome" required></label>
       <label>CPF ou CNPJ<input name="cpfCnpj" required inputmode="numeric"></label>
       <label>Tipo<select name="tipoEmpresa"><option value="">Pessoa física (CPF)</option><option value="MEI">MEI</option><option value="LIMITED">Limitada (LTDA)</option><option value="INDIVIDUAL">Empresário individual</option><option value="ASSOCIATION">Associação</option></select></label>
       <label>Nascimento (se for CPF)<input name="nascimento" type="date"></label>
-      <label class="largo">E-mail (sem conta no Asaas)<input name="email" type="email" required></label>
-      <label>Celular<input name="telefone" inputmode="tel" required></label>
       <label>Faturamento ou renda mensal (R$)<input name="faturamento" inputmode="numeric" required></label>
+      </fieldset>
+      <fieldset class="passo" data-passo="2" hidden><legend>Como falar com ele?</legend>
+      <label class="largo">E-mail do cliente<input name="email" type="email" required></label>
+      <label>Celular<input name="telefone" inputmode="tel" required></label>
       <label>CEP<input name="cep" inputmode="numeric" required></label>
       <label class="largo">Rua<input name="endereco" required></label>
       <label>Número<input name="numero" required></label>
       <label>Bairro<input name="bairro" required></label>
+      </fieldset>
+      <fieldset class="passo" data-passo="3" hidden><legend>Último passo</legend>
+      <label>Apelido da conta (minúsculas, sem espaço)<input name="id" required placeholder="lojadaana" pattern="[a-z0-9-]+"></label>
       <label>Tarifa da agência por cobrança paga (R$)<input name="tarifa" inputmode="decimal" value="1,20"></label>
       <label style="flex-direction:row;align-items:center;gap:8px"><input name="repasse_auto" type="checkbox" style="width:auto"> Repasse automático</label>
+      </fieldset>
     </form>
-    <div class="linha-b"><button class="btn btn-ouro" id="abrir">Abrir a conta do cliente</button></div>
+    <div class="linha-b"><button class="btn btn-claro" type="button" id="passo-voltar" hidden>← Voltar</button><button class="btn btn-ouro" type="button" id="passo-ir">Próximo →</button><button class="btn btn-ouro" id="abrir" hidden>Abrir a conta do cliente</button></div>
     <div id="resultado"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-asaas" hidden>
+    <h1>Asaas</h1>
+    <p class="sub">A Asaas é quem processa os pagamentos. Aqui você vê se está tudo ligado.</p>
+    <div class="bloco">
+    <h2>Conexão com a Asaas</h2>
+    <div id="asaas-con"><p class="sub">Consultando a Asaas...</p></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-marketing" hidden>
+    <h1>Marketing</h1>
+    <p class="sub">Planeje e publique nas redes da Pingou. O robô posta sozinho no dia e na hora marcados.</p>
+    <div class="abas mk-abas" id="mk-abas" role="tablist">
+      <button aria-pressed="true" data-aba="cal">Calendário</button><button aria-pressed="false" data-aba="novo">Novo post</button><button aria-pressed="false" data-aba="criativos">Criativos</button><button aria-pressed="false" data-aba="redes">Redes</button>
+    </div>
+    <div class="mk-aba" data-aba="cal">
+      <div class="cartoes mk-kpis"><div class="cartao"><span>Agendados</span><b id="mk-ag">0</b></div><div class="cartao"><span>Publicados</span><b id="mk-pub">0</b></div><div class="cartao"><span>Com erro</span><b id="mk-err">0</b></div><div class="cartao"><span>Redes</span><b id="mk-redes">—</b></div></div>
+      <div id="mk-aviso"></div>
+      <div id="mk-lista"></div>
+    </div>
+    <div class="mk-aba" data-aba="novo" hidden>
+      <div class="bloco">
+        <form id="mk-form" class="campos">
+          <input type="hidden" name="id">
+          <label>Dia<input name="data" type="date" required></label>
+          <label>Horário<select name="horario"><option value="07:40">Manhã · 7h40</option><option value="12:10" selected>Almoço · 12h10</option><option value="19:30">Noite · 19h30</option></select></label>
+          <label>Tipo<select name="formato"><option value="feed">Post no feed (imagem)</option><option value="story">Story (imagem)</option><option value="reels">Reels (vídeo)</option></select></label>
+          <label class="largo">Assunto (só para vocês)<input name="titulo" maxlength="120" placeholder="ex.: Taxas claras"></label>
+          <fieldset class="largo mk-redes" data-redes><legend>Onde publicar</legend><label><input type="checkbox" name="instagram" checked> Instagram</label><label><input type="checkbox" name="facebook" checked> Facebook</label></fieldset>
+          <label class="largo" data-legenda>Legenda<textarea name="legenda" rows="6" maxlength="2200" placeholder="Escreva o texto do post"></textarea></label>
+          <div class="largo"><b class="mk-rot">Imagem ou vídeo</b><div class="mk-galeria" id="mk-escolha"></div><input type="hidden" name="midia" required></div>
+        </form>
+        <div class="linha-b"><button class="btn btn-ouro" id="mk-salvar">Agendar post</button><button class="btn btn-claro" id="mk-rascunho">Salvar como rascunho</button><button class="btn btn-claro" id="mk-cancelar" hidden>Cancelar edição</button></div>
+      </div>
+    </div>
+    <div class="mk-aba" data-aba="criativos" hidden>
+      <p class="sub">Todos os criativos da campanha. Clique para abrir e baixar.</p>
+      <div class="mk-galeria grande" id="mk-criativos"></div>
+    </div>
+    <div class="mk-aba" data-aba="redes" hidden>
+      <div class="bloco" id="mk-con"></div>
+      <div class="bloco">
+        <h2>Como ligar as redes ao painel</h2>
+        <p class="sub">Uma vez só. Depois disso o robô publica sozinho.</p>
+        <ol class="mk-passos">
+          <li><b>Crie a conta do Instagram</b> @pingoupagamentos e mude para <b>conta profissional</b> (Configurações › Tipo de conta).</li>
+          <li><b>Crie a página do Facebook</b> "Pingou Gestão de Pagamentos", categoria Serviço financeiro. Foto e capa estão em Criativos.</li>
+          <li><b>Ligue o Instagram à página:</b> no Instagram, Editar perfil › Página › escolha a página da Pingou.</li>
+          <li><b>Chame a equipe técnica (o Claude)</b> para criar o app da Meta e gerar a chave permanente. Você só aceita as permissões na tela da Meta.</li>
+        </ol>
+        <p class="sub" style="margin:0">Usamos só a API oficial da Meta: o robô publica e não curte, não segue nem manda mensagem. Por isso não dá bloqueio.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-robos" hidden>
+    <h1>Robôs</h1>
+    <div class="bloco">
+    <h2>Robôs</h2>
+    <p class="sub">Rodam sozinhos todo dia às 7h e às 14h: geram as mensalidades e conferem na Asaas cada cobrança em aberto.</p>
+    <div id="robos"></div>
+    <div class="linha-b"><button class="btn btn-claro" id="robo-agora">Rodar os robôs agora</button></div>
   </div>
-</main>
+  </section>
+
+  <section class="view" id="v-acessos" hidden>
+    <h1>Acessos</h1>
+    <div class="bloco" id="bloco-acessos">
+    <p class="sub">Cada pessoa entra com o próprio e-mail e senha. A equipe da agência usa também a verificação em duas etapas. O convite chega por e-mail e a pessoa cria a senha.</p>
+    <form id="form-convite" class="campos">
+      <label class="largo">Nome<input name="nome" required></label>
+      <label class="largo">E-mail<input name="email" type="email" required></label>
+      <label>Perfil<select name="papel" required>
+        <optgroup label="Equipe da agência"><option value="atendimento">Atendimento (consulta)</option><option value="financeiro">Financeiro</option><option value="dono">Dono (acesso total)</option></optgroup>
+        <optgroup label="Empresa cliente"><option value="cliente_dono">Responsável da empresa</option><option value="cliente_operador">Operador da empresa</option></optgroup>
+      </select></label>
+      <label data-empresa hidden>Empresa (código)<select name="empresa"></select></label>
+      <div class="linha-b"><button class="btn btn-ouro" type="submit">Enviar convite</button></div>
+    </form>
+    <div class="demo-chave" id="demo-chave">
+      <div><b>Modo demonstração</b><p class="sub" style="margin:2px 0 0">Mostra os painéis com dados de exemplo, sem senha. Bom para apresentar a Pingou. Desligado, o botão "Ver demonstração" some dos dois painéis.</p></div>
+      <label class="interruptor"><input type="checkbox" id="demo-ligada"><span></span><em id="demo-estado">...</em></label>
+    </div>
+    <h3 style="margin:18px 0 6px">Equipe da agência</h3>
+    <div class="tabela-scroll"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th></th></tr></thead><tbody id="equipe"><tr><td colspan="5">Só o dono vê esta lista.</td></tr></tbody></table></div>
+    <h3 style="margin:18px 0 6px">Registro de ações</h3>
+    <p class="sub">Quem fez o quê e quando. Não dá para apagar.</p>
+    <div style="max-height:320px;overflow:auto"><table><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody id="auditoria"><tr><td colspan="4">Só o dono vê o registro.</td></tr></tbody></table></div>
+  </div>
+  </section>
+  </main>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -79,26 +218,185 @@
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("ver"), 4000); }
   let conf = null;
   const DEMO = { ok: true, escritorios: [
-      { id: "novakasa", nome: "Nova Kasa Imobiliária", tarifa: 1.2, ativo: true }, { id: "lojadaana", nome: "Loja da Ana", tarifa: 1.2, ativo: true },
-      { id: "academiaforma", nome: "Academia Forma", tarifa: 1.0, ativo: true }, { id: "vazei", nome: "VAZEI", tarifa: 0.5, ativo: true }],
+      { id: "novakasa", nome: "Cliente exemplo A", tarifa: 1.2, ativo: true, mensalidades: 38 }, { id: "lojadaana", nome: "Cliente exemplo B", tarifa: 1.2, ativo: true },
+      { id: "academiaforma", nome: "Cliente exemplo C", tarifa: 1.0, ativo: true, mensalidades: 140 }, { id: "vazei", nome: "Cliente exemplo D", tarifa: 0.5, ativo: true }],
     ganhos: [{ escritorio: "novakasa", mes, pagas: 38, ganho: 45.6, movimentado: 51300 }, { escritorio: "lojadaana", mes, pagas: 212, ganho: 254.4, movimentado: 19080 },
-      { escritorio: "academiaforma", mes, pagas: 140, ganho: 140, movimentado: 15400 }, { escritorio: "vazei", mes, pagas: 960, ganho: 480, movimentado: 21120 }] };
+      { escritorio: "academiaforma", mes, pagas: 140, ganho: 140, movimentado: 15400 }, { escritorio: "vazei", mes, pagas: 960, ganho: 480, movimentado: 21120 }],
+    robos: [{ rodou_em: new Date(Date.now() - 3 * 3600000).toISOString(), geradas: 12, conferidas: 87, corrigidas: 2, erros: 0 }, { rodou_em: new Date(Date.now() - 10 * 3600000).toISOString(), geradas: 31, conferidas: 74, corrigidas: 0, erros: 0 }] };
   async function central(rota, corpo) {
-    if (conf.demo) { if (rota === "resumo") return DEMO; throw new Error("na demonstração não abre conta de verdade"); }
-    const r = await fetch(conf.url.replace(/\/+$/, "") + "/" + rota, { method: "POST", headers: { "Content-Type": "application/json", "x-admin": conf.senha }, body: JSON.stringify(corpo || {}) });
-    const j = await r.json().catch(() => ({ ok: false, erro: "a central respondeu " + r.status }));
-    if (!j.ok) throw new Error(j.erro || "a central recusou"); return j;
+    if (conf.demo) { if (rota === "resumo") return DEMO; if (rota === "robo_agora") return { ok: true, geradas: 0, conferidas: 87, corrigidas: 0, erros: [] }; throw new Error("na demonstração não abre conta de verdade"); }
+    return await PingouAuth.chamar(rota, corpo);
   }
   async function entrar(c) {
     conf = c;
     try { const j = await central("resumo"); $("#tela-entrar").hidden = true; $("#tela").hidden = false; $("#sair").hidden = false; $("#aviso-demo").hidden = !c.demo; desenhar(j); }
     catch (e) { conf = null; $("#erro").textContent = "Não entrou: " + e.message; }
   }
-  // a senha da agência fica só na memória desta aba (não é guardada no aparelho)
-  $("#form-entrar").onsubmit = e => { e.preventDefault(); entrar({ url: e.target.url.value.trim(), senha: e.target.senha.value }); };
+  const CENTRAL = "https://isvsjccvhjbqobswcrhs.supabase.co/functions/v1/cobranca";
   $("#demo").onclick = () => entrar({ demo: true });
-  $("#sair").onclick = () => location.reload();
+  $("#demo").hidden = true;
+  fetch(CENTRAL + "/config_publica", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(r => r.json()).then(c => { $("#demo").hidden = !c.demonstracao; }).catch(() => {});
+  $("#sair").onclick = () => conf && conf.demo ? location.reload() : PingouAuth.sair();
+  PingouAuth.iniciar({ area: "agencia", central: CENTRAL, caixa: $("#auth-caixa"), aoEntrar: async perfil => { await entrar({ url: CENTRAL, perfil }); if (conf) { $("#quem-agencia").textContent = perfil.nome || perfil.email; $("#ola-ag").textContent = "Olá, " + ((perfil.nome || "").split(" ")[0] || "equipe") + "!"; } } });
+  // Primeiro acesso: a senha da agência só convida o dono (a central recusa depois que ele existe).
+  $("#form-primeiro").onsubmit = async e => {
+    e.preventDefault(); const f = e.target, b = f.querySelector("button"); b.disabled = true;
+    try {
+      const r = await fetch(CENTRAL + "/primeiro_dono", { method: "POST", headers: { "Content-Type": "application/json", "x-admin": f.senha.value }, body: JSON.stringify({ nome: f.nome.value.trim(), email: f.email.value.trim() }) });
+      const j = await r.json().catch(() => ({}));
+      if (!j.ok) throw new Error(j.erro || "não autorizado");
+      f.reset(); $("#erro").textContent = "Convite enviado para " + j.convite_enviado_para + ". Abra o e-mail, clique no link e crie a senha.";
+    } catch (err) { $("#erro").textContent = "Não enviou: " + err.message; }
+    finally { b.disabled = false; }
+  };
+  // ---------- acessos e segurança ----------
+  const NOME_PAPEL = { dono: "Dono", financeiro: "Financeiro", atendimento: "Atendimento", cliente_dono: "Responsável da empresa", cliente_operador: "Operador da empresa" };
+  const NOME_ACAO = { primeiro_dono_convidado: "Convidou o primeiro dono", usuario_convidado: "Convidou uma pessoa", usuario_desativado: "Desativou um acesso", usuario_reativado: "Reativou um acesso", empresa_criada: "Abriu conta de cliente", robos_rodados: "Rodou os robôs", cobranca_criada: "Criou cobrança", cobranca_cancelada: "Cancelou cobrança", sandbox_documentos: "Enviou documentos de teste", demonstracao_ligada: "Ligou a demonstração", demonstracao_desligada: "Desligou a demonstração" };
+  async function acessos(j) {
+    const sel = $("#form-convite").empresa;
+    sel.innerHTML = j.escritorios.map(e => `<option value="${esc(e.id)}">${esc(e.nome)} (${esc(e.id)})</option>`).join("");
+    if (conf.demo) { $("#demo-ligada").checked = true; $("#demo-estado").textContent = "Ligado"; }
+    if (conf.demo || conf.perfil?.papel !== "dono") { $("#bloco-acessos").hidden = conf.perfil && conf.perfil.papel !== "dono"; return; }
+    try {
+      const c = await central("config");
+      $("#demo-ligada").checked = c.demonstracao; $("#demo-estado").textContent = c.demonstracao ? "Ligado" : "Desligado";
+      const u = await central("usuarios_agencia");
+      $("#equipe").innerHTML = u.usuarios.map(x => `<tr><td>${esc(x.nome)}</td><td>${esc(x.email)}</td><td>${esc(NOME_PAPEL[x.papel] || x.papel)}</td><td>${x.ativo ? "Ativo" : "Desativado"}</td><td>${x.email === conf.perfil.email ? "Você" : `<button class="btn btn-claro btn-p" data-ativo="${x.ativo ? 0 : 1}" data-email="${esc(x.email)}">${x.ativo ? "Desativar" : "Reativar"}</button>`}</td></tr>`).join("") || `<tr><td colspan="5">Ninguém ainda.</td></tr>`;
+      const a = await central("auditoria");
+      $("#auditoria").innerHTML = a.registros.map(r => `<tr><td>${new Date(r.quando).toLocaleString("pt-BR")}</td><td>${esc(r.email || "—")}</td><td>${esc(NOME_ACAO[r.acao] || r.acao)}</td><td><small>${esc(Object.entries(r.detalhe || {}).map(([k, v]) => k + ": " + v).join(" · "))}</small></td></tr>`).join("") || `<tr><td colspan="4">Nada registrado ainda.</td></tr>`;
+    } catch (e) { toast("Acessos: " + e.message); }
+  }
+  $("#demo-ligada").onchange = async e => {
+    const ligar = e.target.checked;
+    if (conf.demo) { e.target.checked = !ligar; return toast("Na demonstração não dá para mudar isso."); }
+    if (!ligar && !confirm("Desligar o modo demonstração? O botão some dos dois painéis.")) { e.target.checked = true; return; }
+    try { const r = await central("config_salvar", { demonstracao: ligar }); $("#demo-estado").textContent = r.demonstracao ? "Ligado" : "Desligado"; toast(r.demonstracao ? "Demonstração ligada." : "Demonstração desligada."); }
+    catch (err) { e.target.checked = !ligar; toast("Não mudou: " + err.message); }
+  };
+  $("#form-convite").papel.onchange = e => { $("[data-empresa]").hidden = !e.target.value.startsWith("cliente_"); };
+  $("#form-convite").onsubmit = async e => {
+    e.preventDefault(); const f = e.target, b = f.querySelector("button"); b.disabled = true;
+    try { const r = await central("convidar", { nome: f.nome.value.trim(), email: f.email.value.trim(), papel: f.papel.value, empresa: f.empresa.value }); toast("Convite enviado para " + r.convite_enviado_para); f.reset(); $("[data-empresa]").hidden = true; acessos(await central("resumo")); }
+    catch (err) { toast("Não enviou: " + err.message); } finally { b.disabled = false; }
+  };
+  $("#equipe").onclick = async e => {
+    const b = e.target.closest("[data-email]"); if (!b) return;
+    if (b.dataset.ativo === "0" && !confirm("Desativar o acesso de " + b.dataset.email + "?")) return;
+    try { await central("usuario_ativo", { email: b.dataset.email, ativo: b.dataset.ativo === "1" }); toast("Pronto."); acessos(await central("resumo")); } catch (err) { toast(err.message); }
+  };
+
+  // ---------- marketing ----------
+  const MIDIAS = ["01-cuida-da-cobranca","02-zero-mensalidade","03-taxas","04-cobrou-pingou","05-mensalidades","06-whatsapp-link","07-agro","08-autonomo","09-manifesto","10-gente-de-verdade"].map(n => ({ arq: n + ".jpg", tipo: "feed" }))
+    .concat(["s01-cuida-da-cobranca","s02-zero-mensalidade","s03-taxas","s04-manifesto"].map(n => ({ arq: n + ".jpg", tipo: "story" })))
+    .concat([{ arq: "pingou-apresentacao-reels.mp4", tipo: "reels" }, { arq: "capa-facebook.jpg", tipo: "capa" }, { arq: "capa-linkedin.jpg", tipo: "capa" }, { arq: "perfil-1080.png", tipo: "perfil" }]);
+  const SITE = new URL("../", location.href).href;
+  const urlMidia = m => /^https:/.test(m) ? m : SITE + m;
+  const SIT_MK = { agendado: "Agendado", publicado: "Publicado", erro: "Deu erro", rascunho: "Rascunho" };
+  const FORM_MK = { feed: "Feed", story: "Story", reels: "Reels" };
+  let mk = { posts: [], meta: { ligado: false } };
+  function demoPosts() {
+    const base = new Date(); base.setHours(12, 0, 0, 0); const d = n => new Date(base.getTime() + n * 86400000).toISOString().slice(0, 10);
+    return [
+      { id: 1, data: d(-3), horario: "12:10", formato: "feed", redes: ["instagram", "facebook"], titulo: "Apresentação", legenda: "Exemplo de legenda.", midia: "marketing/publico/09-manifesto.jpg", situacao: "publicado", links: { instagram: "#", facebook: "#" } },
+      { id: 2, data: d(-1), horario: "07:40", formato: "story", redes: ["story"], titulo: "Story · taxas", legenda: "", midia: "marketing/publico/s03-taxas.jpg", situacao: "publicado", links: { story: "#" } },
+      { id: 3, data: d(0), horario: "19:30", formato: "reels", redes: ["instagram", "facebook"], titulo: "Vídeo de apresentação", legenda: "Exemplo.", midia: "marketing/publico/pingou-apresentacao-reels.mp4", situacao: "agendado", links: {} },
+      { id: 4, data: d(2), horario: "12:10", formato: "feed", redes: ["instagram", "facebook"], titulo: "Zero mensalidade", legenda: "Exemplo.", midia: "marketing/publico/02-zero-mensalidade.jpg", situacao: "agendado", links: {} },
+      { id: 5, data: d(4), horario: "12:10", formato: "feed", redes: ["instagram"], titulo: "Taxas claras", legenda: "Exemplo.", midia: "marketing/publico/03-taxas.jpg", situacao: "rascunho", links: {} }];
+  }
+  async function carregarMk() {
+    try { mk = conf.demo ? { posts: demoPosts(), meta: { ligado: false } } : await central("mkt_lista"); desenharMk(); }
+    catch (e) { $("#mk-lista").innerHTML = `<p class="sub">Não carregou: ${esc(e.message)}</p>`; }
+  }
+  function miniatura(m, cls = "") { return /\.mp4$/.test(m) ? `<video class="${cls}" src="${esc(urlMidia(m))}#t=1" muted preload="metadata"></video>` : `<img class="${cls}" src="${esc(urlMidia(m))}" alt="" loading="lazy">`; }
+  function desenharMk() {
+    const conta = s => mk.posts.filter(p => p.situacao === s).length;
+    $("#mk-ag").textContent = conta("agendado"); $("#mk-pub").textContent = conta("publicado"); $("#mk-err").textContent = conta("erro");
+    $("#mk-redes").textContent = mk.meta.ligado ? "Ligadas" : "Não ligadas";
+    $("#mk-aviso").innerHTML = mk.meta.ligado ? "" : `<div class="aviso">As redes ainda não estão ligadas, então o robô ainda não publica. <button class="link-botao" data-aba-ir="redes">Ver como ligar →</button></div>`;
+    const hoje = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+    const grupos = {};
+    mk.posts.forEach(p => { const dt = new Date(p.data + "T12:00"); const seg = new Date(dt); seg.setDate(dt.getDate() - ((dt.getDay() + 6) % 7)); const k = seg.toISOString().slice(0, 10); (grupos[k] = grupos[k] || []).push(p); });
+    $("#mk-lista").innerHTML = Object.keys(grupos).sort().map(k => `<div class="bloco mk-semana"><h3>Semana de ${new Date(k + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "long" })}</h3>
+      ${grupos[k].map(p => `<article class="mk-post ${p.data === hoje ? "hoje" : ""}">${miniatura(p.midia, "mk-mini")}
+        <div class="mk-info"><b>${esc(p.titulo || FORM_MK[p.formato])}</b><small>${new Date(p.data + "T12:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" })} · ${esc(p.horario.slice(0, 5))} · ${FORM_MK[p.formato]} · ${p.redes.map(r => r === "story" ? "Story" : r === "instagram" ? "Instagram" : "Facebook").join(" + ")}</small>
+        ${p.erro ? `<small class="mk-erro">${esc(p.erro)}</small>` : ""}</div>
+        <span class="mk-sit ${p.situacao}">${SIT_MK[p.situacao]}</span>
+        <div class="mk-acoes">${p.situacao === "publicado" ? Object.entries(p.links || {}).map(([r, l]) => `<a class="btn btn-claro btn-p" href="${esc(l)}" target="_blank" rel="noopener">Ver no ${r === "facebook" ? "Facebook" : "Instagram"}</a>`).join("")
+          : `<button class="btn btn-ouro btn-p" data-mk-pub="${p.id}">Publicar agora</button><button class="btn btn-claro btn-p" data-mk-edit="${p.id}">Editar</button><button class="btn btn-claro btn-p" data-mk-del="${p.id}">Apagar</button>`}</div></article>`).join("")}</div>`).join("") || `<div class="bloco vazio">Nenhum post ainda. Crie o primeiro em "Novo post".</div>`;
+    $("#mk-con").innerHTML = mk.meta.ligado ? `<h2>Redes ligadas</h2><p class="sub" style="margin:0">Instagram e Facebook conectados. O robô publica às 7h40, 12h10 e 19h30.</p>`
+      : `<h2>Redes ainda não ligadas</h2><p class="sub" style="margin:0">Siga os passos abaixo. Enquanto isso, você já pode montar o calendário: os posts ficam guardados e saem quando ligar.</p>`;
+  }
+  function abaMk(a) { document.querySelectorAll("#mk-abas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.aba === a)); document.querySelectorAll(".mk-aba").forEach(x => { x.hidden = x.dataset.aba !== a; }); }
+  $("#mk-abas").onclick = e => { const b = e.target.closest("[data-aba]"); if (b) abaMk(b.dataset.aba); };
+  $("#v-marketing").addEventListener("click", e => { const b = e.target.closest("[data-aba-ir]"); if (b) abaMk(b.dataset.abaIr); });
+  function galeriaEscolha() {
+    const f = $("#mk-form"), tipo = f.formato.value;
+    const lista = MIDIAS.filter(m => m.tipo === tipo);
+    $("#mk-escolha").innerHTML = lista.map(m => `<button type="button" data-midia="marketing/publico/${m.arq}" class="${f.midia.value === "marketing/publico/" + m.arq ? "on" : ""}">${miniatura("marketing/publico/" + m.arq)}</button>`).join("");
+    f.querySelector("[data-redes]").hidden = tipo === "story"; f.querySelector("[data-legenda]").hidden = tipo === "story";
+  }
+  $("#mk-form").formato.onchange = () => { $("#mk-form").midia.value = ""; galeriaEscolha(); };
+  $("#mk-escolha").onclick = e => { const b = e.target.closest("[data-midia]"); if (!b) return; $("#mk-form").midia.value = b.dataset.midia; galeriaEscolha(); };
+  function limparMk() { const f = $("#mk-form"); f.reset(); f.id.value = ""; f.midia.value = ""; f.data.value = new Date(Date.now() + 86400000).toISOString().slice(0, 10); $("#mk-cancelar").hidden = true; $("#mk-salvar").textContent = "Agendar post"; galeriaEscolha(); }
+  async function salvarMk(rascunho) {
+    const f = $("#mk-form");
+    if (!f.data.value) return toast("Escolha o dia.");
+    if (!f.midia.value) return toast("Escolha a imagem ou o vídeo.");
+    const redes = f.formato.value === "story" ? ["story"] : ["instagram", "facebook"].filter(r => f[r].checked);
+    if (!redes.length) return toast("Marque pelo menos uma rede.");
+    const corpo = { id: f.id.value || undefined, data: f.data.value, horario: f.horario.value, formato: f.formato.value, titulo: f.titulo.value.trim(), legenda: f.legenda.value, midia: f.midia.value, redes, rascunho };
+    if (conf.demo) { toast("Na demonstração o post não é salvo."); return; }
+    try { await central("mkt_salvar", corpo); toast(rascunho ? "Rascunho salvo." : "Post agendado!"); limparMk(); abaMk("cal"); carregarMk(); } catch (e) { toast("Não salvou: " + e.message); }
+  }
+  $("#mk-salvar").onclick = () => salvarMk(false);
+  $("#mk-rascunho").onclick = () => salvarMk(true);
+  $("#mk-cancelar").onclick = () => { limparMk(); abaMk("cal"); };
+  $("#mk-lista").onclick = async e => {
+    const pub = e.target.closest("[data-mk-pub]"), ed = e.target.closest("[data-mk-edit]"), del = e.target.closest("[data-mk-del]");
+    if (ed) {
+      const p = mk.posts.find(x => String(x.id) === ed.dataset.mkEdit), f = $("#mk-form");
+      f.id.value = p.id; f.data.value = p.data; f.horario.value = p.horario.slice(0, 5); f.formato.value = p.formato; f.titulo.value = p.titulo; f.legenda.value = p.legenda; f.midia.value = p.midia;
+      f.instagram.checked = p.redes.includes("instagram"); f.facebook.checked = p.redes.includes("facebook");
+      $("#mk-cancelar").hidden = false; $("#mk-salvar").textContent = "Salvar alterações"; galeriaEscolha(); abaMk("novo"); return;
+    }
+    if (conf.demo && (pub || del)) return toast("Na demonstração nada é publicado ou apagado.");
+    if (del) { if (!confirm("Apagar este post?")) return; try { await central("mkt_apagar", { id: Number(del.dataset.mkDel) }); toast("Post apagado."); carregarMk(); } catch (err) { toast(err.message); } return; }
+    if (pub) {
+      if (!confirm("Publicar este post agora nas redes?")) return;
+      pub.disabled = true; pub.textContent = "Publicando...";
+      try { await central("mkt_publicar", { id: Number(pub.dataset.mkPub) }); toast("Publicado!"); } catch (err) { toast("Não publicou: " + err.message); }
+      carregarMk();
+    }
+  };
+  $("#mk-criativos").innerHTML = MIDIAS.map(m => `<a href="${esc(urlMidia("marketing/publico/" + m.arq))}" target="_blank" rel="noopener" download>${miniatura("marketing/publico/" + m.arq)}<small>${esc(m.arq.replace(/\.(jpg|png|mp4)$/, "").replace(/^(s?\d+-)/, "").replace(/-/g, " "))}</small></a>`).join("");
+  limparMk();
+
+  // ---------- navegação entre telas ----------
+  function ir(v) {
+    document.querySelectorAll("#tela .view").forEach(x => { x.hidden = x.id !== "v-" + v; });
+    document.querySelectorAll("#nav-ag .nav-item").forEach(b => b.classList.toggle("ativo", b.dataset.v === v));
+    if (v === "marketing") carregarMk();
+    scrollTo({ top: 0, behavior: "smooth" });
+  }
+  $("#nav-ag").onclick = e => { const b = e.target.closest("[data-v]"); if (b) ir(b.dataset.v); };
+  document.querySelector(".tarefas").onclick = e => { const b = e.target.closest("[data-ir]"); if (b) ir(b.dataset.ir); };
+  // ---------- cadastro em 3 passos ----------
+  let passo = 1;
+  function mostrarPasso(n) {
+    passo = n;
+    document.querySelectorAll("#form-novo .passo").forEach(f => { f.hidden = Number(f.dataset.passo) !== n; });
+    document.querySelectorAll("#passos li").forEach((li, i) => { li.classList.toggle("on", i + 1 === n); li.classList.toggle("feito", i + 1 < n); });
+    $("#passo-voltar").hidden = n === 1; $("#passo-ir").hidden = n === 3; $("#abrir").hidden = n !== 3;
+  }
+  function passoValido() {
+    for (const el of document.querySelectorAll(`#form-novo [data-passo="${passo}"] [required]`)) if (!el.reportValidity()) return false;
+    return true;
+  }
+  $("#passo-ir").onclick = () => { if (passoValido()) mostrarPasso(passo + 1); };
+  $("#passo-voltar").onclick = () => mostrarPasso(passo - 1);
+
   function desenhar(j) {
+    acessos(j);
     $("#mes-ref").textContent = "Mês de referência: " + new Date(mes + "-15").toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
     const doMes = j.ganhos.filter(g => g.mes === mes);
     $("#g-mes").textContent = brl(doMes.reduce((s, g) => s + Number(g.ganho || 0), 0));
@@ -107,11 +405,45 @@
     $("#g-cli").textContent = j.escritorios.filter(e => e.ativo).length;
     $("#clientes").innerHTML = j.escritorios.length ? j.escritorios.map(e => {
       const m = doMes.find(g => g.escritorio === e.id) || {}, tot = j.ganhos.filter(g => g.escritorio === e.id).reduce((s, g) => s + Number(g.ganho || 0), 0);
-      return `<tr><td><b>${esc(e.nome)}</b><br><small>${esc(e.id)}</small></td><td>${brl(e.tarifa)}</td><td>${brl(m.movimentado)}</td><td><b>${brl(m.ganho)}</b><br><small>${m.pagas || 0} pagas</small></td><td>${brl(tot)}</td></tr>`;
-    }).join("") : `<tr><td colspan="5" class="vazio">Nenhum cliente ainda.</td></tr>`;
+      return `<tr><td><b>${esc(e.nome)}</b><br><small>${esc(e.id)}</small></td><td>${brl(e.tarifa)}</td><td>${Number(e.mensalidades || 0)}</td><td>${brl(m.movimentado)}</td><td><b>${brl(m.ganho)}</b><br><small>${m.pagas || 0} pagas</small></td><td>${brl(tot)}</td><td data-asaas="${esc(e.id)}"><small>Consultando...</small></td></tr>`;
+    }).join("") : `<tr><td colspan="7" class="vazio">Nenhum cliente ainda.</td></tr>`;
+    statusAsaas(j);
+    const r = j.robos || [];
+    const quando = t => new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const atraso = r.length ? (Date.now() - new Date(r[0].rodou_em)) / 3600000 : Infinity;
+    $("#robos").innerHTML = (r.length ? `<div class="aviso" style="${atraso > 26 ? "" : "background:#E2F5EA;border-color:#A6DDBC"}">${atraso > 26 ? "⚠️ Os robôs não rodam há mais de um dia. Confira o agendamento no Supabase." : "Robôs funcionando."} Última vez: <b>${quando(r[0].rodou_em)}</b></div>` : `<div class="aviso">Os robôs ainda não rodaram. Depois de ligar o agendamento, a primeira rodada aparece aqui.</div>`)
+      + (r.length ? `<table><thead><tr><th>Quando</th><th>Mensalidades geradas</th><th>Cobranças conferidas</th><th>Corrigidas</th><th>Erros</th></tr></thead><tbody>${r.map(x => `<tr><td>${quando(x.rodou_em)}</td><td>${x.geradas}</td><td>${x.conferidas}</td><td>${x.corrigidas}</td><td${x.erros ? ' style="color:var(--atraso);font-weight:700"' : ""}>${x.erros}</td></tr>`).join("")}</tbody></table>` : "");
   }
+  // ---------- conexão Asaas e situação cadastral de cada cliente ----------
+  const SIT = { APPROVED: ["Aprovada", "#E2F5EA", "#176c48"], PENDING: ["Em análise", "#FFF4D6", "#7a5b00"], AWAITING_APPROVAL: ["Em análise", "#FFF4D6", "#7a5b00"], REJECTED: ["Recusada", "#FDE4E4", "#a12828"] };
+  const selo = st => { const [t, bg, cor] = SIT[st] || ["Pendente", "#FFF4D6", "#7a5b00"]; return `<span style="display:inline-block;padding:3px 9px;border-radius:99px;font-size:.75rem;font-weight:700;background:${bg};color:${cor}">${t}</span>`; };
+  async function statusAsaas(resumo) {
+    let j;
+    if (conf.demo) j = { ambiente: "sandbox", principal: { conectada: true, geral: "APPROVED", carteira: true }, empresas: resumo.escritorios.map((e, i) => ({ id: e.id, aprovada: i !== 1, situacao: { geral: i === 1 ? "PENDING" : "APPROVED" }, documentos: i === 1 ? [{ tipo: "IDENTIFICATION", status: "NOT_SENT", link: "#demo" }] : [] })) };
+    else { try { j = await central("contas_asaas"); } catch (e) { $("#asaas-con").innerHTML = `<div class="aviso">⚠️ Não consegui consultar a Asaas: ${esc(e.message)}</div>`; return; } }
+    const p = j.principal || {}, prod = j.ambiente === "producao";
+    $("#asaas-con").innerHTML = `<div class="aviso" style="${p.conectada ? "background:#E2F5EA;border-color:#A6DDBC" : ""}">${p.conectada ? "Conectada" : "⚠️ Desconectada"} · Ambiente: <b>${prod ? "PRODUÇÃO (dinheiro real)" : "SANDBOX (teste, sem dinheiro real)"}</b>${p.conectada ? ` · Conta da agência: ${selo(p.geral)} · Carteira para receber a tarifa: <b>${p.carteira ? "configurada" : "faltando"}</b>` : ` · ${esc(p.erro || "")}`}</div>`
+      + (prod ? "" : `<p class="sub" style="margin-top:8px">Para cobrar de verdade: conta Asaas de produção aprovada, com subcontas e Split liberados pelo gerente, e a chave de produção no lugar da de teste.</p>`);
+    (j.empresas || []).forEach(emp => {
+      const td = document.querySelector(`[data-asaas="${CSS.escape(emp.id)}"]`); if (!td) return;
+      if (emp.erro) { td.innerHTML = `<small style="color:var(--atraso)">${esc(emp.erro)}</small>`; return; }
+      const pend = (emp.documentos || []).filter(d => d.status !== "APPROVED");
+      const link = pend.find(d => d.link)?.link;
+      td.innerHTML = selo(emp.aprovada ? "APPROVED" : emp.situacao?.geral)
+        + (emp.aprovada ? "" : `<br><small>${pend.length ? pend.length + " documento(s) pendente(s)" : "Aguardando a Asaas"}</small>`)
+        + (link ? `<br><button class="btn btn-claro btn-p" style="margin-top:6px" data-copiar="${esc(link)}">Copiar link de documentos</button>` : (!emp.aprovada && pend.length ? `<br><small>Link ainda não gerado pela Asaas</small>` : ""));
+    });
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-copiar]"); if (!b) return; navigator.clipboard.writeText(b.dataset.copiar).then(() => toast("Link copiado. Envie ao cliente pelo WhatsApp."), () => toast(b.dataset.copiar)); });
+
+  $("#robo-agora").onclick = async () => {
+    const b = $("#robo-agora"); b.disabled = true; b.textContent = "Rodando...";
+    try { const j = await central("robo_agora"); toast(`Pronto: ${j.geradas} geradas, ${j.conferidas} conferidas, ${j.corrigidas} corrigidas${j.erros.length ? ", " + j.erros.length + " erro(s): " + j.erros[0].empresa + " · " + j.erros[0].erro : ""}.`); entrar(conf); }
+    catch (e) { toast("Não rodou: " + e.message); }
+    finally { b.disabled = false; b.textContent = "Rodar os robôs agora"; }
+  };
   $("#abrir").onclick = async () => {
-    const f = $("#form-novo"); if (!f.reportValidity()) return;
+    const f = $("#form-novo"); if (!passoValido()) return;
     const d = Object.fromEntries(new FormData(f).entries());
     d.repasse_auto = f.repasse_auto.checked; d.tarifa = Number(String(d.tarifa).replace(",", ".")) || 0; d.faturamento = Number(String(d.faturamento).replace(/\D/g, ""));
     if (!d.tipoEmpresa) delete d.tipoEmpresa;
@@ -119,7 +451,7 @@
     const b = $("#abrir"); b.disabled = true; b.textContent = "Abrindo...";
     try {
       const j = await central("escritorio", d);
-      $("#resultado").innerHTML = `<div class="aviso" style="margin-top:16px"><b>Conta aberta!</b> Passe ao cliente, por um canal seguro:<br>Endereço da central: <code>${esc(conf.url)}</code><br>Código: <b>${esc(j.escritorio)}</b><br>Chave: <b>${esc(j.chave_do_painel)}</b><br><small>A chave aparece só agora. Guarde antes de fechar esta tela.</small></div>`;
+      $("#resultado").innerHTML = `<div class="aviso" style="margin-top:16px"><b>Conta aberta!</b> Passe ao cliente, por um canal seguro:<br>Código: <b>${esc(j.escritorio)}</b><br>Chave: <b>${esc(j.chave_do_painel)}</b><br><small>A chave aparece só agora. Guarde antes de fechar esta tela.</small></div>`;
       f.reset(); entrar(conf);
     } catch (e) { toast("Não abriu: " + e.message); }
     finally { b.disabled = false; b.textContent = "Abrir a conta do cliente"; }
