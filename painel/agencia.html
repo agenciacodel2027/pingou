@@ -253,7 +253,7 @@
   };
   // ---------- acessos e segurança ----------
   const NOME_PAPEL = { dono: "Dono", financeiro: "Financeiro", atendimento: "Atendimento", cliente_dono: "Responsável da empresa", cliente_operador: "Operador da empresa" };
-  const NOME_ACAO = { primeiro_dono_convidado: "Convidou o primeiro dono", usuario_convidado: "Convidou uma pessoa", usuario_desativado: "Desativou um acesso", usuario_reativado: "Reativou um acesso", empresa_criada: "Abriu conta de cliente", robos_rodados: "Rodou os robôs", cobranca_criada: "Criou cobrança", cobranca_cancelada: "Cancelou cobrança", sandbox_documentos: "Enviou documentos de teste", demonstracao_ligada: "Ligou a demonstração", demonstracao_desligada: "Desligou a demonstração" };
+  const NOME_ACAO = { primeiro_dono_convidado: "Convidou o primeiro dono", usuario_convidado: "Convidou uma pessoa", usuario_desativado: "Desativou um acesso", usuario_reativado: "Reativou um acesso", empresa_criada: "Abriu conta de cliente", robos_rodados: "Rodou os robôs", cobranca_criada: "Criou cobrança", cobranca_cancelada: "Cancelou cobrança", sandbox_documentos: "Enviou documentos de teste", conta_preparada: "Ativou Pix e logotipo", demonstracao_ligada: "Ligou a demonstração", demonstracao_desligada: "Desligou a demonstração" };
   async function acessos(j) {
     const sel = $("#form-convite").empresa;
     sel.innerHTML = j.escritorios.map(e => `<option value="${esc(e.id)}">${esc(e.nome)} (${esc(e.id)})</option>`).join("");
@@ -434,7 +434,8 @@
       td.innerHTML = selo(emp.aprovada ? "APPROVED" : emp.situacao?.geral)
         + (emp.aprovada ? "" : `<br><small>${pend.length ? pend.length + " documento(s) pendente(s)" : "Aguardando a Asaas"}</small>`)
         + (link ? `<br><button class="btn btn-claro btn-p" style="margin-top:6px" data-copiar="${esc(link)}">Copiar link de documentos</button>` : (!emp.aprovada && pend.length ? `<br><small>Link ainda não gerado pela Asaas</small>` : ""))
-        + (!emp.aprovada && j.ambiente === "sandbox" && !conf.demo ? `<br><button class="btn btn-claro btn-p" style="margin-top:6px" data-aprovar-teste="${esc(emp.id)}">Aprovar conta de teste</button>` : "");
+        + (!emp.aprovada && j.ambiente === "sandbox" && !conf.demo ? `<br><button class="btn btn-claro btn-p" style="margin-top:6px" data-aprovar-teste="${esc(emp.id)}">Aprovar conta de teste</button>` : "")
+        + (emp.aprovada && !conf.demo ? `${emp.pix === false ? "<br><small>Falta a chave Pix</small>" : ""}<br><button class="btn btn-claro btn-p" style="margin-top:6px" data-preparar="${esc(emp.id)}">${emp.pix === false ? "Ativar Pix e logotipo" : "Atualizar logotipo"}</button>` : "");
     });
   }
   document.addEventListener("click", async e => {
@@ -446,6 +447,17 @@
       toast(r.erros?.length ? "Ainda não aprovou: " + r.erros[0] : "Pedido enviado. Atualize a página em 1 minuto.");
     } catch (err) { toast("Não aprovou: " + err.message); }
     b.disabled = false; b.textContent = "Aprovar conta de teste";
+  });
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-preparar]"); if (!b) return;
+    const nome = b.textContent; b.disabled = true; b.textContent = "Ativando...";
+    try {
+      const r = await central("preparar_conta", { id: b.dataset.preparar });
+      toast([r.pix ? "Pix ativo." : "", r.marca ? "Logotipo enviado; a Asaas confere antes de mostrar." : "", ...(r.erros || [])].filter(Boolean).join(" "));
+      if (r.pix) b.previousElementSibling?.previousElementSibling?.matches("small") && (b.previousElementSibling.previousElementSibling.textContent = "Pix ativo");
+      b.textContent = r.pix ? "Atualizar logotipo" : nome;
+    } catch (err) { toast("Não ativou: " + err.message); b.textContent = nome; }
+    b.disabled = false;
   });
   document.addEventListener("click", e => { const b = e.target.closest("[data-copiar]"); if (!b) return; navigator.clipboard.writeText(b.dataset.copiar).then(() => toast("Link copiado. Envie ao cliente pelo WhatsApp."), () => toast(b.dataset.copiar)); });
 

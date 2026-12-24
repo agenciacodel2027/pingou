@@ -177,12 +177,40 @@ async function accountDocuments(account: any) {
     tipo: d.type, titulo: d.title || d.type, descricao: d.description || "",
     status: d.status, link: d.onboardingUrl || null, expira: d.onboardingUrlExpirationDate || null,
   }));
+  const aprovada = status?.general === "APPROVED";
   return {
+    pix: aprovada ? await temChavePix(apiKey).catch(() => null) : null,
     situacao: status ? { geral: status.general, documentos: status.documentation, dados: status.commercialInfo, banco: status.bankAccountInfo } : null,
-    aprovada: status?.general === "APPROVED",
+    aprovada,
     documentos: pendentes,
   };
 }
+
+// Deixa a conta aprovada pronta para vender: chave Pix aleatória (se não tiver) e fatura com a marca do cliente.
+// A marca vem do próprio site da Pingou: painel/marcas/<código>.json (cores) e .png (logotipo).
+async function prepararConta(code: string) {
+  const account = await byCode(String(code || "").trim().toLowerCase());
+  if (!account) throw new Error("Empresa não encontrada.");
+  const apiKey = await decrypt(account.asaas_api_key), erros: string[] = [];
+  let pix = false, marca = false;
+  try {
+    pix = await temChavePix(apiKey);
+    if (!pix) { await asaas("/pix/addressKeys", apiKey, "POST", { type: "EVP" }); pix = true; }
+  } catch (e) { erros.push(`Pix: ${e instanceof Error ? e.message : "recusado"}`); }
+  try {
+    const base = `${siteUrl()}painel/marcas/${encodeURIComponent(account.codigo)}`;
+    const [cores, logo] = await Promise.all([fetch(base + ".json"), fetch(base + ".png")]);
+    if (cores.ok && logo.ok) {
+      const c = await cores.json(), form = new FormData();
+      form.append("logoBackgroundColor", c.fundo_logo); form.append("infoBackgroundColor", c.fundo_dados); form.append("fontColor", c.letra); form.append("enabled", "true");
+      form.append("logoFile", new Blob([await logo.arrayBuffer()], { type: "image/png" }), `${account.codigo}.png`);
+      const res = await fetch(`${asaasBase()}/myAccount/paymentCheckoutConfig/`, { method: "POST", headers: { access_token: apiKey, "User-Agent": "PingouPagamentos/1.0" }, body: form });
+      if (res.ok) marca = true; else erros.push(`Logotipo: ${(await res.json().catch(() => ({}))).errors?.[0]?.description || res.status}`);
+    } else erros.push("Logotipo: ainda não há marca cadastrada para este cliente.");
+  } catch (e) { erros.push(`Logotipo: ${e instanceof Error ? e.message : "falhou"}`); }
+  return { pix, marca, erros };
+}
+async function temChavePix(apiKey: string) { return Boolean((await asaas("/pix/addressKeys?status=ACTIVE&limit=1", apiKey)).data?.length); }
 
 async function configValor(chave: string, padrao: unknown) {
   const rows = await db(`pingou_config?chave=eq.${encodeURIComponent(chave)}&select=valor`);
@@ -527,7 +555,7 @@ async function route(req: Request) {
 
   const ROTAS_AGENCIA: Record<string, string[]> = {
     resumo: PAPEIS_AGENCIA, contas_asaas: PAPEIS_AGENCIA, auditoria: ["dono"], usuarios_agencia: ["dono"],
-    escritorio: ["dono"], mkt_lista: PAPEIS_AGENCIA, mkt_salvar: PAPEIS_AGENCIA, mkt_apagar: ["dono", "atendimento"], mkt_publicar: ["dono", "atendimento"], config: ["dono"], config_salvar: ["dono"], robo_agora: ["dono", "financeiro"], sandbox_documentos: ["dono"], convidar: ["dono"], usuario_ativo: ["dono"],
+    escritorio: ["dono"], mkt_lista: PAPEIS_AGENCIA, mkt_salvar: PAPEIS_AGENCIA, mkt_apagar: ["dono", "atendimento"], mkt_publicar: ["dono", "atendimento"], config: ["dono"], config_salvar: ["dono"], robo_agora: ["dono", "financeiro"], sandbox_documentos: ["dono"], preparar_conta: ["dono"], convidar: ["dono"], usuario_ativo: ["dono"],
   };
   if (routeName === "primeiro_dono" || ROTAS_AGENCIA[routeName]) {
     // Senha única da agência: só serve para cadastrar o primeiro dono. Depois disso, só login com e-mail, senha e duas etapas.
@@ -586,6 +614,7 @@ async function route(req: Request) {
       return json({ ok: true, demonstracao: ligada });
     }
     if (routeName === "sandbox_documentos") { await audit(req, quem, "sandbox_documentos", { empresa: input.id }); return json({ ok: true, ...(await sandboxSendDocuments(input.id)) }); }
+    if (routeName === "preparar_conta") { const r = await prepararConta(input.id); await audit(req, quem, "conta_preparada", { empresa: input.id, pix: r.pix, marca: r.marca }); return json({ ok: true, ...r }); }
     if (routeName === "resumo") return json(await agencySummary());
     if (routeName === "robo_agora") { await audit(req, quem, "robos_rodados"); return json(await runRobots()); }
     if (routeName === "auditoria") return json({ ok: true, registros: await db("pingou_auditoria?select=quando,email,papel,acao,detalhe,ip,escritorio_id&order=quando.desc&limit=200") });
