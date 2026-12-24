@@ -8,7 +8,14 @@
   // O tipo do link (convite ou recuperação) vem no endereço; lemos antes do cliente limpar.
   const hash = new URLSearchParams(location.hash.slice(1));
   const tipoLink = hash.get("type");
-  const erroLink = hash.get("error_description");
+  const erroLink = !hash.get("error") ? "" : /expired|invalid/i.test(hash.get("error_code") + " " + hash.get("error_description"))
+    ? "Esse link já foi usado ou venceu. Toque em \"Esqueci a senha\" para receber outro e abra só o e-mail mais recente."
+    : "Não deu para abrir esse link. Toque em \"Esqueci a senha\" para receber outro.";
+  // Guarda só o e-mail (nunca a senha), para não digitar toda vez neste aparelho.
+  const CHAVE_EMAIL = "pingou_email";
+  let emailAtual = ""; try { emailAtual = localStorage.getItem(CHAVE_EMAIL) || ""; } catch (e) {}
+  const lembrarEmail = v => { emailAtual = v; try { localStorage.setItem(CHAVE_EMAIL, v); } catch (e) {} };
+  let liberaEnvio = 0; // evita pedir dois links seguidos: só o último vale e há limite de envios
 
   let sb = null, cfg = null, timer = null;
   const cliente = () => sb || (sb = window.supabase.createClient(SUPA_URL, SUPA_PUBLICA, { auth: { persistSession: true, storage: window.sessionStorage, autoRefreshToken: true, detectSessionInUrl: true } }));
@@ -32,39 +39,53 @@
   // ---------- telas ----------
   const tela = html => { cfg.caixa.innerHTML = html; };
   const msg = (t, tipo = "erro") => { const el = cfg.caixa.querySelector("[data-msg]"); if (el) { el.textContent = t; el.dataset.tipo = tipo; } };
+  const VER_SENHA = `<label class="ver-senha"><input type="checkbox" data-ver> Mostrar a senha</label>`;
+  const ligarVerSenha = f => { f.querySelector("[data-ver]").onchange = e => f.querySelectorAll("[autocomplete$=password]").forEach(i => { i.type = e.target.checked ? "text" : "password"; }); };
   const ocupado = (b, sim, txt) => { if (!b) return; b.disabled = sim; if (txt) b.textContent = txt; };
 
   function telaEntrar() {
     const aviso = sessionStorage.getItem("pingou_aviso"); sessionStorage.removeItem("pingou_aviso");
     tela(`<form class="campos" data-f="entrar" autocomplete="on">
-      <label>E-mail<input name="email" type="email" required autocomplete="username" placeholder="voce@empresa.com.br"></label>
+      <label>E-mail<input name="email" type="email" required autocomplete="username" placeholder="voce@empresa.com.br" value="${esc(emailAtual)}"></label>
       <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>
+      ${VER_SENHA}
       <div class="linha-b"><button class="btn btn-ouro" type="submit">Entrar com segurança →</button><button class="btn btn-claro" type="button" data-esqueci>Esqueci a senha</button></div>
       <p class="sub auth-msg" data-msg role="alert">${esc(aviso || erroLink || "")}</p></form>`);
     const f = cfg.caixa.querySelector("form");
+    ligarVerSenha(f);
     f.onsubmit = async e => {
       e.preventDefault(); const b = f.querySelector("[type=submit]"); ocupado(b, true, "Entrando...");
       const { error } = await cliente().auth.signInWithPassword({ email: f.email.value.trim(), password: f.senha.value });
       if (error) { ocupado(b, false, "Entrar com segurança →"); msg(/invalid/i.test(error.message) ? "E-mail ou senha incorretos." : /many|rate/i.test(error.message) ? "Muitas tentativas. Espere alguns minutos e tente de novo." : "Não deu para entrar: " + error.message); return; }
+      lembrarEmail(f.email.value.trim());
       depoisDoLogin();
     };
-    cfg.caixa.querySelector("[data-esqueci]").onclick = telaEsqueci;
+    cfg.caixa.querySelector("[data-esqueci]").onclick = () => { emailAtual = f.email.value.trim() || emailAtual; telaEsqueci(); };
   }
 
   function telaEsqueci() {
     tela(`<form class="campos" data-f="esqueci"><p class="sub">Digite seu e-mail. Vamos mandar um link para você criar uma senha nova.</p>
-      <label>E-mail<input name="email" type="email" required autocomplete="username"></label>
+      <label>E-mail<input name="email" type="email" required autocomplete="username" value="${esc(emailAtual)}"></label>
       <div class="linha-b"><button class="btn btn-ouro" type="submit">Enviar o link</button><button class="btn btn-claro" type="button" data-voltar>Voltar</button></div>
       <p class="sub auth-msg" data-msg role="alert"></p></form>`);
     const f = cfg.caixa.querySelector("form");
     cfg.caixa.querySelector("[data-voltar]").onclick = telaEntrar;
+    const enviar = f.querySelector("[type=submit]");
+    const contar = () => {
+      if (!enviar.isConnected) return;
+      const falta = Math.ceil((liberaEnvio - Date.now()) / 1000);
+      if (falta <= 0) return ocupado(enviar, false, "Enviar o link");
+      ocupado(enviar, true, "Link pedido. Outro só em " + falta + " s"); setTimeout(contar, 1000);
+    };
+    contar();
     f.onsubmit = async e => {
-      e.preventDefault(); const b = f.querySelector("[type=submit]"); ocupado(b, true, "Enviando...");
+      e.preventDefault(); const b = enviar; ocupado(b, true, "Enviando...");
       const { error } = await cliente().auth.resetPasswordForEmail(f.email.value.trim(), { redirectTo: location.origin + location.pathname });
       if (error?.status === 429) { ocupado(b, false, "Enviar o link"); return msg("Foram pedidos muitos links seguidos e este não foi enviado. Use o último e-mail que chegou ou tente de novo daqui a 1 hora."); }
       if (error && (!error.status || error.status >= 500)) { ocupado(b, false, "Enviar o link"); return msg("Não deu para enviar agora. Confira a internet e tente de novo em alguns minutos."); }
       // Mesma resposta exista ou não o e-mail, para não revelar quem tem conta.
-      msg("Se esse e-mail tiver cadastro, o link chega em alguns minutos. Confira também a caixa de spam.", "ok"); ocupado(b, false, "Enviar o link");
+      msg("Se esse e-mail tiver cadastro, o link chega em alguns minutos. Confira também o spam e abra só o e-mail mais recente: os antigos param de valer.", "ok");
+      liberaEnvio = Date.now() + 120000; contar();
     };
   }
 
@@ -72,9 +93,11 @@
     tela(`<form class="campos" data-f="senha"><p class="sub"><b>${esc(titulo)}</b><br>Use pelo menos 10 caracteres, com letra maiúscula, minúscula, número e símbolo (ex.: ! @ #).</p>
       <label>Nova senha<input name="s1" type="password" required minlength="10" autocomplete="new-password"></label>
       <label>Repita a senha<input name="s2" type="password" required minlength="10" autocomplete="new-password"></label>
+      ${VER_SENHA}
       <div class="linha-b"><button class="btn btn-ouro" type="submit">Salvar senha e entrar</button></div>
       <p class="sub auth-msg" data-msg role="alert"></p></form>`);
     const f = cfg.caixa.querySelector("form");
+    ligarVerSenha(f);
     f.onsubmit = async e => {
       e.preventDefault();
       if (f.s1.value !== f.s2.value) return msg("As duas senhas não são iguais.");

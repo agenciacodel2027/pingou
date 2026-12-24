@@ -1,9 +1,9 @@
-const CACHE = "pingou-painel-v12";
+const CACHE = "pingou-painel-v13";
 const SHELL = [
   "./",
   "./index.html",
   "./painel.css",
-  "./auth.js?v=2",
+  "./auth.js?v=3",
   "./manifest.webmanifest",
   "../simbolo.svg",
   "../marca/icone-192.png",

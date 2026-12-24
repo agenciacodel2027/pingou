@@ -170,3 +170,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--menta);b
 @media(max-width:820px){.ag .sidebar nav{grid-template-columns:repeat(7,1fr)}.ag .nav-item{font-size:.6rem}}
 @media(max-width:640px){.mk-post{grid-template-columns:56px minmax(0,1fr) auto}.mk-acoes{grid-column:1/-1;justify-content:flex-start}.mk-mini{width:56px;height:70px}.mk-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tarefas{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.campos label.ver-senha{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:500;cursor:pointer}
+.campos label.ver-senha input{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;accent-color:#0E4F4C}
+#primeiro-acesso[hidden]{display:none}
