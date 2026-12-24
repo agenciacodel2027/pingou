@@ -60,7 +60,9 @@
     cfg.caixa.querySelector("[data-voltar]").onclick = telaEntrar;
     f.onsubmit = async e => {
       e.preventDefault(); const b = f.querySelector("[type=submit]"); ocupado(b, true, "Enviando...");
-      await cliente().auth.resetPasswordForEmail(f.email.value.trim(), { redirectTo: location.origin + location.pathname });
+      const { error } = await cliente().auth.resetPasswordForEmail(f.email.value.trim(), { redirectTo: location.origin + location.pathname });
+      if (error?.status === 429) { ocupado(b, false, "Enviar o link"); return msg("Foram pedidos muitos links seguidos e este não foi enviado. Use o último e-mail que chegou ou tente de novo daqui a 1 hora."); }
+      if (error && (!error.status || error.status >= 500)) { ocupado(b, false, "Enviar o link"); return msg("Não deu para enviar agora. Confira a internet e tente de novo em alguns minutos."); }
       // Mesma resposta exista ou não o e-mail, para não revelar quem tem conta.
       msg("Se esse e-mail tiver cadastro, o link chega em alguns minutos. Confira também a caixa de spam.", "ok"); ocupado(b, false, "Enviar o link");
     };
@@ -79,12 +81,12 @@
       if (!/[a-z]/.test(f.s1.value) || !/[A-Z]/.test(f.s1.value) || !/\d/.test(f.s1.value) || !/[^A-Za-z0-9]/.test(f.s1.value)) return msg("A senha precisa ter maiúscula, minúscula, número e símbolo.");
       const b = f.querySelector("[type=submit]"); ocupado(b, true, "Salvando...");
       const { error } = await cliente().auth.updateUser({ password: f.s1.value });
-      if (error) { ocupado(b, false, "Salvar senha e entrar"); return msg("Não salvou: " + error.message); }
+      if (error) { ocupado(b, false, "Salvar senha e entrar"); return msg(error.code === "same_password" ? "Essa já é a sua senha atual. Escolha outra." : "Não salvou: " + error.message); }
       history.replaceState(null, "", location.pathname); depoisDoLogin();
     };
   }
 
-  async function telaDuasEtapas() {
+  async function telaDuasEtapas(depois = depoisDoLogin) {
     const { data: fatores } = await cliente().auth.mfa.listFactors();
     const totp = (fatores?.totp || []).find(f => f.status === "verified");
     if (totp) {
@@ -99,7 +101,7 @@
         e.preventDefault(); const b = f.querySelector("[type=submit]"); ocupado(b, true, "Conferindo...");
         const { error } = await cliente().auth.mfa.challengeAndVerify({ factorId: totp.id, code: f.codigo.value.trim() });
         if (error) { ocupado(b, false, "Confirmar"); return msg("Código errado ou vencido. Confira o relógio do celular e tente de novo."); }
-        depoisDoLogin();
+        depois();
       };
       return;
     }
@@ -129,7 +131,7 @@
     catch (e) { await cliente().auth.signOut(); tela(""); telaEntrar(); return msg(e.status === 401 ? "Seu acesso não está ativo. Fale com a equipe Pingou." : e.message); }
     const ehAgencia = perfil.exige_duas_etapas;
     if (cfg.area === "agencia" && !ehAgencia) { await cliente().auth.signOut(); telaEntrar(); return msg("Este acesso é de cliente. Use o painel do cliente."); }
-    if (cfg.area === "cliente" && ehAgencia) { await cliente().auth.signOut(); telaEntrar(); return msg("Este acesso é da equipe. Use o painel da agência."); }
+    if (cfg.area === "cliente" && ehAgencia) { location.href = "agencia.html"; return; } // mesma aba, mesmo login: leva a equipe ao painel certo
     const { data: nivel } = await cliente().auth.mfa.getAuthenticatorAssuranceLevel();
     if (ehAgencia && nivel.currentLevel !== "aal2") return telaDuasEtapas();
     if (!ehAgencia && nivel.nextLevel === "aal2" && nivel.currentLevel !== "aal2") return telaDuasEtapas(); // cliente que ativou por conta própria
@@ -141,7 +143,12 @@
     cfg = opcoes;
     if (!window.supabase) { tela(`<p class="sub auth-msg" data-tipo="erro">Não carregou o módulo de login. Confira a internet e recarregue a página.</p>`); return; }
     const { data } = await cliente().auth.getSession();
-    if (data.session && (tipoLink === "invite" || tipoLink === "recovery")) return telaCriarSenha(tipoLink === "invite" ? "Bem-vindo(a) à Pingou! Crie sua senha." : "Crie sua senha nova.");
+    if (data.session && (tipoLink === "invite" || tipoLink === "recovery")) {
+      const criar = () => telaCriarSenha(tipoLink === "invite" ? "Bem-vindo(a) à Pingou! Crie sua senha." : "Crie sua senha nova.");
+      // Quem já tem duas etapas precisa do código ANTES: sem ele o servidor recusa a troca de senha.
+      const { data: nivel } = await cliente().auth.mfa.getAuthenticatorAssuranceLevel();
+      return nivel?.nextLevel === "aal2" && nivel.currentLevel !== "aal2" ? telaDuasEtapas(criar) : criar();
+    }
     if (data.session) return depoisDoLogin();
     telaEntrar();
   }
