@@ -106,7 +106,7 @@
       </fieldset>
       <fieldset class="passo" data-passo="3" hidden><legend>Último passo</legend>
       <label>Apelido da conta (minúsculas, sem espaço)<input name="id" required placeholder="lojadaana" pattern="[a-z0-9-]+"></label>
-      <label>Tarifa da agência por cobrança paga (R$)<input name="tarifa" inputmode="decimal" value="1,20"></label>
+      <label>Tarifa da agência por cobrança paga (R$)<input name="tarifa" inputmode="decimal" value="1,99"></label>
       <label style="flex-direction:row;align-items:center;gap:8px"><input name="repasse_auto" type="checkbox" style="width:auto"> Repasse automático</label>
       </fieldset>
     </form>
@@ -215,6 +215,22 @@
   const brl = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const mes = new Date().toISOString().slice(0, 7);
+  const podeTarifa = () => !conf?.demo && conf?.perfil?.papel === "dono";
+  const celulaTarifa = v => brl(v) + (podeTarifa() ? `<br><button class="btn btn-claro btn-p" style="margin-top:6px" data-editar-tarifa>Editar</button>` : "");
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-editar-tarifa],[data-salvar-tarifa],[data-cancelar-tarifa]"); if (!b) return;
+    const td = b.closest("[data-tarifa]"), atual = Number(td.dataset.valor);
+    if (b.matches("[data-cancelar-tarifa]")) { td.innerHTML = celulaTarifa(atual); return; }
+    if (b.matches("[data-editar-tarifa]")) {
+      td.innerHTML = `<input inputmode="decimal" aria-label="Tarifa em reais" value="${atual.toFixed(2).replace(".", ",")}" style="width:84px;padding:8px;border:1px solid #cfe3dc;border-radius:8px;font:inherit"><div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-ouro btn-p" data-salvar-tarifa>Salvar</button><button class="btn btn-claro btn-p" data-cancelar-tarifa>Voltar</button></div>`;
+      td.querySelector("input").select(); return;
+    }
+    const nova = Number(td.querySelector("input").value.replace(/[^\d,.]/g, "").replace(",", "."));
+    if (!(nova > 0) || nova > 100) return toast("Digite um valor entre R$ 0,01 e R$ 100,00.");
+    b.disabled = true;
+    try { const r = await central("tarifa_salvar", { id: td.dataset.tarifa, tarifa: nova }); td.dataset.valor = r.tarifa; td.innerHTML = celulaTarifa(r.tarifa); toast("Tarifa salva. Vale para as próximas vendas."); }
+    catch (err) { b.disabled = false; toast("Não salvou: " + err.message); }
+  });
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("ver"), 4000); }
   let conf = null;
   const DEMO = { ok: true, escritorios: [
@@ -253,7 +269,7 @@
   };
   // ---------- acessos e segurança ----------
   const NOME_PAPEL = { dono: "Dono", financeiro: "Financeiro", atendimento: "Atendimento", cliente_dono: "Responsável da empresa", cliente_operador: "Operador da empresa" };
-  const NOME_ACAO = { primeiro_dono_convidado: "Convidou o primeiro dono", usuario_convidado: "Convidou uma pessoa", usuario_desativado: "Desativou um acesso", usuario_reativado: "Reativou um acesso", empresa_criada: "Abriu conta de cliente", robos_rodados: "Rodou os robôs", cobranca_criada: "Criou cobrança", cobranca_cancelada: "Cancelou cobrança", sandbox_documentos: "Enviou documentos de teste", conta_preparada: "Ativou Pix e logotipo", demonstracao_ligada: "Ligou a demonstração", demonstracao_desligada: "Desligou a demonstração" };
+  const NOME_ACAO = { primeiro_dono_convidado: "Convidou o primeiro dono", usuario_convidado: "Convidou uma pessoa", usuario_desativado: "Desativou um acesso", usuario_reativado: "Reativou um acesso", empresa_criada: "Abriu conta de cliente", robos_rodados: "Rodou os robôs", cobranca_criada: "Criou cobrança", cobranca_cancelada: "Cancelou cobrança", sandbox_documentos: "Enviou documentos de teste", conta_preparada: "Ativou Pix e logotipo", tarifa_alterada: "Mudou a tarifa", demonstracao_ligada: "Ligou a demonstração", demonstracao_desligada: "Desligou a demonstração" };
   async function acessos(j) {
     const sel = $("#form-convite").empresa;
     sel.innerHTML = j.escritorios.map(e => `<option value="${esc(e.id)}">${esc(e.nome)} (${esc(e.id)})</option>`).join("");
@@ -407,7 +423,7 @@
     $("#g-cli").textContent = j.escritorios.filter(e => e.ativo).length;
     $("#clientes").innerHTML = j.escritorios.length ? j.escritorios.map(e => {
       const m = doMes.find(g => g.escritorio === e.id) || {}, tot = j.ganhos.filter(g => g.escritorio === e.id).reduce((s, g) => s + Number(g.ganho || 0), 0);
-      return `<tr><td><b>${esc(e.nome)}</b><br><small>${esc(e.id)}</small></td><td>${brl(e.tarifa)}</td><td>${Number(e.mensalidades || 0)}</td><td>${brl(m.movimentado)}</td><td><b>${brl(m.ganho)}</b><br><small>${m.pagas || 0} pagas</small></td><td>${brl(tot)}</td><td data-asaas="${esc(e.id)}"><small>Consultando...</small></td></tr>`;
+      return `<tr><td><b>${esc(e.nome)}</b><br><small>${esc(e.id)}</small></td><td data-tarifa="${esc(e.id)}" data-valor="${Number(e.tarifa || 0)}">${celulaTarifa(e.tarifa)}</td><td>${Number(e.mensalidades || 0)}</td><td>${brl(m.movimentado)}</td><td><b>${brl(m.ganho)}</b><br><small>${m.pagas || 0} pagas</small></td><td>${brl(tot)}</td><td data-asaas="${esc(e.id)}"><small>Consultando...</small></td></tr>`;
     }).join("") : `<tr><td colspan="7" class="vazio">Nenhum cliente ainda.</td></tr>`;
     statusAsaas(j);
     const r = j.robos || [];
