@@ -1,4 +1,4 @@
-const CACHE = "pingou-painel-v14";
+const CACHE = "pingou-painel-v15";
 const SHELL = [
   "./",
   "./index.html",

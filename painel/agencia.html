@@ -433,9 +433,20 @@
       const link = pend.find(d => d.link)?.link;
       td.innerHTML = selo(emp.aprovada ? "APPROVED" : emp.situacao?.geral)
         + (emp.aprovada ? "" : `<br><small>${pend.length ? pend.length + " documento(s) pendente(s)" : "Aguardando a Asaas"}</small>`)
-        + (link ? `<br><button class="btn btn-claro btn-p" style="margin-top:6px" data-copiar="${esc(link)}">Copiar link de documentos</button>` : (!emp.aprovada && pend.length ? `<br><small>Link ainda não gerado pela Asaas</small>` : ""));
+        + (link ? `<br><button class="btn btn-claro btn-p" style="margin-top:6px" data-copiar="${esc(link)}">Copiar link de documentos</button>` : (!emp.aprovada && pend.length ? `<br><small>Link ainda não gerado pela Asaas</small>` : ""))
+        + (!emp.aprovada && j.ambiente === "sandbox" && !conf.demo ? `<br><button class="btn btn-claro btn-p" style="margin-top:6px" data-aprovar-teste="${esc(emp.id)}">Aprovar conta de teste</button>` : "");
     });
   }
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-aprovar-teste]"); if (!b) return;
+    b.disabled = true; b.textContent = "Aprovando...";
+    try {
+      const r = await central("sandbox_documentos", { id: b.dataset.aprovarTeste });
+      if (r.aprovada) { toast("Conta de teste aprovada."); return entrar(conf); }
+      toast(r.erros?.length ? "Ainda não aprovou: " + r.erros[0] : "Pedido enviado. Atualize a página em 1 minuto.");
+    } catch (err) { toast("Não aprovou: " + err.message); }
+    b.disabled = false; b.textContent = "Aprovar conta de teste";
+  });
   document.addEventListener("click", e => { const b = e.target.closest("[data-copiar]"); if (!b) return; navigator.clipboard.writeText(b.dataset.copiar).then(() => toast("Link copiado. Envie ao cliente pelo WhatsApp."), () => toast(b.dataset.copiar)); });
 
   $("#robo-agora").onclick = async () => {

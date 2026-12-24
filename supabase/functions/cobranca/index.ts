@@ -307,6 +307,9 @@ async function sandboxSendDocuments(code: string) {
     const res = await fetch(`${asaasBase()}/myAccount/documents/${encodeURIComponent(group.id)}`, { method: "POST", headers: { access_token: apiKey, "User-Agent": "PingouPagamentos/1.0" }, body: form });
     if (res.ok) enviados.push(group.type); else erros.push(`${group.type}: ${(await res.text()).slice(0, 200)}`);
   }
+  // Aprovação de conta de teste: comando oficial da Asaas que só existe no Sandbox.
+  try { await asaas("/sandbox/myAccount/approve", apiKey, "POST", {}); }
+  catch (e) { erros.push(`aprovação: ${e instanceof Error ? e.message : "recusada"}`); }
   return { enviados, erros, ...(await accountDocuments(account)) };
 }
 
