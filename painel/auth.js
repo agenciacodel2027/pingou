@@ -32,7 +32,7 @@
     const t = await token();
     const r = await fetch(cfg.central.replace(/\/+$/, "") + "/" + rota, { method: "POST", headers: { "Content-Type": "application/json", ...(t ? { Authorization: "Bearer " + t } : {}) }, body: JSON.stringify(corpo || {}) });
     const j = await r.json().catch(() => ({ ok: false, erro: "A central respondeu " + r.status }));
-    if (!j.ok) { const e = new Error(j.erro || "A central recusou."); e.precisaDuasEtapas = j.precisa_duas_etapas; e.status = r.status; throw e; }
+    if (!r.ok || j.ok === false) { const e = new Error(j.erro || "A central recusou (código " + r.status + ")."); e.precisaDuasEtapas = j.precisa_duas_etapas; e.status = r.status; throw e; }
     return j;
   }
 

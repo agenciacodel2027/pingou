@@ -607,7 +607,7 @@ async function route(req: Request) {
     }
     const criado = await createOffice(input);
     await audit(req, quem, "empresa_criada", { empresa: criado.escritorio });
-    return json(criado, 201);
+    return json({ ok: true, ...criado }, 201);
   }
 
   const account = await authorizedClient(req);
