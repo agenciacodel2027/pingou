@@ -555,7 +555,7 @@ button.local em{text-decoration:underline;text-underline-offset:3px}
           <li><b>Divisão de valores</b> para proprietário, sócio ou parceiro</li>
           <li><b>Painel da equipe</b> com quem pagou, quem deve e quanto entrou</li>
         </ul>
-        <div class="pp-ac"><a class="pill sol" data-zap="Olá! Tenho uma empresa e quero conhecer a cobrança automática da Pingou.">Quero para minha empresa</a><a class="pill vaz" href="painel/?demo">Ver o painel</a></div>
+        <div class="pp-ac"><a class="pill sol" data-zap="[Pingou · Empresa] Olá! Tenho uma empresa e quero conhecer a cobrança automática da Pingou.">Quero para minha empresa</a><a class="pill vaz" href="painel/?demo">Ver o painel</a></div>
       </div>
       <div class="pp-ex"><small>Exemplo · academia com 200 alunos</small><b>R$ 24.000,00</b><div class="lin"><span>Mensalidade</span><span>R$ 120,00</span></div><div class="lin"><span>Pagamentos por PIX</span><span>200</span></div><div class="lin"><span>Taxa Pingou</span><span>R$ 398,00</span></div><div class="lin t"><span>Na conta da academia</span><span>R$ 23.602,00</span></div></div>
     </div>
@@ -571,7 +571,7 @@ button.local em{text-decoration:underline;text-underline-offset:3px}
           <li><b>Recibo automático</b> para o cliente</li>
           <li><b>Zero mensalidade</b>: você só paga quando recebe</li>
         </ul>
-        <div class="pp-ac"><a class="pill sol" data-zap="Olá! Sou profissional autônomo e quero receber pela Pingou.">Quero receber pela Pingou</a><a class="pill vaz" href="#taxas">Ver taxas</a></div>
+        <div class="pp-ac"><a class="pill sol" data-zap="[Pingou · Autônomo] Olá! Sou profissional autônomo e quero receber pela Pingou.">Quero receber pela Pingou</a><a class="pill vaz" href="#taxas">Ver taxas</a></div>
       </div>
       <div class="pp-ex"><small>Exemplo · serviço de R$ 800 em 4x</small><b>R$ 765,99</b><div class="lin"><span>Valor do serviço</span><span>R$ 800,00</span></div><div class="lin"><span>Cartão 4x (4,19% + R$ 0,49)</span><span>− R$ 34,01</span></div><div class="lin t"><span>Você recebe</span><span>R$ 765,99</span></div></div>
     </div>
@@ -587,7 +587,7 @@ button.local em{text-decoration:underline;text-underline-offset:3px}
           <li><b>Divisão automática</b> com parceiro, transportador ou sócio</li>
           <li><b>Atendimento presencial</b> em Coromandel e região</li>
         </ul>
-        <div class="pp-ac"><a class="pill sol" data-zap="Olá! Trabalho no agro e quero vender a prazo com a Pingou.">Quero vender a prazo</a><a class="pill vaz" href="#local">Atendimento na região</a></div>
+        <div class="pp-ac"><a class="pill sol" data-zap="[Pingou · Agro] Olá! Trabalho no agro e quero vender a prazo com a Pingou.">Quero vender a prazo</a><a class="pill vaz" href="#local">Atendimento na região</a></div>
       </div>
       <div class="pp-ex"><small>Exemplo · venda de insumos para a colheita</small><b>R$ 15.000,00</b><div class="lin"><span>Parcelas em boleto</span><span>3 × R$ 5.000,00</span></div><div class="lin"><span>Taxa Pingou (3 × R$ 2,49)</span><span>− R$ 7,47</span></div><div class="lin t"><span>Na conta da revenda</span><span>R$ 14.992,53</span></div></div>
     </div>
@@ -744,7 +744,7 @@ button.local em{text-decoration:underline;text-underline-offset:3px}
       <div><a class="logo" href="#" style="margin-bottom:14px;color:#fff"><img src="simbolo.svg" alt=""><span><b>p<span class="i">i</span>ngou</b><small>Gestão de Pagamentos</small></span></a><p>Cobrança automática por PIX, boleto e cartão para empresas e profissionais.</p></div>
       <div><h4>Soluções</h4><a href="#solucoes">Mensalidades</a><a href="#solucoes">Link de pagamento</a><a href="#solucoes">Divisão de valores</a><a href="#taxas">Taxas</a></div>
       <div><h4>Institucional</h4><a href="#quem-somos">Quem somos</a><a href="painel/?demo">Demonstração</a></div>
-      <div><h4>Atendimento</h4><a data-zap="Olá! Preciso de atendimento da Pingou.">WhatsApp (34) 99721-1050</a><a href="painel/">Acesse sua conta</a></div>
+      <div><h4>Atendimento</h4><a data-zap="[Pingou · Atendimento] Olá! Preciso de atendimento da Pingou.">WhatsApp (34) 92004-3717</a><a href="painel/">Acesse sua conta</a></div>
     </div>
     <div class="legal">Pingou Gestão de Pagamentos · uma solução da Agência - Soluções em Tecnologia · CNPJ 34.636.073/0001-96 · Coromandel - MG.<br>A Pingou não é instituição financeira nem instituição de pagamento. Conta e pagamentos providos por Asaas Gestão Financeira IP S.A., instituição de pagamento autorizada pelo Banco Central do Brasil, no modelo de Banking as a Service.</div>
   </div>
@@ -773,7 +773,7 @@ const TAXAS = {
   boleto: { nome: "Boleto", fixo: 2.49, pct: 0,    desc: "Compensa em até 1 dia útil" },
   cartao: { nome: "Cartão de crédito", fixo: 0.49, pct: 3.49, desc: "À vista · 2 a 6x: 4,19% · 7 a 12x: 4,79%", faixas: "à vista 3,49%, de 2 a 6x 4,19% e de 7 a 12x 4,79%, sempre + R$ 0,49 por venda" }
 };
-const ZAP = "5534997211050";
+const ZAP = "5534920043717";
 // ====================================
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -866,7 +866,7 @@ function abrirDet(nome) {
   const itens = COMO[p[2]] || ["Em implantação na Pingou", "Avisamos você assim que entrar no ar", "Fale com a gente para reservar"];
   $("#det-l").replaceChildren(...itens.map(t => Object.assign(document.createElement("li"), { textContent: t })));
   $("#det-zap").textContent = ok ? "Quero este" : "Quero ser avisado";
-  $("#det-zap").href = zapLink(ok ? `Olá! Quero usar ${p[2]} da Pingou.` : `Olá! Quero ser avisado quando ${p[2]} estiver disponível na Pingou.`);
+  $("#det-zap").href = zapLink(ok ? `[Pingou · Produto]\nOlá! Quero usar ${p[2]} da Pingou.` : `[Pingou · Lista de espera]\nOlá! Quero ser avisado quando ${p[2]} estiver disponível na Pingou.`);
   $("#det-demo").hidden = !ok;
   det.showModal();
 }
@@ -918,7 +918,7 @@ $$("[data-card]").forEach(a => { a.href = "#para"; a.addEventListener("click", e
         : `Você está a cerca de ${Math.round(d).toLocaleString("pt-BR")} km de Coromandel. Atendemos você online, com abertura de conta e treinamento por vídeo e WhatsApp.`;
       $("#local-txt").textContent = perto ? "sua região" : "todo o Brasil, online";
       btn.textContent = "Falar com a equipe"; btn.disabled = false;
-      btn.onclick = () => open(zapLink(perto ? "Olá! Estou perto de Coromandel e quero atendimento presencial da Pingou." : "Olá! Quero abrir minha conta na Pingou com atendimento online."), "_blank", "noopener");
+      btn.onclick = () => open(zapLink(perto ? "[Pingou · Atendimento presencial]\nOlá! Estou perto de Coromandel e quero atendimento presencial da Pingou." : "[Pingou · Abrir conta]\nOlá! Quero abrir minha conta na Pingou com atendimento online."), "_blank", "noopener");
     }, () => { btn.disabled = false; btn.textContent = "Ver minha localização no mapa"; msg.textContent = "Sem permissão de localização, tudo bem. Atendemos online em todo o Brasil e presencialmente em Coromandel e região."; }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
   };
 }
@@ -960,7 +960,7 @@ $("#faq").innerHTML = KB.map(k => `<details><summary>${k.p}</summary><p>${resp(k
     if (chips) { const c = document.createElement("div"); c.className = "chips"; chips.forEach(([rot, acao]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = rot; b.onclick = acao; c.append(b); }); msgs.append(c); }
     msgs.scrollTop = msgs.scrollHeight;
   };
-  const humano = () => { const m = document.createElement("div"); m.className = "m r"; m.innerHTML = `Claro! <a href="${zapLink("Olá! Vim pelo site e quero falar com um atendente da Pingou.")}" target="_blank" rel="noopener">Clique aqui para falar com uma pessoa no WhatsApp</a>.`; msgs.append(m); msgs.scrollTop = msgs.scrollHeight; };
+  const humano = () => { const m = document.createElement("div"); m.className = "m r"; m.innerHTML = `Claro! <a href="${zapLink("[Pingou · Falar com pessoa]\nOlá! Vim pelo site e quero falar com um atendente da Pingou.")}" target="_blank" rel="noopener">Clique aqui para falar com uma pessoa no WhatsApp</a>.`; msgs.append(m); msgs.scrollTop = msgs.scrollHeight; };
   const sugestoes = () => [["Taxas", () => perg("Quais são as taxas?")], ["Mensalidades", () => perg("Como funcionam as mensalidades?")], ["É seguro?", () => perg("É seguro usar a Pingou?")], ["Falar com atendente", () => { fala("Falar com atendente", "u"); humano(); }]];
   function responder(texto) {
     const t = limpa(texto);
@@ -981,7 +981,7 @@ $("#faq").innerHTML = KB.map(k => `<details><summary>${k.p}</summary><p>${resp(k
 }
 
 // formulário → WhatsApp
-$("#form").onsubmit = e => { e.preventDefault(); open(zapLink(`Olá! Quero abrir minha conta na Pingou Gestão de Pagamentos.\n\nNome: ${$("#f-nome").value.trim()}\nEmpresa: ${$("#f-neg").value.trim()}\nTipo: ${$("#f-tipo").value}`), "_blank", "noopener"); };
+$("#form").onsubmit = e => { e.preventDefault(); open(zapLink(`[Pingou · Abrir conta]\nOlá! Quero abrir minha conta na Pingou Gestão de Pagamentos.\n\nNome: ${$("#f-nome").value.trim()}\nEmpresa: ${$("#f-neg").value.trim()}\nTipo: ${$("#f-tipo").value}`), "_blank", "noopener"); };
 
 // animação ao rolar
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("vis"); io.unobserve(e.target); } }), { threshold: .1 });
